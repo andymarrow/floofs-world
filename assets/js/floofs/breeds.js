@@ -43,6 +43,21 @@ export const Tail = kEnum('Tail', [
 
 export const Coat = kEnum('Coat', ['SHORT', 'FLUFFY', 'LONG', 'CURLY', 'BALD'])
 
+/** What a collected creature can do. Every gift is something an animal could almost do anyway. */
+export const Gift = kEnum('Gift', [
+  ['NONE', { word: '' }],
+  ['FLY', { word: 'Flies' }],        // feathered wings: a few beats, then a long glide
+  ['THUNDER', { word: 'Thunder' }],  // a little cloud gathers overhead and drops one bolt beside it
+  ['RAIN', { word: 'Rain' }],        // a small rain cloud follows it about
+  ['BLINK', { word: 'Blink' }],      // vanishes in a puff of stars and turns up somewhere else
+  ['FROST', { word: 'Frost' }],      // snowflakes drift round it; frosty breath
+  ['BLOOM', { word: 'Bloom' }],      // flowers pop up where it steps
+  ['GLOW', { word: 'Glow' }],        // a soft light at the tail tip, brightest at night
+  ['BUBBLES', { word: 'Bubbles' }],  // blows bubbles
+  ['SPARKS', { word: 'Sparks' }],    // ember-bright tail rings, little sparks when it runs
+  ['BREEZE', { word: 'Breeze' }],    // leaves swirl round it, ears blow back
+])
+
 /** Colour patterns. base = main coat, light = white/cream parts, dark = stripes/patches/points, third = calico orange / tan. */
 export const Fur = kEnum('Fur', [
   'SOLID', 'TABBY', 'CALICO', 'TORTIE', 'TUXEDO', 'BICOLOR', 'POINTS', 'MITTED', 'SPOTS',
@@ -62,7 +77,7 @@ function dflt(v, d) {
 
 /**
  * data class Breed(kind, name, coat, ears, tail, fur, base, light, dark, third = dark, iris, nose, innerEar, chonk, legs,
- * long, fluff, head, earSize, muzzle, flat, brows, wrinkles, eyeSize, seed, yuzu).
+ * long, fluff, head, earSize, muzzle, flat, brows, wrinkles, eyeSize, seed, yuzu, gift, wing, wingTip = wing, starry).
  * Like Kotlin, positional arguments may be followed by the named ones as a last options object:
  * `new Breed(Kind.CAT, 'Tabby', Coat.SHORT, Ears.CAT, Tail.CAT, Fur.TABBY, { base: 0xFF.., ... })`.
  */
@@ -74,6 +89,7 @@ export class Breed {
     const o = kArgs(args, [
       'kind', 'name', 'coat', 'ears', 'tail', 'fur', 'base', 'light', 'dark', 'third', 'iris', 'nose', 'innerEar',
       'chonk', 'legs', 'long', 'fluff', 'head', 'earSize', 'muzzle', 'flat', 'brows', 'wrinkles', 'eyeSize', 'seed', 'yuzu',
+      'gift', 'wing', 'wingTip', 'starry',
     ])
     if (named) Object.assign(o, named)
     this.kind = o.kind
@@ -111,7 +127,16 @@ export class Breed {
     this.seed = dflt(o.seed, 1)
     /** a little yuzu balanced on the head, the way capybaras wear them in the hot springs */
     this.yuzu = dflt(o.yuzu, false)
+    this.gift = dflt(o.gift, Gift.NONE)
+    /** feathered wings (0 = none) and the colour of their long outer feathers */
+    this.wing = dflt(o.wing, 0)
+    this.wingTip = dflt(o.wingTip, this.wing)
+    /** tiny stars in the coat that twinkle */
+    this.starry = dflt(o.starry, false)
   }
+
+  get winged() { return this.wing !== 0 }
+  get cloudy() { return this.gift === Gift.THUNDER || this.gift === Gift.RAIN }
 
   copy(overrides = {}) {
     return new Breed({ ...this, ...overrides })

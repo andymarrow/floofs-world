@@ -189,7 +189,7 @@ export class Look {
   constructor(...args) {
     const o = kArgs(args, [
       'species', 'body', 'accent', 'mark', 'marking', 'style', 'outline', 'eye', 'faceInk', 'cheek',
-      'hat', 'hatColor', 'hair', 'hairColor', 'wear', 'breed',
+      'hat', 'hatColor', 'hair', 'hairColor', 'wear', 'breed', 'form',
     ])
     this.species = o.species
     this.body = o.body
@@ -208,6 +208,8 @@ export class Look {
     this.wear = dflt(o.wear, [])
     /** A real animal (cat, dog, capybara...) instead of a round chibi body. (Breed from breeds.js, or null) */
     this.breed = dflt(o.breed, null)
+    /** How grown up a collected creature is: 0 little, 1 grown (everyone else), 2 mighty. */
+    this.form = dflt(o.form, 1)
   }
 
   wears(w) { return this.wear.some((it) => it.wear === w) }
@@ -264,6 +266,10 @@ export class Pose {
     this.legSwing = 0        // sideways lag of dangling legs (units)
     this.splay = 0           // 0..1 animals: legs spread out like a little parachute (falling)
     this.headLevel = 0       // 0..1 animals: the head stays level whatever the body does (walking up a wall)
+    this.fly = 0             // 0..1 winged animals: in the air, legs tucked, wings out
+    this.flap = 0            // wing beat phase (radians)
+    this.flapAmt = 0         // 0 glide (wings held out) .. 1 full beats
+    this.gift = 0            // 0..1 a creature's gift showing (thunder, blink, frost...)
     this.wind = 0            // capes & scarves trail this way (local x, -1..1)
     this.windUp = 0          // 0..1 capes lift (flying, falling)
   }
@@ -277,7 +283,7 @@ export class Pose {
     this.prop = Prop.NONE; this.propIcon = null; this.propText = null; this.propTint = 0
     this.hat = null; this.alpha = 1; this.holding = false; this.shiver = 0; this.sweat = 0; this.dirt = 0; this.chub = 0
     this.gripL = false; this.gripR = false; this.gripFront = 0; this.dangle = 0; this.legSwing = 0; this.wind = 0; this.windUp = 0
-    this.splay = 0; this.headLevel = 0
+    this.splay = 0; this.headLevel = 0; this.fly = 0; this.flap = 0; this.flapAmt = 0; this.gift = 0
   }
 
   copyFrom(o) {
@@ -290,7 +296,7 @@ export class Pose {
     this.dirt = o.dirt; this.chub = o.chub
     this.gripL = o.gripL; this.gLX = o.gLX; this.gLY = o.gLY; this.gripR = o.gripR; this.gRX = o.gRX; this.gRY = o.gRY
     this.gripFront = o.gripFront; this.dangle = o.dangle; this.legSwing = o.legSwing; this.wind = o.wind; this.windUp = o.windUp
-    this.splay = o.splay; this.headLevel = o.headLevel
+    this.splay = o.splay; this.headLevel = o.headLevel; this.fly = o.fly; this.flap = o.flap; this.flapAmt = o.flapAmt; this.gift = o.gift
   }
 }
 

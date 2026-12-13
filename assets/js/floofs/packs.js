@@ -6,6 +6,7 @@
 
 import { kEnum, kArgs, Species, Hair, Wear, Worn, ArtStyle, Marking, Hat, Look } from './look.js'
 import { Kind, BreedBook } from './breeds.js'
+import { Wilds } from './wilds.js'
 
 /** Where on the phone a character likes to hang out. */
 export const Spot = kEnum("Spot", [
@@ -624,6 +625,7 @@ export const Packs = {
 
     byId(id) { return Packs.all.find((it) => it.id === id) ?? null },
     member(id) {
+        if (Wilds.isWild(id)) return Wilds.member(id)
         for (const p of Packs.all) {
             const it = p.members.find((it) => it.id === id)
             if (it !== undefined) return it

@@ -1,11 +1,12 @@
-// Port of app/thematic/character/AnimalRenderer.kt, PART A: lines 1–1006 (top of the class through buildWalk).
-// See tools/PORTING.md. Keep in sync line by line. Part B (animal-renderer-b.js) is mixed into the same object,
-// so every field and helper (also those from the other part) is reached through `this`.
+// Port of app/thematic/character/AnimalRenderer.kt, PART A: lines 1–1033 (top of the class through buildWalk).
+// See tools/PORTING.md. Keep in sync line by line. The gifts part (animal-renderer-gifts.js) and part B
+// (animal-renderer-b.js) are mixed into the same object, so every field and helper (also those from the
+// other parts) is reached through `this`.
 import {
   Paint, Path, RectF, Matrix, Bitmap, PathMeasure, BitmapShader, Shader, PorterDuff, PorterDuffColorFilter, clamp, ktInt,
 } from './android.js'
 import { ArtStyle, Eyes, Mouth, Prop, Wear, Pose, Colors } from './look.js'
-import { Kind, Coat, Fur, Tail } from './breeds.js'
+import { Kind, Coat, Fur, Tail, Gift } from './breeds.js'
 import { PropPainter } from './props.js'
 
 /**
@@ -96,6 +97,10 @@ export const T_MUZZLE = 8
 export const T_BIB = 9
 export const T_WEAR = 30
 export const T_BELL = 31
+export const T_WING = 40      // 40..43
+export const T_CLOUD = 44
+export const T_BOLT = 45
+export const T_FLOWER = 46
 
 export const GROOM = 1
 export const TILT = 2
@@ -117,12 +122,13 @@ export class HatPainter {
 
 export const companion = {
   T_BODY, T_HEAD, T_LEG, T_TAIL, T_EAR, T_FOOT, T_INNER, T_MUZZLE, T_BIB, T_WEAR, T_BELL,
+  T_WING, T_CLOUD, T_BOLT, T_FLOWER,
   GROOM, TILT, YAWN, NOSE, PANT,
   SIT, LOAF, HANG, DANGLE, WALK,
   HatPainter,
 }
 
-// Class fields declared in lines 1–1006, in declaration order.
+// Class fields declared in lines 1–1033, in declaration order.
 export function fields(self) {
   // ------------------------------------------------------------------ paints & pools
   self.fill = (() => { const p = new Paint(Paint.ANTI_ALIAS_FLAG); p.style = Paint.Style.FILL; return p })()
@@ -144,6 +150,7 @@ export function fields(self) {
   self.pieces = []
   self.piecePool = []
   self.pieceIdx = 0
+  self.tailOk = false
 
   // fur outlines made this frame, and the smooth shapes they grew from
   self.furOut = new Array(48).fill(null)
@@ -216,6 +223,7 @@ export const methods = {
     pc.edge = null; pc.pad = 0
     for (let i = 0; i < this.furN; i++) if (this.furOut[i] === p) { pc.edge = this.furIn[i]; pc.pad = this.furA[i]; break }
     this.pieces.push(pc)
+    if (tag === T_TAIL) this.tailOk = true
   },
 
   grew(out, src, amp) {
@@ -479,7 +487,7 @@ export const methods = {
 
   // ------------------------------------------------------------------ drawing
   draw(c, look, b, pose, x, y, size, time, pixel) {
-    this.poolIdx = 0; this.pieceIdx = 0; this.pieces.length = 0; this.furN = 0
+    this.poolIdx = 0; this.pieceIdx = 0; this.pieces.length = 0; this.furN = 0; this.wingN = 0; this.tailOk = false
     this.pixel = pixel
     this.style = look.style
     this.unitPx = size
@@ -512,6 +520,7 @@ export const methods = {
       : SIT
     this.look = look
     this.build(b, look, pose, mo, time, posture)
+    if (b.cloudy) this.cloud(b, pose, time)
 
     // ---------- sticker halo: a white die-cut border round everything ----------
     if (style === ArtStyle.STICKER && !pixel) {
@@ -554,6 +563,7 @@ export const methods = {
       }
       if (hid != null) c.restore()
     }
+    if (b.gift !== Gift.NONE) { this.giftOverlay(c, b, pose, time, posture); this.giftOverlay2(c, b, pose, time, posture) }
     // something to hold: paws round it (sitting), or carried in the mouth (walking)
     if (pose.prop !== Prop.NONE) {
       let px; let py
@@ -719,6 +729,7 @@ export const methods = {
 
     // the tail: a raised one waves behind, a resting one wraps round the feet
     const behindTail = tailUp > 0.5 || b.tail === Tail.CURL
+    if (b.winged) this.frontWings(b, pose, time, sw * 0.7, -0.37)
     if (behindTail) { const t = this.tail(b, pose, mo, time, ch, tailUp, SIT); if (t != null) this.add(t, this.tailColor(b), T_TAIL) }
     this.add(fb, this.bodyCol(b), T_BODY)
 
@@ -839,6 +850,7 @@ export const methods = {
     const fb = this.furry(body, amp, this.furStep(b), b.seed * 13 + 5, (_x, y, _nx, _ny) => y > -0.03 ? 0 : this.coatAll(b) + 0.2, undefined, this.furLock(b))
     this.bodyPath = fb
     { const t = this.tail(b, pose, mo, time, ch, 0, posture); if (t != null) this.add(t, this.tailColor(b), T_TAIL) }
+    if (b.winged) this.frontWings(b, pose, time, w * 0.5, top * 0.78)
     this.add(fb, this.bodyCol(b), T_BODY)
     // a pale tummy
     if (!capy && this.look?.wears(Wear.SWEATER) !== true) {
@@ -942,6 +954,7 @@ export const methods = {
     const all = this.coatAll(b)
     const fb = this.furry(body, amp, this.furStep(b), b.seed * 13 + 2, (_x, y, _nx, _ny) => y > -0.03 ? 0 : y < -0.3 ? 0.7 : all, undefined, this.furLock(b))
     this.bodyPath = fb
+    if (b.winged) this.frontWings(b, pose, time, w * 0.4, -0.28)
     this.add(fb, this.bodyCol(b), T_BODY)
     // paw tips peek out in front
     for (const side of [-1, 1]) {
@@ -985,6 +998,7 @@ export const methods = {
       this.add(this.leg(hx0, -0.22, fx, fy, 0.11, 0.08), this.legCol(b), T_LEG)
       this.add(this.oval(fx, fy, 0.052, 0.036), this.pawCol(b, false), T_FOOT + 10 + i)
     }
+    if (b.winged) this.frontWings(b, pose, time, bw * 0.6, -0.48)
     this.add(fb, this.bodyCol(b), T_BODY)
     this.addBib(b, HANG)
     if (posture === HANG) {
@@ -1026,27 +1040,41 @@ export const methods = {
     body.close()
     const fb = this.furry(body, amp, this.furStep(b), b.seed * 13 + 4, (_x, _y, _nx, ny) => ny < -0.5 ? 0.5 : 1, undefined, this.furLock(b))
     this.bodyPath = fb
-    const stride = 0.075
+    const stride = 0.075 * (1 - pose.fly)
     // phases: far hind, far front go behind the body
     const phases = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]
     const xsLeg = [-half * 0.62, half * 0.7, -half * 0.62, half * 0.7]
-    { const t = this.tail(b, pose, mo, time, ch, 1, WALK); if (t != null) this.add(t, this.tailColor(b), T_TAIL) }
+    // wings: in the air they beat (the far one shows above the back), on the ground they lie folded along it
+    const fly = b.winged ? pose.fly : 0
+    const wx = -half * 0.05; const wy = ty - th * 0.86 - bob
+    const r = this.raise(pose)
+    if (fly > 0.01) this.sideWing(b, wx + 0.015, wy - 0.01, r * 0.94 + 0.03, fly, true)
+    { const t = this.tail(b, pose, mo, time, ch, 1 - 0.5 * fly, WALK); if (t != null) this.add(t, this.tailColor(b), T_TAIL) }
     for (let pass = 0; pass <= 1; pass++) {
       if (pass === 1) this.add(fb, this.bodyCol(b), T_BODY)
       for (let k = 0; k <= 3; k++) {
         const far = k === 0 || k === 1
         if ((pass === 0) !== far) continue
         const f = ph + phases[k]
-        const fx = xsLeg[k] + Math.sin(f) * stride + (far ? 0.025 : 0)
-        const lift = Math.max(0, Math.cos(f)) * 0.045
+        const hind = k === 0 || k === 2
         const hx0 = xsLeg[k] + (far ? 0.025 : 0)
         const hy0 = ty + th * 0.4 - bob
+        // flying: front paws fold up under the chest, back legs trail out behind
+        const tuckX = hind ? -0.17 : 0.07
+        const tuckY = hy0 + (hind ? 0.085 : 0.1) + Math.sin(time * 2.1 + k) * 0.008
+        const gx = xsLeg[k] + Math.sin(f) * stride + (far ? 0.025 : 0)
+        const lift = Math.max(0, Math.cos(f)) * 0.045
+        const fx = gx + (hx0 + tuckX - gx) * fly
+        const fy = (-0.025 - lift) + (tuckY - (-0.025 - lift)) * fly
         const col = far ? Colors.darken(this.legCol(b), 0.12) : this.legCol(b)
-        this.legTop[k] = hx0; this.legTopY[k] = hy0; this.pawX[k] = fx; this.pawY[k] = -0.02 - lift; this.pawUp[k] = false
-        const hind = k === 0 || k === 2
-        this.add(this.leg(hx0, hy0, fx, -0.025 - lift, hind ? 0.12 : 0.1, 0.078, hind ? -0.025 : 0.012), col, T_LEG)
-        this.add(this.oval(fx + 0.012, -0.022 - lift, 0.05, 0.03), far ? Colors.darken(this.pawCol(b, !hind), 0.1) : this.pawCol(b, !hind), T_FOOT + 10 + k)
+        this.legTop[k] = hx0; this.legTopY[k] = hy0; this.pawX[k] = fx; this.pawY[k] = fy + 0.005; this.pawUp[k] = false
+        this.add(this.leg(hx0, hy0, fx, fy, hind ? 0.12 : 0.1, 0.078, hind ? -0.025 : 0.012), col, T_LEG)
+        this.add(this.oval(fx + 0.012, fy + 0.003, 0.05, 0.03), far ? Colors.darken(this.pawCol(b, !hind), 0.1) : this.pawCol(b, !hind), T_FOOT + 10 + k)
       }
+    }
+    if (b.winged) {
+      if (fly > 0.01) this.sideWing(b, wx, wy, r, fly, false)
+      else this.sideWing(b, wx + 0.02, wy + 0.02, 0, 0, false)
     }
     // on a wall the head comes forward over the shoulders and stays level, so the face looks at you upright
     const lv = pose.headLevel

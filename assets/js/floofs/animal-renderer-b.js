@@ -1,14 +1,15 @@
-// Port of app/thematic/character/AnimalRenderer.kt, PART B: lines 1008–2301 (tail, head, ears, markings, face).
-// See tools/PORTING.md. Keep in sync line by line. Mixed into the same object as part A (animal-renderer-a.js).
+// Port of app/thematic/character/AnimalRenderer.kt, PART B: lines 1395–2691 (tail, head, ears, markings, face).
+// See tools/PORTING.md. Keep in sync line by line. Mixed into the same object as part A (animal-renderer-a.js)
+// and the gifts part (animal-renderer-gifts.js).
 import { Path, Matrix, clamp, ktInt } from './android.js'
 import { Hat, Eyes, Mouth, Wear, Colors } from './look.js'
-import { Kind, Ears, Tail, Coat, Fur } from './breeds.js'
+import { Kind, Ears, Tail, Coat, Fur, Gift } from './breeds.js'
 import {
-  T_BODY, T_HEAD, T_LEG, T_TAIL, T_EAR, T_FOOT, T_INNER, T_BIB, T_WEAR, T_BELL,
+  T_BODY, T_HEAD, T_LEG, T_TAIL, T_EAR, T_FOOT, T_INNER, T_BIB, T_WEAR, T_BELL, T_WING, T_CLOUD,
   SIT, LOAF, HANG, DANGLE, WALK,
 } from './animal-renderer-a.js'
 
-// Class fields declared in lines 1008–2301, in declaration order.
+// Class fields declared in lines 1395–2691, in declaration order.
 export function fields(self) {
   self.tailX = new Array(12).fill(0)
   self.tailY = new Array(12).fill(0)
@@ -337,6 +338,7 @@ export const methods = {
     this.headPath = head
     this.add(head, this.headColor(b), T_HEAD)
     if (b.yuzu) this.yuzu(pose)
+    if (b.gift === Gift.BLOOM) this.bloomCrown(b, pose)
 
     // hanging and folded ears sit in front, swinging a beat behind the head
     if (this.hangingEars(b)) {
@@ -501,7 +503,7 @@ export const methods = {
     // same job for far less (the tufts are a pixel or two)
     const clip = this.unitPx < 140 ? p.edge ?? p.path : p.path
     const tag = p.tag
-    if (tag === T_BODY) { this.bodyMarks(c, clip, b, posture); this.sweater(c, clip, posture) }
+    if (tag === T_BODY) { this.bodyMarks(c, clip, b, posture); this.sweater(c, clip, posture); if (b.starry) this.stars(c, clip, b, time, 10) }
     else if (tag === T_HEAD) {
       c.save()
       c.translate(this.hx, this.hy); c.rotate(this.hRot); c.scale(this.hScale, this.hScale)
@@ -509,7 +511,9 @@ export const methods = {
       this.face(c, b, pose, mo, time)
       c.restore()
     }
-    else if (tag === T_TAIL) this.tailMarks(c, clip, b)
+    else if (tag === T_TAIL) { this.tailMarks(c, clip, b); if (b.starry) this.stars(c, clip, b, time, 3) }
+    else if (tag >= T_WING && tag <= T_WING + 3) this.wingMarks(c, p, b, p.tag - T_WING)
+    else if (tag === T_CLOUD) this.cloudMarks(c, b, pose, time)
     else if (tag === T_BIB) { if (this.unitPx > 60) this.bibStrokes(c, b) }
     else if (tag === T_BELL) {
       // the bell's slot and shine
