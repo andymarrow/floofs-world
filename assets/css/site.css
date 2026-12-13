@@ -398,6 +398,8 @@ section { position: relative; }
 .cable.in { translate: -50% 2px; opacity: 1; }
 .cable::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30%; border-radius: 4px 4px 3px 3px; background: #232325; }
 .cable::after { content: ''; position: absolute; left: 50%; top: 30%; bottom: 0; width: 40%; translate: -50% 0; background: #2C2C2F; }
+[data-look="arcade"] .cable::before, [data-look="street"] .cable::before { background: #E4E3DF; }
+[data-look="arcade"] .cable::after, [data-look="street"] .cable::after { background: #F2F1ED; }
 .story-copy { position: relative; min-height: 50vh; }
 .beat { position: absolute; inset: 0 clamp(36px, 4.5vw, 70px) 0 0; display: grid; align-content: center; gap: 22px; opacity: 0; translate: 0 40px; transition: opacity .55s ease, translate .7s cubic-bezier(.2, .9, .25, 1.15); pointer-events: none; }
 .beat.on { opacity: 1; translate: 0 0; pointer-events: auto; }
