@@ -1,0 +1,71 @@
+# Floofs World — design brief
+
+**Floofs** is an Android app: tiny characters that live on your phone. They hang off the battery, nap on the
+clock, carry your notifications and sit on your app icons, and they react to what you do. This site has two
+pages: a landing page and a pricing page. Pricing is a placeholder: **$4.99, one time, everything**.
+
+## The idea: the website *is* their phone
+
+On a phone, Floofs use the status bar and the icons as furniture. On this site, they use **the website**:
+the words in the headline are ledges, buttons are things to sit on, the top bar is a giant status bar with a
+battery to hang from. Visitors don't read about Floofs; they play with them. Every interaction the app has
+works here: poke, double-poke, grab, fling, watch them tumble, get up and walk home.
+
+The characters are the app's own. The app's drawing code (Kotlin) is translated line by line to JavaScript
+(`assets/js/floofs/`) and checked pixel by pixel against the app (`tools/parity`), so a Floof on the site is
+exactly the Floof on your phone.
+
+## References → principles → where they show up
+
+| Reference | Principle we took | Where |
+| --- | --- | --- |
+| [Clucky](https://tryclucky.com): the alarm app with the rooster | The mascot is alive from the first second: it naps until you poke it, and it looks at you. The product's own object drives the scroll | Hero Floofs nap, wake when poked, follow the cursor. Scroll story told inside a phone whose battery, notifications and time change as you scroll |
+| Clucky | Huge, heavy, short headlines ("Snooze is earned."), one line of support text, one hot accent colour | Display type 9–11 vw in Fredoka; one-liners; pink only on calls to action and the live bits |
+| [Dribbble: SIZZL "Hello Hungry"](https://dribbble.com/search/mascot-landing-page-interactive) | Type and character interlock: the character stands on the letters | Floofs sit and land on headline words; a word dips like a trampoline when one lands |
+| [Dribbble: PUSH "Born to Roll"](https://dribbble.com/search/mascot-landing-page-interactive) | Depth from layering the character between words | Hanging Floof swings in front of the status bar, behind the headline's first line |
+| [Dribbble: Blob, "your pet's new best friend"](https://dribbble.com/search/mascot-landing-page-interactive) | A tiny character inline inside the headline | A live Floof inside the pricing headline and inside the final call to action |
+| [Pinterest: Rainbow Friends / Koora](https://www.pinterest.com/search/pins/?q=playful%20website%20design%20cute%20characters) | Characters lined up on an edge, peeking | Squad cards: members stand on the card's top edge; footer: everyone you flung piles up on the floor |
+| [Dribbble: Yumo, Nuva](https://dribbble.com/search/pricing-page-one-time-purchase-playful) | One product, one price, as the hero; objects float around it at different depths | Pricing hero: "$4.99" in giant type, a Floof hanging off the "$" |
+
+## Pages
+
+### Landing (`index.html`)
+1. **Giant status bar + hero.** The top bar is a phone status bar blown up: the visitor's real time, a
+   battery (their real battery level when the browser tells us), signal and Wi-Fi. A Floof hangs off the
+   battery, one naps on the clock, one sits on Wi-Fi. Headline "Tiny roommates for your phone." Floofs stand
+   on the words. "psst… grab one and fling it" (the app's own line). Buttons: *Get Floofs · $4.99* and
+   *Meet the squads*.
+2. **They notice things.** A phone stays in view while the page scrolls through five beats: low battery
+   (tired), plugged in (party, crown at 100%), a message (they deliver it), a shake (they tumble, dizzy),
+   bedtime (nightcaps, asleep). Short big lines beside the phone.
+3. **Pick your squad.** Every pack from the app as a card you can drag through; members peek over the top
+   of the card and wave when you come near. Open one to meet each member (name, personality, story), or let
+   the whole squad out to roam the page.
+4. **Look after them.** One Floof, three things: a snack (drag it to them), a bath (scrub), a game (toss a
+   ball). Little meters and a streak, like the app.
+5. **They have a life.** A little town strip where friends play football, dance, share coffee, high-five and
+   chat, using the app's own "together" poses.
+6. **Make it yours.** The app's four looks (Sweet, Paper, Arcade, Street) re-skin the whole site with a
+   ripple from where you tap. The four art styles (Sticker, Line, Soft, Pixel) redraw every Floof on the page.
+   A hat rail dresses the hero Floof.
+7. **$4.99. Once.** No subscription, no ads, no account. The squad holds up the price sign. Footer floor
+   where every Floof you flung ends up.
+
+### Pricing (`pricing.html`)
+Giant "$4.99" with a Floof hanging off the "$"; "once — not every month". A ticket card with everything
+that's included, each line with its own tiny Floof. Buy button is a placeholder ("Coming soon" state with a
+wave). A short FAQ with springy open/close. Final call back to the landing page's squads.
+
+## System
+
+- **Looks**: the app's four palettes and fonts, exactly (see `assets/css/site.css` custom properties).
+  Default Sweet: cream `#FFF6EA`, ink `#2B2235`, pink `#F2467D`, sunshine `#FFD24D`, mint, sky, lilac, peach.
+  Display Fredoka 600; text Nunito.
+- **Motion**: springs, not easing curves — everything overshoots a little and settles, like the characters.
+  Buttons squish when pressed. Cards tilt toward the pointer. Nothing moves without a reason.
+- **Touch**: a finger on a Floof grabs it; anywhere else scrolls the page (the app's own rule).
+- **Calm mode**: with "reduce motion" on, nothing roams or flies; Floofs still blink and respond to taps.
+- **Words**: short, warm, plain. No tech words. Don't explain buttons.
+- **Speed**: one canvas for the page's Floofs; scenes only animate while on screen; no frameworks.
+- **Access**: real buttons and links, visible focus, the Floofs are decoration (hidden from screen
+  readers) with every action also reachable without them.

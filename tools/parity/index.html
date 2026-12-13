@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Floofs renderer parity</title>
+<body style="margin:0;background:#fff">
+<script type="module">
+  import { CharacterRenderer } from '../../assets/js/floofs/renderer.js'
+  import { Canvas } from '../../assets/js/floofs/android.js'
+  import { Packs } from '../../assets/js/floofs/packs.js'
+  import { Outfits } from '../../assets/js/floofs/outfits.js'
+  import * as L from '../../assets/js/floofs/look.js'
+
+  const r = new CharacterRenderer()
+  function look(c) {
+    const pack = Packs.byId(c.pack)
+    let l = pack.members[c.member].look
+    if (c.style) l = l.copy({ style: L.ArtStyle.valueOf(c.style) })
+    if (c.lookHat) l = l.copy({ hat: L.Hat.valueOf(c.lookHat), hatColor: 0xFF5B8DEF })
+    if (c.wear) l = l.copy({ wear: [new L.Worn(L.Wear.valueOf(c.wear), 0xFFE8505B, 0xFFFFD166, 0xFF3A86FF)] })
+    if (c.outfit) l = Outfits.dress(l, Outfits.byId(c.outfit))
+    return l
+  }
+  function pose(o) {
+    const p = new L.Pose()
+    for (const [k, v] of Object.entries(o)) {
+      if (k === 'eyes') p.eyes = L.Eyes.valueOf(v)
+      else if (k === 'mouth') p.mouth = L.Mouth.valueOf(v)
+      else if (k === 'prop') p.prop = L.Prop.valueOf(v)
+      else if (k === 'hat') p.hat = L.Hat.valueOf(v)
+      else p[k] = v
+    }
+    return p
+  }
+  window.renderCase = (c) => {
+    const cv = document.createElement('canvas'); cv.width = 220; cv.height = 220
+    const ctx = cv.getContext('2d')
+    try {
+      r.draw(new Canvas(ctx), look(c), pose(c.pose), 110, 168, 90, c.time)
+      return { ok: true, url: cv.toDataURL('image/png') }
+    } catch (e) {
+      return { ok: false, err: String(e && e.stack || e).slice(0, 600) }
+    }
+  }
+  window.ready = true
+</script>

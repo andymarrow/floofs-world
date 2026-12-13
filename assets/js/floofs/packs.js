@@ -1,0 +1,495 @@
+// Port of app/thematic/character/Packs.kt (see tools/PORTING.md). Keep in step with the Kotlin file.
+// Data classes take an options object or positional args (see the note at the top of look.js).
+// The private members of `object Packs` (INK, w, m, the colour consts, v05, classic) are module-level here.
+// m(): Kotlin's 9 positional params, then the named ones as an options object: m(pack, ..., style, { mark, hat, ... }).
+// Colors: Kotlin's Long literals and `.toInt()` both become the plain hex numbers.
+
+import { kEnum, kArgs, Species, Hair, Wear, Worn, ArtStyle, Marking, Hat, Look } from './look.js'
+
+/** Where on the phone a character likes to hang out. */
+export const Spot = kEnum("Spot", [
+    ["BATTERY", { label: "Battery", emoji: "🔋", blurb: "Hangs off your battery icon" }],
+    ["CLOCK", { label: "Clock", emoji: "🕒", blurb: "Naps on top of the clock" }],
+    ["SIGNAL", { label: "Signal", emoji: "📶", blurb: "Swings from the Wi-Fi & signal bars" }],
+    ["NOTIFICATIONS", { label: "Notifications", emoji: "🔔", blurb: "Delivers every new notification" }],
+    ["CAMERA", { label: "Camera hole", emoji: "📷", blurb: "Plays with the front camera cut-out" }],
+    ["APPS", { label: "App icons", emoji: "📱", blurb: "Sits on your apps on the home screen" }],
+    ["ROAM", { label: "Free roam", emoji: "🐾", blurb: "Wanders, climbs walls, explores" }],
+])
+
+export const Personality = kEnum("Personality", [
+    ["PLAYFUL", { label: "Playful" }], ["SLEEPY", { label: "Sleepy" }], ["CURIOUS", { label: "Curious" }], ["SHY", { label: "Shy" }],
+    ["ENERGETIC", { label: "Hyper" }], ["GRUMPY", { label: "Grumpy" }], ["SWEET", { label: "Sweet" }],
+])
+
+/** data class Member(id, name, look, spot, personality, bio) */
+export class Member {
+    constructor(...args) {
+        const o = kArgs(args, ["id", "name", "look", "spot", "personality", "bio"])
+        this.id = o.id
+        this.name = o.name
+        this.look = o.look
+        this.spot = o.spot
+        this.personality = o.personality
+        this.bio = o.bio
+    }
+
+    copy(overrides = {}) {
+        return new Member({ ...this, ...overrides })
+    }
+}
+
+/** data class Pack(id, name, tagline, color, ink, glow, style, members, isNew = false) */
+export class Pack {
+    constructor(...args) {
+        const o = kArgs(args, ["id", "name", "tagline", "color", "ink", "glow", "style", "members", "isNew"])
+        this.id = o.id
+        this.name = o.name
+        this.tagline = o.tagline
+        this.color = o.color       // card colour
+        this.ink = o.ink           // text colour on the card
+        this.glow = o.glow         // accent used for buttons / particles
+        this.style = o.style
+        this.members = o.members
+        this.isNew = o.isNew === undefined ? false : o.isNew
+    }
+
+    copy(overrides = {}) {
+        return new Pack({ ...this, ...overrides })
+    }
+}
+
+// ------------------------------------------------------------------ object Packs (private part)
+
+const INK = 0xFF2B2235
+const PINK = 0xFFFF9DB0
+function w(wear, color, color2 = color, color3 = color2) { return new Worn(wear, color, color2, color3) }
+
+// skin tones for the little people
+const SKIN1 = 0xFFFFDCC2
+const SKIN2 = 0xFFF1C08E
+const SKIN3 = 0xFFC88A5A
+const SKIN4 = 0xFF8D5A3B
+
+function m(
+    pack, name, species, body, accent, spot, p, bio,
+    style, {
+        mark = accent, marking = Marking.NONE, eye = INK >>> 0 /* INK.toLong() and 0xFFFFFFFFL */,
+        faceInk = null, cheek = 0xFFFF8FA3, hat = Hat.NONE, hatColor = 0xFFFF6B8B,
+        outline = INK >>> 0 /* INK.toLong() and 0xFFFFFFFFL */,
+        hair = Hair.NONE, hairColor = 0xFF3B2A22, wear = [],
+    } = {},
+) {
+    return new Member({
+        id: `${pack}.${name.toLowerCase()}`,
+        name: name,
+        look: new Look({
+            species: species, body: body, accent: accent, mark: mark, marking: marking,
+            style: style, outline: outline, eye: eye, faceInk: (faceInk ?? outline),
+            cheek: cheek, hat: hat, hatColor: hatColor,
+            hair: hair, hairColor: hairColor, wear: wear,
+        }),
+        spot: spot, personality: p, bio: bio,
+    })
+}
+
+
+// ------------------------------------------------------------------ v0.5
+// Original archetypes only: made-up kits and names, nobody real, no franchise looks.
+const BOOTS = 0xFF2B2235
+const WHITE_COTTON = 0xFFFBF8F1
+const TIBEB_GREEN = 0xFF3F6E4D
+const TIBEB_GOLD = 0xFFD1A43F
+const TIBEB_RED = 0xFFA5372C
+const TIBEB_PURPLE = 0xFF2C295D
+const ADEY_ABEBA = 0xFFFEE503
+
+const v05 = [
+    new Pack(
+        "habesha", "Habesha Friends", "Coffee, flowers and the warmest hugs, straight from Ethiopia.",
+        0xFFF4E3C3, INK, 0xFF3F6E4D, ArtStyle.STICKER,
+        [
+            m("habesha", "Selam", Species.PERSON, SKIN3, WHITE_COTTON, Spot.APPS, Personality.SWEET,
+                "Makes buna for the whole squad. Her jebena is always warm.", ArtStyle.STICKER,
+                { mark: 0xFF8A5A3B, hair: Hair.LONG, hairColor: 0xFF1E1A1A,
+                wear: [w(Wear.KEMIS, WHITE_COTTON, TIBEB_GREEN, TIBEB_GOLD), w(Wear.NETELA, 0xFFFFFFFF, TIBEB_GREEN, TIBEB_GOLD)] }),
+            m("habesha", "Abel", Species.PERSON, SKIN4, WHITE_COTTON, Spot.BATTERY, Personality.PLAYFUL,
+                "Dances eskista on your battery while it charges. Shoulders first.", ArtStyle.STICKER,
+                { mark: 0xFF5B3A29, hair: Hair.CURLY, hairColor: 0xFF1E1A1A,
+                wear: [w(Wear.SHAMMA, 0xFFFFFFFF, TIBEB_RED, TIBEB_GOLD)] }),
+            m("habesha", "Liya", Species.PERSON, SKIN3, WHITE_COTTON, Spot.NOTIFICATIONS, Personality.CURIOUS,
+                "Brings your messages with a bunch of Adey Abeba flowers.", ArtStyle.STICKER,
+                { mark: 0xFF8A5A3B, hair: Hair.PIGTAILS, hairColor: 0xFF1E1A1A, hat: Hat.FLOWER_CROWN, hatColor: ADEY_ABEBA,
+                wear: [w(Wear.KEMIS, WHITE_COTTON, TIBEB_PURPLE, TIBEB_GOLD)] }),
+            m("habesha", "Yonas", Species.PERSON, SKIN4, WHITE_COTTON, Spot.CLOCK, Personality.SLEEPY,
+                "Wrapped up in his gabi, dozing on the clock till the coffee's ready.", ArtStyle.STICKER,
+                { mark: 0xFF5B3A29, hair: Hair.CURLY, hairColor: 0xFFB9B4AE,
+                wear: [w(Wear.GABI, 0xFFEADAB7)] }),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "kickabout", "Kickabout FC", "Four tiny footballers who never stop playing.",
+        0xFF4CC36F, INK, 0xFF1E7B45, ArtStyle.STICKER,
+        [
+            m("kickabout", "Dribbles", Species.PERSON, SKIN2, 0xFF6EC3F4, Spot.ROAM, Personality.PLAYFUL,
+                "Keeps the ball glued to his feet and dribbles round your apps.", ArtStyle.STICKER,
+                { mark: BOOTS, hair: Hair.CURLY, hairColor: 0xFF3B2416,
+                wear: [w(Wear.KIT, 0xFF6EC3F4, 0xFF1F2A5A)] }),
+            m("kickabout", "Rocket", Species.PERSON, SKIN3, 0xFFE63946, Spot.BATTERY, Personality.ENERGETIC,
+                "Shoots from anywhere. Celebrates every charge like a cup final.", ArtStyle.STICKER,
+                { mark: BOOTS, hair: Hair.SPIKY, hairColor: 0xFF1E1A1A,
+                wear: [w(Wear.KIT, 0xFFE63946, 0xFFFFFFFF)] }),
+            m("kickabout", "Gloves", Species.PERSON, SKIN4, 0xFFC6F432, Spot.NOTIFICATIONS, Personality.SHY,
+                "The keeper. Catches every notification before it lands.", ArtStyle.STICKER,
+                { mark: BOOTS, hat: Hat.HEADBAND, hatColor: 0xFF2B2235,
+                wear: [w(Wear.KIT, 0xFFC6F432, 0xFF2B2235), w(Wear.GLOVES, 0xFFFF8A3D)] }),
+            m("kickabout", "Skipper", Species.PERSON, SKIN1, 0xFF7B4FD6, Spot.CLOCK, Personality.SWEET,
+                "The captain. Keeps time and keeps the whole team smiling.", ArtStyle.STICKER,
+                { mark: BOOTS, hair: Hair.PIGTAILS, hairColor: 0xFF8A4B2A,
+                wear: [w(Wear.KIT, 0xFF7B4FD6, 0xFFFFC93C)] }),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "hoops", "Hoop Squad", "Tall dreams, tiny dunks.",
+        0xFFFF9F43, INK, 0xFFD9541E, ArtStyle.STICKER,
+        [
+            m("hoops", "Dunk", Species.PERSON, SKIN4, 0xFFFF6B35, Spot.SIGNAL, Personality.ENERGETIC,
+                "Hangs off your signal bars like the rim after a big dunk.", ArtStyle.STICKER,
+                { mark: 0xFFFFFFFF, hat: Hat.HEADBAND, hatColor: 0xFFFFFFFF,
+                wear: [w(Wear.TANK, 0xFFFF6B35, 0xFF22305C)] }),
+            m("hoops", "Swish", Species.PERSON, SKIN2, 0xFF16B3A6, Spot.APPS, Personality.PLAYFUL,
+                "Spins a ball on one finger on top of your apps.", ArtStyle.STICKER,
+                { mark: 0xFFFFFFFF, hair: Hair.BUN, hairColor: 0xFF2A1E1A,
+                wear: [w(Wear.TANK, 0xFF16B3A6, 0xFFFFFFFF)] }),
+            m("hoops", "Alley", Species.PERSON, SKIN3, 0xFFFFD23F, Spot.BATTERY, Personality.CURIOUS,
+                "Always looking for the open pass. And the charger.", ArtStyle.STICKER,
+                { mark: 0xFF2B2235, hair: Hair.CURLY, hairColor: 0xFF1E1A1A, hat: Hat.HEADBAND, hatColor: 0xFF5B3FA8,
+                wear: [w(Wear.TANK, 0xFFFFD23F, 0xFF5B3FA8)] }),
+            m("hoops", "Coach", Species.PERSON, SKIN1, 0xFFD7263D, Spot.CLOCK, Personality.GRUMPY,
+                "Watches the clock and shouts \"one more lap!\" on the hour.", ArtStyle.STICKER,
+                { mark: 0xFF2B2235, hair: Hair.SPIKY, hairColor: 0xFFB9B4AE,
+                wear: [w(Wear.SWEATER, 0xFFD7263D, 0xFFFFFFFF), w(Wear.GLASSES, 0xFF2B2235)] }),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "blocks", "Block Buddies", "Snap-together friends made of shiny plastic.",
+        0xFF4D8BFF, 0xFFFFFFFF, 0xFFFFD23F, ArtStyle.STICKER,
+        [
+            m("blocks", "Bolt", Species.BLOCK, 0xFF2F7CF6, 0xFF2F7CF6, Spot.ROAM, Personality.ENERGETIC,
+                "A pocket-sized hero made of bricks. Flies home when he falls.", ArtStyle.STICKER,
+                { mark: 0xFF1F2A5A,
+                wear: [w(Wear.CAPE, 0xFFE8434F, 0xFFFFC93C), w(Wear.MASK, 0xFF1F2A5A), w(Wear.EMBLEM_BOLT, 0xFFE8434F, 0xFFFFD23F)] }),
+            m("blocks", "Brick", Species.BLOCK, 0xFFFF8A2A, 0xFFFF8A2A, Spot.BATTERY, Personality.GRUMPY,
+                "Builds you a bigger battery. Grumbles the whole time.", ArtStyle.STICKER,
+                { mark: 0xFF5B3A29, hat: Hat.HARDHAT, hatColor: 0xFFFFD23F }),
+            m("blocks", "Waffle", Species.BLOCK, 0xFFFF8FB8, 0xFFFF8FB8, Spot.APPS, Personality.SWEET,
+                "Flips tiny pancakes on top of your apps.", ArtStyle.STICKER,
+                { mark: 0xFFC2456F, hat: Hat.CHEF, hatColor: 0xFFFFFFFF,
+                wear: [w(Wear.APRON, 0xFFFFFFFF, 0xFFFF8FB8)] }),
+            m("blocks", "Beats", Species.BLOCK, 0xFF3DD6A3, 0xFF3DD6A3, Spot.NOTIFICATIONS, Personality.PLAYFUL,
+                "Drops a beat for every notification.", ArtStyle.STICKER,
+                { mark: 0xFF1F6B55, hat: Hat.HEADPHONES, hatColor: 0xFF2B2235,
+                wear: [w(Wear.SHADES, 0xFF2B2235)] }),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "pixeltown", "Pixel Town", "Everyday heroes in crunchy 8-bit.",
+        0xFF2B2D42, 0xFFF5F1FF, 0xFF7CFFB2, ArtStyle.PIXEL,
+        [
+            m("pixeltown", "Boss", Species.PERSON, SKIN1, 0xFF33364A, Spot.CLOCK, Personality.GRUMPY,
+                "Runs a very serious business from your clock. Meetings every hour.", ArtStyle.PIXEL,
+                { mark: 0xFF1E1A1A, hair: Hair.BOB, hairColor: 0xFF5B3A29,
+                wear: [w(Wear.SUIT, 0xFF33364A, 0xFF14B8A6)] }),
+            m("pixeltown", "Gran", Species.PERSON, SKIN2, 0xFFB69CE0, Spot.APPS, Personality.SWEET,
+                "Knits on your app icons and has a biscuit for everyone.", ArtStyle.PIXEL,
+                { mark: 0xFF6B4A3A, hair: Hair.BUN, hairColor: 0xFFD5D5DD,
+                wear: [w(Wear.SWEATER, 0xFFB69CE0, 0xFFFFFFFF), w(Wear.GLASSES, 0xFF6B4A3A)] }),
+            m("pixeltown", "Sizzle", Species.PERSON, SKIN3, 0xFFF4F4F4, Spot.NOTIFICATIONS, Personality.PLAYFUL,
+                "Serves your notifications hot off the pan.", ArtStyle.PIXEL,
+                { mark: 0xFF2B2235, hair: Hair.BOB, hairColor: 0xFF1E1A1A, hat: Hat.CHEF, hatColor: 0xFFFFFFFF,
+                wear: [w(Wear.SCARF, 0xFFD7263D)] }),
+            m("pixeltown", "Astro", Species.PERSON, SKIN4, 0xFFF2F4F8, Spot.CAMERA, Personality.CURIOUS,
+                "Thinks your camera hole is a black hole. Goes exploring daily.", ArtStyle.PIXEL,
+                { mark: 0xFFB9C3D3, hat: Hat.SPACE, hatColor: 0xFFF2F4F8,
+                wear: [w(Wear.EMBLEM_STAR, 0xFFFF8A3D, 0xFF27315C)] }),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "pixelstars", "Pixel Stars", "The most famous faces in 8-bit town.",
+        0xFF3B1E54, 0xFFFFF0FB, 0xFFFF6EC7, ArtStyle.PIXEL,
+        [
+            m("pixelstars", "Diva", Species.PERSON, SKIN2, 0xFFFF7AC6, Spot.APPS, Personality.SWEET,
+                "Sings to every app you open. Encores included.", ArtStyle.PIXEL,
+                { mark: 0xFFFFD23F, hair: Hair.LONG, hairColor: 0xFFFF7AC6,
+                wear: [w(Wear.SKIRT, 0xFFFFD23F, 0xFFFF7AC6)] }),
+            m("pixelstars", "Flex", Species.PERSON, SKIN4, 0xFFE8434F, Spot.BATTERY, Personality.PLAYFUL,
+                "Drops a verse every time you plug in.", ArtStyle.PIXEL,
+                { mark: 0xFFFFFFFF, hat: Hat.BEANIE, hatColor: 0xFF2B2235,
+                wear: [w(Wear.SHADES, 0xFF1E1A1A), w(Wear.CHAIN, 0xFFFFC93C)] }),
+            m("pixelstars", "Streamz", Species.PERSON, SKIN3, 0xFF22C55E, Spot.NOTIFICATIONS, Personality.ENERGETIC,
+                "Reacts to every notification. Loudly. Chat loves it.", ArtStyle.PIXEL,
+                { mark: 0xFF2B2235, hair: Hair.SPIKY, hairColor: 0xFF1E1A1A, hat: Hat.HEADPHONES, hatColor: 0xFF7C3AED }),
+            m("pixelstars", "General", Species.PERSON, SKIN1, 0xFF4A5A3A, Spot.SIGNAL, Personality.GRUMPY,
+                "Inspects your signal bars every morning. At ease!", ArtStyle.PIXEL,
+                { mark: 0xFF1E1A1A, hat: Hat.CAP, hatColor: 0xFF4A5A3A,
+                wear: [w(Wear.MEDALS, 0xFF4A5A3A)] }),
+        ],
+        /* isNew = */ true,
+    ),
+]
+
+const classic = [
+    new Pack(
+        "midnight", "Midnight Mews", "Four cats who think your phone is a cardboard box.",
+        0xFF2E2A47, 0xFFFFF6EC, 0xFFFFD35C, ArtStyle.STICKER,
+        [
+            m("midnight", "Mochi", Species.CAT, 0xFF2B2B38, 0xFFFF9DB0, Spot.BATTERY, Personality.PLAYFUL,
+                "Hangs off your battery like it's a branch. Panics at 15%.", ArtStyle.STICKER,
+                { eye: 0xFFFFD35C, faceInk: 0xFFFFC2CF, cheek: 0xFFFF7A9A }),
+            m("midnight", "Sesame", Species.CAT, 0xFFA3A3B8, 0xFFFFB8C8, Spot.CLOCK, Personality.SLEEPY,
+                "Sleeps on the clock. Wakes up exactly on the hour.", ArtStyle.STICKER,
+                { mark: 0xFF6E6E88, marking: Marking.TABBY }),
+            m("midnight", "Tofu", Species.CAT, 0xFFFFFBF5, 0xFFFFB8C8, Spot.NOTIFICATIONS, Personality.CURIOUS,
+                "Brings you every notification. Personally.", ArtStyle.STICKER,
+                { mark: 0xFFFFFFFF, marking: Marking.NONE, hat: Hat.BOW, hatColor: 0xFFFF6B8B }),
+            m("midnight", "Ginger", Species.CAT, 0xFFFFA45B, 0xFFFFD3B0, Spot.APPS, Personality.ENERGETIC,
+                "Sits on top of whatever app you open next.", ArtStyle.STICKER,
+                { mark: 0xFFE07B39, marking: Marking.TABBY }),
+        ],
+    ),
+    new Pack(
+        "heroes", "Pocket Heroes", "Tiny capes, big hearts. Saving your battery one percent at a time.",
+        0xFF2E3A8C, 0xFFFFF6EC, 0xFFFFC93C, ArtStyle.STICKER,
+        [
+            m("heroes", "Zap", Species.PERSON, SKIN2, 0xFFE8434F, Spot.BATTERY, Personality.ENERGETIC,
+                "Charges up on your battery. Literally. Flies home when you drop him.", ArtStyle.STICKER,
+                { mark: 0xFFFFC93C, hair: Hair.SPIKY, hairColor: 0xFF2B2235,
+                wear: [w(Wear.CAPE, 0xFF27315C), w(Wear.EMBLEM_BOLT, 0xFFE8434F, 0xFFFFC93C)] }),
+            m("heroes", "Nova", Species.PERSON, SKIN4, 0xFF7A5CFF, Spot.NOTIFICATIONS, Personality.PLAYFUL,
+                "Delivers your messages at the speed of light. Mask on, always.", ArtStyle.STICKER,
+                { mark: 0xFFFFC93C, hair: Hair.BUN, hairColor: 0xFF2B1D16, cheek: 0xFFE86F8A,
+                wear: [w(Wear.CAPE, 0xFF2EC4B6), w(Wear.MASK, 0xFF2EC4B6), w(Wear.EMBLEM_STAR, 0xFF7A5CFF, 0xFFFFC93C)] }),
+            m("heroes", "Biscuit", Species.BEAR, 0xFFC58B5C, 0xFFE8C8A6, Spot.CLOCK, Personality.SLEEPY,
+                "Captain Biscuit guards the clock. Mostly by napping on it.", ArtStyle.STICKER,
+                { mark: 0xFFE8C8A6, marking: Marking.MUZZLE,
+                wear: [w(Wear.CAPE, 0xFFE8434F), w(Wear.MASK, 0xFF27315C)] }),
+            m("heroes", "Shadow", Species.CAT, 0xFF2B2B38, 0xFFFF9DB0, Spot.APPS, Personality.CURIOUS,
+                "Leaps between your apps like rooftops. Heart of gold.", ArtStyle.STICKER,
+                { eye: 0xFFFFD35C, faceInk: 0xFFFFC2CF,
+                wear: [w(Wear.CAPE, 0xFF7A5CFF), w(Wear.EMBLEM_HEART, 0xFFFF7AA8, 0xFFFFFFFF)] }),
+        ],
+        /* isNew = */ false,
+    ),
+    new Pack(
+        "court", "Frost & Fable", "Snow royals, a shy knight, and a dragon who's mostly a puppy.",
+        0xFFC9D8FF, INK, 0xFF7C8CF8, ArtStyle.STICKER,
+        [
+            m("court", "Lumi", Species.PERSON, SKIN1, 0xFFA6D8FF, Spot.CLOCK, Personality.SWEET,
+                "Keeps your clock frosty and perfectly on time.", ArtStyle.STICKER,
+                { mark: 0xFFFFFFFF, hair: Hair.BOB, hairColor: 0xFF3B2A4A, hat: Hat.TIARA, hatColor: 0xFF8FD3FF,
+                wear: [w(Wear.SKIRT, 0xFFA6D8FF, 0xFFFFFFFF)] }),
+            m("court", "Rosa", Species.PERSON, SKIN3, 0xFFEB9AD8, Spot.APPS, Personality.PLAYFUL,
+                "Tends your home screen like a rose garden.", ArtStyle.STICKER,
+                { mark: 0xFFFFD45C, hair: Hair.CURLY, hairColor: 0xFF3B2416, hat: Hat.ROSES, hatColor: 0xFFFF5C8A,
+                cheek: 0xFFE86F8A, wear: [w(Wear.SKIRT, 0xFFEB9AD8, 0xFFFFD45C)] }),
+            m("court", "Pudding", Species.PERSON, SKIN2, 0xFFC9D1DB, Spot.BATTERY, Personality.SHY,
+                "Sir Pudding. Very brave. Guards your battery from 1%.", ArtStyle.STICKER,
+                { mark: 0xFF8A5A3B, hat: Hat.HELMET, hatColor: 0xFFC9D1DB,
+                wear: [w(Wear.CLOAK, 0xFF4A6061), w(Wear.SWORD, 0xFFDDE3EA, 0xFFFFC93C)] }),
+            m("court", "Sprout", Species.DINO, 0xFF8FD6C0, 0xFFDDF5EC, Spot.ROAM, Personality.ENERGETIC,
+                "A baby dragon. Breathes bubbles, not fire.", ArtStyle.STICKER,
+                { hat: Hat.CROWN, hatColor: 0xFFFFC93C }),
+        ],
+        /* isNew = */ false,
+    ),
+    new Pack(
+        "garage", "Tiny Garage", "Beep beep! Little cars that park on your status bar.",
+        0xFFFFD35C, INK, 0xFFE8434F, ArtStyle.STICKER,
+        [
+            m("garage", "Zoom", Species.CAR, 0xFFE8434F, 0xFFFFFFFF, Spot.BATTERY, Personality.ENERGETIC,
+                "A little racer who refuels on your battery.", ArtStyle.STICKER,
+                { mark: 0xFFFFFFFF, marking: Marking.BELLY }),
+            m("garage", "Beep", Species.CAR, 0xFFFFC93C, 0xFFFFFFFF, Spot.NOTIFICATIONS, Personality.PLAYFUL,
+                "Delivers your notifications door to door.", ArtStyle.STICKER, { marking: Marking.TABBY }),
+            m("garage", "Bubbles", Species.CAR, 0xFF9FE3D0, 0xFFFFFFFF, Spot.CLOCK, Personality.SLEEPY,
+                "A bubble car who naps on the clock with a flower on top.", ArtStyle.STICKER,
+                { hat: Hat.FLOWER, hatColor: 0xFFFF9DB0 }),
+            m("garage", "Rumble", Species.CAR, 0xFF5B8DEF, 0xFFFFFFFF, Spot.ROAM, Personality.CURIOUS,
+                "Off-road explorer. Climbs your screen edges, wheels and all.", ArtStyle.STICKER),
+        ],
+        /* isNew = */ false,
+    ),
+    new Pack(
+        "street", "Cozy Street", "Little houses with big hearts. Chimneys puff when they're happy.",
+        0xFFFFE3C9, INK, 0xFFE07B39, ArtStyle.LINE,
+        [
+            m("street", "Cottie", Species.HOUSE, 0xFFFFE9D6, 0xFFE8434F, Spot.BATTERY, Personality.PLAYFUL,
+                "A cottage who hangs off your battery. Don't ask how.", ArtStyle.LINE,
+                { mark: 0xFF7FB8FF, eye: 0xFF5B4636 }),
+            m("street", "Mossy", Species.HOUSE, 0xFFD9F0C9, 0xFF5BAE6E, Spot.APPS, Personality.SWEET,
+                "A garden cottage that sits on your favourite apps.", ArtStyle.LINE,
+                { mark: 0xFF8A5A3B, marking: Marking.BELLY, eye: 0xFF5B4636 }),
+            m("street", "Timber", Species.HOUSE, 0xFFD9A577, 0xFF6B4A3A, Spot.CLOCK, Personality.SLEEPY,
+                "A log cabin that dozes on your clock by the fire.", ArtStyle.LINE,
+                { mark: 0xFF3E6B5A, marking: Marking.TABBY, eye: 0xFF5B4636 }),
+            m("street", "Snowcap", Species.HOUSE, 0xFFF4F7FA, 0xFF7FB8FF, Spot.NOTIFICATIONS, Personality.SHY,
+                "Brings your messages through the snow.", ArtStyle.LINE,
+                { mark: 0xFFE8434F, marking: Marking.SPOTS, eye: 0xFF5B4636 }),
+        ],
+        /* isNew = */ false,
+    ),
+    new Pack(
+        "cafe", "Boba Café", "Sip, sip, hooray. Your favourite drinks, now with feelings.",
+        0xFFE9D3B0, INK, 0xFF8A5A3B, ArtStyle.STICKER,
+        [
+            m("cafe", "Taro", Species.CUP, 0xFFC4A2DB, 0xFFFFFFFF, Spot.BATTERY, Personality.PLAYFUL,
+                "A taro boba hanging off your battery. The pearls jiggle.", ArtStyle.STICKER,
+                { mark: 0xFFFF7AA8, marking: Marking.SPOTS }),
+            m("cafe", "Matcha", Species.CUP, 0xFF9CCB7A, 0xFFFFFFFF, Spot.CLOCK, Personality.SLEEPY,
+                "A calm matcha latte. Very zen about the time.", ArtStyle.STICKER, { mark: 0xFF5BAE6E }),
+            m("cafe", "Mocha", Species.CUP, 0xFF8A5A3B, 0xFFFFFFFF, Spot.NOTIFICATIONS, Personality.ENERGETIC,
+                "Hot coffee, hot gossip. Brings every notification.", ArtStyle.STICKER,
+                { mark: 0xFFE9D3B0, hat: Hat.WHIP, faceInk: 0xFF2B2235 }),
+            m("cafe", "Fizz", Species.CUP, 0xFFFFB38A, 0xFFFFFFFF, Spot.APPS, Personality.SWEET,
+                "A peach soda that bubbles on your apps.", ArtStyle.STICKER,
+                { mark: 0xFF7FD6F0, marking: Marking.TABBY }),
+        ],
+        /* isNew = */ false,
+    ),
+    new Pack(
+        "bakery", "Bunny Bakery", "Soft little loaves with ears. Freshly baked daily.",
+        0xFFFFD9C7, INK, 0xFFFF7A9A, ArtStyle.LINE,
+        [
+            m("bakery", "Puff", Species.BUNNY, 0xFFFFFFFF, 0xFFFFC9D6, Spot.SIGNAL, Personality.SWEET,
+                "Swings on your Wi-Fi bars. Gets dizzy when signal drops.", ArtStyle.LINE, { eye: 0xFF5B4636 }),
+            m("bakery", "Momo", Species.BUNNY, 0xFFFFD6E0, 0xFFFF9DB0, Spot.CLOCK, Personality.SLEEPY,
+                "Naps on the clock. Snores in tiny z's.", ArtStyle.LINE, { eye: 0xFF5B4636 }),
+            m("bakery", "Bao", Species.BUNNY, 0xFFF7E6C8, 0xFFFFC9A8, Spot.APPS, Personality.PLAYFUL,
+                "Hops from app to app on your home screen.", ArtStyle.LINE, { eye: 0xFF5B4636,
+                hat: Hat.FLOWER, hatColor: 0xFFFF9DB0 }),
+            m("bakery", "Latte", Species.BUNNY, 0xFFD9B391, 0xFFFFD3B8, Spot.BATTERY, Personality.SHY,
+                "Hugs the battery. Gets sleepy when it does.", ArtStyle.LINE, { eye: 0xFF5B4636 }),
+        ],
+    ),
+    new Pack(
+        "pond", "Pond Party", "Ribbit. Splash. Peep. A whole pond on your status bar.",
+        0xFF9BD77A, INK, 0xFF2F8F5B, ArtStyle.STICKER,
+        [
+            m("pond", "Lily", Species.FROG, 0xFF7CCB5B, 0xFFDDF5C4, Spot.BATTERY, Personality.PLAYFUL,
+                "Clings to the battery with sticky frog hands.", ArtStyle.STICKER, { hat: Hat.LEAF }),
+            m("pond", "Peachy", Species.AXOLOTL, 0xFFFFC2D4, 0xFFFF7FA6, Spot.APPS, Personality.SWEET,
+                "Smiles at every app you open. Every single one.", ArtStyle.STICKER),
+            m("pond", "Sunny", Species.CHICK, 0xFFFFD84D, 0xFFFFF1A8, Spot.NOTIFICATIONS, Personality.ENERGETIC,
+                "Chirps when your notifications arrive.", ArtStyle.STICKER),
+            m("pond", "Moss", Species.FROG, 0xFF5BAE6E, 0xFFCDEFC0, Spot.ROAM, Personality.CURIOUS,
+                "Hops along the bottom of your screen.", ArtStyle.STICKER),
+        ],
+    ),
+    new Pack(
+        "bears", "Cozy Bears", "Warm, round and extremely huggable.",
+        0xFFF0C08E, INK, 0xFFA9744F, ArtStyle.SOFT,
+        [
+            m("bears", "Cocoa", Species.BEAR, 0xFFB07C55, 0xFFE8C8A6, Spot.CLOCK, Personality.SLEEPY,
+                "Hibernates on your clock from 11pm.", ArtStyle.SOFT, { mark: 0xFFE8C8A6, marking: Marking.MUZZLE }),
+            m("bears", "Bamboo", Species.BEAR, 0xFFFAF8F3, 0xFFFFC9D6, Spot.BATTERY, Personality.PLAYFUL,
+                "A panda who treats the battery like a bamboo stalk.", ArtStyle.SOFT,
+                { mark: 0xFF2E2E3A, marking: Marking.PANDA }),
+            m("bears", "Honey", Species.BEAR, 0xFFF2C46B, 0xFFFFE3A8, Spot.APPS, Personality.SWEET,
+                "Sits on top of your favourite apps.", ArtStyle.SOFT, { mark: 0xFFFFE9BE, marking: Marking.BELLY }),
+            m("bears", "Snow", Species.BEAR, 0xFFF4F7FA, 0xFFD7E6F5, Spot.SIGNAL, Personality.SHY,
+                "Hangs from your signal bars. Shivers when Wi-Fi is cold.", ArtStyle.SOFT,
+                { hat: Hat.BEANIE, hatColor: 0xFF7FB2FF }),
+        ],
+    ),
+    new Pack(
+        "spooky", "Spooky Cuties", "Ghosts and slimes who only want to be friends.",
+        0xFFB7A4F2, INK, 0xFF6C4FD9, ArtStyle.SOFT,
+        [
+            m("spooky", "Boo", Species.GHOST, 0xFFF8F6FF, 0xFFE3DDFF, Spot.CAMERA, Personality.CURIOUS,
+                "Floats around your camera hole like it's a full moon.", ArtStyle.SOFT),
+            m("spooky", "Gloop", Species.BLOB, 0xFF9C7BF0, 0xFFC7B5FF, Spot.ROAM, Personality.PLAYFUL,
+                "A slime that oozes along the bottom of your screen.", ArtStyle.SOFT),
+            m("spooky", "Minty", Species.GHOST, 0xFFC9F2E4, 0xFFA8E6CF, Spot.NOTIFICATIONS, Personality.SHY,
+                "Peeks out when you get a message.", ArtStyle.SOFT, { hat: Hat.BOW, hatColor: 0xFF9C7BF0 }),
+            m("spooky", "Jelly", Species.BLOB, 0xFF7FD6F0, 0xFFB8EBF8, Spot.APPS, Personality.SWEET,
+                "Wobbles on top of your apps.", ArtStyle.SOFT),
+        ],
+    ),
+    new Pack(
+        "dino", "Dino Daycare", "Tiny dinosaurs. Big feelings. Zero extinction.",
+        0xFF7FD8B5, INK, 0xFF1F8A66, ArtStyle.STICKER,
+        [
+            m("dino", "Rex", Species.DINO, 0xFF7ED37F, 0xFFD9F5C4, Spot.BATTERY, Personality.ENERGETIC,
+                "Roars when you plug in your charger.", ArtStyle.STICKER),
+            m("dino", "Pip", Species.DINO, 0xFF8FC9FF, 0xFFDDEEFF, Spot.SIGNAL, Personality.CURIOUS,
+                "Climbs your signal bars to find better Wi-Fi.", ArtStyle.STICKER),
+            m("dino", "Rosie", Species.DINO, 0xFFFF9EC4, 0xFFFFE0EC, Spot.APPS, Personality.SWEET,
+                "Guards your home screen apps.", ArtStyle.STICKER, { hat: Hat.BOW, hatColor: 0xFFFFC93C }),
+            m("dino", "Sol", Species.DINO, 0xFFFFC85C, 0xFFFFEDC2, Spot.ROAM, Personality.PLAYFUL,
+                "Stomps around and climbs your screen edges.", ArtStyle.STICKER),
+        ],
+    ),
+    new Pack(
+        "arctic", "Arctic Crew", "Chill friends from the top of the world.",
+        0xFFAED9F2, INK, 0xFF2E6FB0, ArtStyle.LINE,
+        [
+            m("arctic", "Waddle", Species.PENGUIN, 0xFF4A5675, 0xFFFFFFFF, Spot.CLOCK, Personality.CURIOUS,
+                "Waddles back and forth along your clock.", ArtStyle.LINE, { eye: 0xFF2B2235 }),
+            m("arctic", "Pebble", Species.PENGUIN, 0xFF7C8AA6, 0xFFFFFFFF, Spot.BATTERY, Personality.SLEEPY,
+                "Hangs off the battery. Very chill about it.", ArtStyle.LINE, { hat: Hat.BEANIE, hatColor: 0xFFFF6B8B }),
+            m("arctic", "Flurry", Species.FOX, 0xFFF6F9FC, 0xFFD7E6F5, Spot.APPS, Personality.SHY,
+                "An arctic fox who naps on your app icons.", ArtStyle.LINE),
+            m("arctic", "Frost", Species.BEAR, 0xFFFFFFFF, 0xFFD7E6F5, Spot.NOTIFICATIONS, Personality.SWEET,
+                "Brings messages wrapped in snow.", ArtStyle.LINE),
+        ],
+    ),
+    new Pack(
+        "bits", "Bit Buddies", "8-bit friends who run on pure nostalgia.",
+        0xFF22203A, 0xFFF5F1FF, 0xFF7CFFB2, ArtStyle.PIXEL,
+        [
+            m("bits", "Byte", Species.CAT, 0xFFFFB25B, 0xFFFFE0C2, Spot.BATTERY, Personality.PLAYFUL,
+                "A pixel cat living off your battery percentage.", ArtStyle.PIXEL,
+                { mark: 0xFFE0782F, marking: Marking.TABBY }),
+            m("bits", "Glitch", Species.GHOST, 0xFFE9E4FF, 0xFFC9BFFF, Spot.CLOCK, Personality.CURIOUS,
+                "Haunts your clock in glorious 8-bit.", ArtStyle.PIXEL),
+            m("bits", "Hop", Species.FROG, 0xFF63D471, 0xFFC9F7C6, Spot.SIGNAL, Personality.ENERGETIC,
+                "Jumps between your signal bars.", ArtStyle.PIXEL),
+            m("bits", "Gel", Species.BLOB, 0xFF5BC0FF, 0xFFBFE8FF, Spot.APPS, Personality.SWEET,
+                "Bounces from icon to icon.", ArtStyle.PIXEL),
+        ],
+    ),
+    new Pack(
+        "foxden", "Fox Den", "Fluffy tails, mischievous grins.",
+        0xFFFFB074, INK, 0xFFD9541E, ArtStyle.SOFT,
+        [
+            m("foxden", "Maple", Species.FOX, 0xFFFF8A3D, 0xFFFFF1E6, Spot.BATTERY, Personality.PLAYFUL,
+                "Swings from your battery by her fluffy paws.", ArtStyle.SOFT, { mark: 0xFFFFF4EA, marking: Marking.MUZZLE }),
+            m("foxden", "Ember", Species.FOX, 0xFFE8622C, 0xFFFFE6D6, Spot.NOTIFICATIONS, Personality.ENERGETIC,
+                "First to every notification. Every time.", ArtStyle.SOFT, { mark: 0xFFFFF4EA, marking: Marking.TUXEDO }),
+            m("foxden", "Sandy", Species.FOX, 0xFFF2D3A0, 0xFFFFF4E0, Spot.CLOCK, Personality.SLEEPY,
+                "A fennec fox who curls up on the clock.", ArtStyle.SOFT),
+            m("foxden", "Clover", Species.BUNNY, 0xFFE9DCCB, 0xFFFFC9D6, Spot.APPS, Personality.SHY,
+                "The fox's best friend. Hides behind app icons.", ArtStyle.SOFT, { hat: Hat.FLOWER, hatColor: 0xFFFFD84D }),
+        ],
+    ),
+]
+
+export const Packs = {
+    /** Midnight Mews first (everyone's first pack), then what's new, then the rest. */
+    all: [...classic.slice(0, 1), ...v05, ...classic.slice(1)],
+
+    byId(id) { return Packs.all.find((it) => it.id === id) ?? null },
+    member(id) {
+        for (const p of Packs.all) {
+            const it = p.members.find((it) => it.id === id)
+            if (it !== undefined) return it
+        }
+        return null
+    },
+    get allMembers() { return Packs.all.flatMap((it) => it.members) },
+}
