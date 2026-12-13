@@ -609,11 +609,12 @@ export class Paint {
     this.letterSpacing = 0
     this.xfermode = null
     this.shader = null       // a BitmapShader: fills with the tiled bitmap (paint alpha modulates it)
-    this.colorFilter = null  // a PorterDuffColorFilter
+    this.colorFilter = null  // a PorterDuffColorFilter (on a layer paint: a ColorMatrixColorFilter)
+    this.pathEffect = null   // a DashPathEffect
     if (flags instanceof Paint) this.set(flags)
   }
   set(p) {
-    for (const k of ['color', 'style', 'strokeWidth', 'strokeCap', 'strokeJoin', 'strokeMiter', 'isAntiAlias', 'isFilterBitmap', 'textSize', 'typeface', 'textAlign', 'isFakeBoldText', 'letterSpacing', 'xfermode', 'shader', 'colorFilter']) this[k] = p[k]
+    for (const k of ['color', 'style', 'strokeWidth', 'strokeCap', 'strokeJoin', 'strokeMiter', 'isAntiAlias', 'isFilterBitmap', 'textSize', 'typeface', 'textAlign', 'isFakeBoldText', 'letterSpacing', 'xfermode', 'shader', 'colorFilter', 'pathEffect']) this[k] = p[k]
   }
   setShader(sh) { this.shader = sh; return sh } getShader() { return this.shader }
   setColorFilter(f) { this.colorFilter = f; return f } getColorFilter() { return this.colorFilter }
@@ -786,6 +787,37 @@ export class BitmapShader extends Shader {
   constructor(bitmap, tileX, tileY) { super(); this.bitmap = bitmap; this.tileX = tileX; this.tileY = tileY }
 }
 export class ColorFilter {}
+// a 4x5 colour matrix on 0..255 unpremultiplied colours: R' = a*R + b*G + c*B + d*A + e (rows R, G, B, A)
+export class ColorMatrix {
+  constructor(m) { this.array = m ? Array.from(m instanceof ColorMatrix ? m.array : m) : [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0] }
+  getArray() { return this.array }
+}
+export class ColorMatrixColorFilter extends ColorFilter {
+  constructor(cm) { super(); this.matrix = cm instanceof ColorMatrix ? cm.array.slice() : Array.from(cm) }
+}
+// dashes along strokes: on/off lengths (local units) and how far into the pattern the line starts
+export class DashPathEffect {
+  constructor(intervals, phase) { this.intervals = Array.from(intervals); this.phase = phase }
+}
+// a layer's pixels through a colour matrix (only where the layer has ink, inside its device bounds)
+function colorMatrixLayer(cv, m, box) {
+  const x = cv.getContext('2d')
+  const W = cv.width, H = cv.height
+  const l = Math.max(0, Math.floor(box ? box[0] : 0)), t = Math.max(0, Math.floor(box ? box[1] : 0))
+  const r = Math.min(W, Math.ceil(box ? box[2] : W)), b = Math.min(H, Math.ceil(box ? box[3] : H))
+  if (r <= l || b <= t) return
+  const img = x.getImageData(l, t, r - l, b - t), d = img.data
+  for (let j = 0; j < d.length; j += 4) {
+    const A = d[j + 3]
+    if (A === 0) continue
+    const R = d[j], G = d[j + 1], B = d[j + 2]
+    d[j] = m[0] * R + m[1] * G + m[2] * B + m[3] * A + m[4]
+    d[j + 1] = m[5] * R + m[6] * G + m[7] * B + m[8] * A + m[9]
+    d[j + 2] = m[10] * R + m[11] * G + m[12] * B + m[13] * A + m[14]
+    d[j + 3] = m[15] * R + m[16] * G + m[17] * B + m[18] * A + m[19]
+  }
+  x.putImageData(img, l, t)
+}
 export class PorterDuffColorFilter extends ColorFilter {
   constructor(color, mode) { super(); this.color = color; this.mode = mode }
 }
@@ -888,6 +920,7 @@ export class Canvas {
     if (top && top.depth === this.depth) {
       this.layers.pop()
       const into = top.prev
+      if (top.filter instanceof ColorMatrixColorFilter) colorMatrixLayer(top.canvas, top.filter.matrix, top.box)
       into.save(); into.setTransform(1, 0, 0, 1, 0, 0); into.globalAlpha = top.alpha
       into.drawImage(top.canvas, 0, 0)
       into.restore()
@@ -908,7 +941,23 @@ export class Canvas {
     lctx.save() // balanced by the restore() that closes the layer
     return n
   }
-  saveLayer() { return this.saveLayerAlpha(0, 0, 0, 0, 255) }
+  // saveLayer(l, t, r, b, paint) or saveLayer(rect, paint): the paint's alpha, and its colour matrix
+  // (applied to the layer when it's put back), within the bounds
+  saveLayer(l, t, r, b, paint) {
+    if (typeof l === 'object' && l !== null) { paint = t; t = l.top; r = l.right; b = l.bottom; l = l.left }
+    const m = this.ctx.getTransform()
+    const n = this.saveLayerAlpha(l, t, r, b, paint ? paint.alpha : 255)
+    const top = this.layers[this.layers.length - 1]
+    if (paint && paint.colorFilter instanceof ColorMatrixColorFilter) {
+      top.filter = paint.colorFilter
+      if (l !== undefined && r > l && b > t) {
+        const xs = [], ys = []
+        for (const [px, py] of [[l, t], [r, t], [r, b], [l, b]]) { xs.push(m.a * px + m.c * py + m.e); ys.push(m.b * px + m.d * py + m.f) }
+        top.box = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1]
+      }
+    }
+    return n
+  }
   translate(dx, dy) { this.ctx.translate(dx, dy) }
   scale(sx, sy, px, py) {
     if (px !== undefined) { this.ctx.translate(px, py); this.ctx.scale(sx, sy === undefined ? sx : sy); this.ctx.translate(-px, -py) }
@@ -1036,6 +1085,8 @@ export class Canvas {
     x.lineCap = paint.strokeCap
     x.lineJoin = paint.strokeJoin
     x.miterLimit = paint.strokeMiter
+    const pe = paint.pathEffect
+    if (pe instanceof DashPathEffect) { x.setLineDash(pe.intervals); x.lineDashOffset = pe.phase } else if (x.getLineDash().length) { x.setLineDash([]); x.lineDashOffset = 0 }
   }
   _paint(paint, path2d, fillRule) {
     const ctx = this.ctx
@@ -1111,12 +1162,12 @@ export class Canvas {
     if (this._crisp(paint)) {
       const setup = (q) => { q.font = ctx.font; q.textAlign = ctx.textAlign; q.textBaseline = 'alphabetic' }
       if (paint.style !== Paint.Style.STROKE) this._blend(this._coverage((q) => { setup(q); q.fillText(s, x, y) }), paint.color)
-      if (paint.style !== Paint.Style.FILL) this._blend(this._coverage((q) => { setup(q); q.lineWidth = paint.strokeWidth || 1; q.lineJoin = paint.strokeJoin; q.strokeText(s, x, y) }), paint.color)
+      if (paint.style !== Paint.Style.FILL) this._blend(this._coverage((q) => { setup(q); q.setLineDash([]); q.lineWidth = paint.strokeWidth || 1; q.lineJoin = paint.strokeJoin; q.strokeText(s, x, y) }), paint.color)
       return
     }
     if (paint.style !== Paint.Style.STROKE) { ctx.fillStyle = css(paint.color); ctx.fillText(s, x, y) }
     if (paint.style !== Paint.Style.FILL) {
-      ctx.strokeStyle = css(paint.color); ctx.lineWidth = paint.strokeWidth || 1; ctx.lineJoin = paint.strokeJoin; ctx.strokeText(s, x, y)
+      ctx.strokeStyle = css(paint.color); ctx.lineWidth = paint.strokeWidth || 1; ctx.lineJoin = paint.strokeJoin; ctx.setLineDash([]); ctx.strokeText(s, x, y)
     }
   }
   drawBitmap(bmp, a, b, paint) {

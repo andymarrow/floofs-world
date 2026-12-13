@@ -7,190 +7,102 @@
   :root { --bg: #F6F1EA; --ink: #2B2235; --soft: #7A6F68; --card: #FFFDF9; --line: #E7DED3; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 40px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 40px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
-  h2 { font-size: 16px; margin: 30px 0 10px; }
-  p.lead { margin: 0 0 18px; color: var(--soft); max-width: 760px; }
-  .grid { display: grid; gap: 14px; }
-  .big { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
-  .small { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 12px; }
-  .card canvas { display: block; width: 100%; aspect-ratio: 1; }
+  h2 { font-size: 16px; margin: 30px 0 10px; display: flex; align-items: center; gap: 8px; }
+  h2 i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  p.lead { margin: 0 0 18px; color: var(--soft); max-width: 780px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 10px; cursor: pointer; }
+  .card canvas { display: block; width: 100%; aspect-ratio: 16 / 10; }
   .name { display: flex; align-items: baseline; gap: 8px; font-weight: 650; }
   .tier { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff; padding: 1px 7px; border-radius: 99px; }
   .gift { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--soft); }
   .what { font-size: 12.5px; color: var(--soft); margin-top: 2px; min-height: 1.45em; }
-  .bar { display: flex; gap: 10px; align-items: center; margin: 0 0 6px; font-size: 13px; color: var(--soft); }
-  button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 6px; font-size: 13px; color: var(--soft); }
+  button, select { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
   label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 </style>
 <main>
   <h1>Collectible creatures</h1>
-  <p class="lead">Drawn live by the website's port of the app's AnimalRenderer (<code>assets/js/floofs/</code>), posed the
-    way the app's engine poses them. Engine effects (star puffs, ground sparks, flowers in the grass) aren't part of
-    the renderer, so they don't show here.</p>
+  <p class="lead">All 48, drawn live by the website's port of the app's AnimalRenderer (<code>assets/js/floofs/</code>). Each one
+    uses its power every few seconds the way the app's engine plays it (<code>assets/js/floofs/gift-show.js</code>:
+    the engine's giftPose, giftMotion, drawGifted and the poofs, sparks and dust it throws). Click a card to play it now.</p>
   <div class="bar">
     <button id="pause" type="button">Pause</button>
+    <label>Form <select id="form"><option value="0">Little</option><option value="1" selected>Grown</option><option value="2">Mighty</option></select></label>
     <label><input id="gold" type="checkbox"> Gold coat</label>
+    <label><input id="auto" type="checkbox" checked> Use powers by themselves</label>
   </div>
-  <div class="grid big" id="big"></div>
-  <h2>The other gifts</h2>
-  <div class="grid small" id="small"></div>
+  <div id="tiers"></div>
 </main>
 <script type="module">
   import { CharacterRenderer } from '../../assets/js/floofs/renderer.js'
   import { Canvas } from '../../assets/js/floofs/android.js'
-  import { Pose, Eyes, Mouth } from '../../assets/js/floofs/look.js'
   import { Gift } from '../../assets/js/floofs/breeds.js'
-  import { Wilds } from '../../assets/js/floofs/wilds.js'
+  import { Wilds, Tier } from '../../assets/js/floofs/wilds.js'
+  import { GiftShow, giftDur } from '../../assets/js/floofs/gift-show.js'
 
   const r = new CharacterRenderer()
-  const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
-  const sstep = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k) }
   const hex = (c) => '#' + (c & 0xFFFFFF).toString(16).padStart(6, '0')
-
-  // the engine's giftPose(): how each gift looks while it's being used (u = 0..1 through the act)
-  function giftPose(g, po, u, t, sitting) {
-    switch (g) {
-      case Gift.THUNDER:
-        po.gift = u
-        if (u < 0.5) { po.lookY = -1; po.eyes = Eyes.WIDE; po.mouth = Mouth.CAT; if (sitting) po.armR = 40 + 110 * sstep(u / 0.35) }
-        else if (u < 0.6) { po.eyes = Eyes.CLOSED; po.mouth = Mouth.OPEN; po.squash += 0.06 }
-        else { po.eyes = Eyes.SPARKLE; po.mouth = Mouth.BIG; po.blush = 1 }
-        if (u > 0.56 && u < 0.9) po.shiver = 0.35
-        break
-      case Gift.RAIN: po.gift = 1; po.eyes = Eyes.HAPPY; po.mouth = Mouth.CAT; po.lookY = -0.6; po.blush = 1; break
-      case Gift.BLINK: po.eyes = (u < 0.3 || u > 0.62) ? Eyes.CLOSED : Eyes.OPEN; po.mouth = Mouth.CAT; po.gift = 1; break
-      case Gift.FROST: po.gift = 1; po.mouth = Mouth.OPEN; po.eyes = Eyes.HAPPY; po.lookX = 1; break
-      case Gift.BLOOM: po.gift = 1; po.eyes = Eyes.SPARKLE; po.mouth = Mouth.CAT; po.blush = 1; break
-      case Gift.GLOW: po.gift = 1; po.eyes = Eyes.HAPPY; po.mouth = Mouth.SMILE; break
-      case Gift.BUBBLES: po.gift = 1; po.mouth = Mouth.OPEN; po.eyes = Eyes.HAPPY; po.lookY = -0.5; break
-      case Gift.SPARKS: po.gift = 1; po.eyes = Eyes.SPARKLE; po.mouth = Mouth.BIG; po.tail = 1; break
-      case Gift.BREEZE: po.gift = 1; po.eyes = Eyes.CLOSED; po.mouth = Mouth.SMILE; po.earWiggle = Math.sin(t * 18) * 0.6; break
-      case Gift.FLY: {
-        // up off its seat for a little hover, wings going, then softly back down
-        const e = Math.sin(u * Math.PI)
-        po.fly = Math.min(e * 2.2, 1); po.flapAmt = 1; po.flap = t * 12
-        if (sitting) po.lift = 0.34 * sstep(e * 1.5) + Math.sin(t * 12) * 0.012 * e
-        po.eyes = Eyes.SPARKLE; po.mouth = Mouth.BIG
-        break
-      }
-    }
-  }
-  // the engine's act lengths
-  const giftDur = (g) => g === Gift.THUNDER ? 3.4 : g === Gift.RAIN ? 5 : g === Gift.BLINK ? 2.6 : g === Gift.FLY ? 3.4 : g === Gift.SPARKS ? 2.6 : 3.6
-
-  /** A creature that sits and, every [period] seconds, uses its gift (the engine's Act.GIFT). */
-  function sitter(id, period, offset, words) {
-    return {
-      id, period, offset,
-      pose(po, t, c) {
-        const g = c.member.look.breed.gift
-        const dur = giftDur(g)
-        const at = ((t + offset) % period)
-        c.alpha = 1
-        if (at < dur) {
-          const u = at / dur
-          giftPose(g, po, u, t, true)
-          if (g === Gift.BLINK) {
-            // vanishes, then turns up facing the other way
-            c.alpha = u < 0.32 ? 1 - u / 0.32 : u < 0.62 ? 0 : Math.min((u - 0.62) / 0.3, 1)
-            const cycle = Math.floor((t + offset) / period)
-            if (u > 0.6 && c.flipped !== cycle) { c.flipped = cycle; c.facing = -c.facing }
-          }
-          c.status = words(u)
-        } else {
-          c.status = 'waiting…'
-        }
-        po.facing = c.facing
-      },
-    }
-  }
-
-  // Skye: the engine's Mode.FLOAT for wings: strong beats to climb, then a long glide
-  const flyer = {
-    id: 'wild.skye',
-    pose(po, t, c) {
-      const P = 4.2
-      const u = (t % P) / P
-      const alt = (x) => { const v = (x % P) / P; return v < 0.32 ? sstep(v / 0.32) : 1 - sstep((v - 0.32) / 0.68) }
-      const vy = -(alt(t + 0.02) - alt(t - 0.02)) / 0.04 * 0.4 * c.size // screen px/s, up is negative
-      const climb = -vy / (240 * c.size / 90)
-      po.flap = t * 11
-      po.flapAmt = u < 0.32 ? 1 : clamp(0.3 + climb, 0.18, 1)
-      po.fly = 1
-      po.walkAmt = 1
-      po.tilt = c.facing * clamp(vy / (520 * c.size / 90), -0.6, 0.6) * 26
-      po.pivotY = 0.3
-      po.eyes = Eyes.OPEN; po.mouth = Mouth.CAT; po.lookX = 1
-      po.facing = c.facing
-      c.lift = alt(t) * 0.4 * c.size
-      c.status = u < 0.32 ? 'beating up' : po.flapAmt > 0.2 ? 'gliding' : 'gliding down'
-      c.alpha = 1
-    },
-  }
-
-  const big = [
-    flyer,
-    sitter('wild.nimbus', 6.5, 1.2, (u) => u < 0.5 ? 'the cloud gathers' : u < 0.72 ? 'one bolt beside it' : u < 0.94 ? 'static in the fur' : 'calm again'),
-    sitter('wild.drizzle', 8, 0.5, () => 'a little shower'),
-    sitter('wild.nyx', 7, 3, (u) => u < 0.32 ? 'blinking out' : u < 0.62 ? 'gone' : 'back, facing the other way'),
-  ]
-  const small = ['wild.halo', 'wild.marigold', 'wild.squall', 'wild.glimmer', 'wild.wisp', 'wild.splash', 'wild.posy', 'wild.icicle', 'wild.cinder', 'wild.gale']
-    .map((id, i) => sitter(id, 7 + (i % 3), i * 1.7, () => 'using its gift'))
-
   const cards = []
-  function card(host, spec, cssSize, unit, footY) {
-    const el = document.createElement('div'); el.className = 'card'
-    const head = document.createElement('div'); head.className = 'name'
-    const cv = document.createElement('canvas')
-    const whatEl = document.createElement('div'); whatEl.className = 'what'
-    el.append(head, cv, whatEl); host.append(el)
-    const c = { spec, el, head, cv, whatEl, status: '', ctx: cv.getContext('2d'), pose: new Pose(), facing: 1, alpha: 1, lift: 0, unit, footY, member: null, size: 0, flipped: -1 }
-    cards.push(c)
-    return c
-  }
-  big.forEach((s) => card(document.getElementById('big'), s, 270, 0.46, 0.84))
-  small.forEach((s) => card(document.getElementById('small'), s, 178, 0.44, 0.86))
-
-  const goldBox = document.getElementById('gold')
-  function dress() {
-    for (const c of cards) {
-      c.member = Wilds.preview(c.spec.id, 1, goldBox.checked)
-      const w = Wilds.wild(c.spec.id), g = c.member.look.breed.gift
-      c.head.innerHTML = ''
+  const host = document.getElementById('tiers')
+  for (const t of Tier.values()) {
+    const h = document.createElement('h2')
+    const dot = document.createElement('i'); dot.style.background = hex(t.color)
+    h.append(dot, `${t.label} (${Wilds.count(t)})`)
+    const grid = document.createElement('div'); grid.className = 'grid'
+    host.append(h, grid)
+    Wilds.all.filter((w) => w.tier === t).forEach((w, i) => {
+      const el = document.createElement('div'); el.className = 'card'
+      const head = document.createElement('div'); head.className = 'name'
       const n = document.createElement('span'); n.textContent = w.name
       const tier = document.createElement('span'); tier.className = 'tier'; tier.textContent = w.tier.label; tier.style.background = hex(w.tier.color)
-      const gw = document.createElement('span'); gw.className = 'gift'; gw.textContent = g.word
-      c.head.append(n, tier, gw)
+      const gw = document.createElement('span'); gw.className = 'gift'; gw.textContent = w.gift === Gift.NONE ? '' : w.gift.word
+      head.append(n, tier, gw)
+      const cv = document.createElement('canvas')
+      const what = document.createElement('div'); what.className = 'what'; what.textContent = w.breed.name
+      el.append(head, cv, what); grid.append(el)
+      const show = new GiftShow(r)
+      const c = { w, el, cv, ctx: cv.getContext('2d'), show, seen: false, wait: 1 + (i % 5) * 0.9 }
+      el.addEventListener('click', () => { show.play(); c.wait = giftDur(w.gift) + 3 })
+      cards.push(c)
+    })
+  }
+  const io = new IntersectionObserver((es) => { for (const e of es) { const c = cards.find((k) => k.el === e.target); if (c) c.seen = e.isIntersecting } })
+  for (const c of cards) io.observe(c.el)
+
+  const formSel = document.getElementById('form'), goldBox = document.getElementById('gold'), autoBox = document.getElementById('auto')
+  function dress() {
+    for (const c of cards) {
+      const f = Math.min(+formSel.value, Wilds.forms(c.w.tier) - 1)
+      c.show.setLook(Wilds.preview(c.w.id, f, goldBox.checked).look)
     }
   }
-  goldBox.addEventListener('change', dress)
+  formSel.addEventListener('change', dress); goldBox.addEventListener('change', dress)
   dress()
 
   let paused = false, shown = 0, last = performance.now()
   document.getElementById('pause').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? 'Play' : 'Pause' })
 
   function frame(now) {
-    if (!paused) shown += Math.min(0.1, (now - last) / 1000)
+    const dt = paused ? 0 : Math.min(0.1, (now - last) / 1000)
+    shown += dt
     last = now
-    const t = shown
     const dpr = window.devicePixelRatio || 1
     for (const c of cards) {
-      const css = c.cv.clientWidth || 200
-      const W = Math.round(css * dpr)
-      if (c.cv.width !== W) { c.cv.width = W; c.cv.height = W }
-      c.size = W * c.unit
-      const po = c.pose
-      po.reset()
-      c.lift = 0
-      c.spec.pose(po, t, c)
-      po.alpha = c.alpha
-      if (c.whatEl.textContent !== c.status) c.whatEl.textContent = c.status
+      if (!c.seen) continue
+      const s = c.show
+      if (autoBox.checked && !s.busy) { c.wait -= dt; if (c.wait <= 0) { s.play(); c.wait = giftDur(c.w.gift) + 2.5 } }
+      s.step(dt)
+      const cssW = c.cv.clientWidth || 280, cssH = c.cv.clientHeight || 175
+      const W = Math.round(cssW * dpr), H = Math.round(cssH * dpr)
+      if (c.cv.width !== W || c.cv.height !== H) { c.cv.width = W; c.cv.height = H }
+      s.size = H * 0.36; s.x = W / 2; s.y = H * 0.9; s.room = W / 2 - s.size * 0.4
       const ctx = c.ctx
       ctx.setTransform(1, 0, 0, 1, 0, 0)
-      ctx.clearRect(0, 0, W, W)
-      r.draw(new Canvas(ctx), c.member.look, po, W / 2, W * c.footY - c.lift, c.size, t)
+      ctx.clearRect(0, 0, W, H)
+      s.draw(new Canvas(ctx), shown)
     }
     requestAnimationFrame(frame)
   }

@@ -157,8 +157,8 @@ buy.addEventListener('click', () => {
 const PERKS = [
   [Prop.COIN, 'Pay once', 'No monthly anything.'],
   [Prop.UMBRELLA, 'No ads', 'Nothing popping up.'],
-  [Prop.LETTER, 'No account', 'No sign-up. No emails.'],
-  [Prop.MAP, 'No internet needed', 'They live on your phone.'],
+  [Prop.LETTER, 'Account optional', 'Only for collecting.'],
+  [Prop.SPARKLE, 'Free boxes', 'A new one every 12 hours.'],
   [Prop.BATTERY, 'Easy on battery', 'They rest when the screen is off.'],
   [Prop.PAINT, 'Every look', 'Four looks, five drawing styles.'],
 ]

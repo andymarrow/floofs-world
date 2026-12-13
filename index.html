@@ -19,6 +19,7 @@
 <link rel="preload" href="assets/fonts/nunito_extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <script type="module" src="assets/js/site/home.js"></script>
+<script type="module" src="assets/js/site/collect.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +29,7 @@
   <nav class="island" aria-label="Main">
     <span class="cam" aria-hidden="true"></span>
     <a class="logo" href="./" aria-label="Floofs home">floofs</a>
-    <div class="island-links"><div><a href="#squads">Squads</a><a href="#care">Care</a><a href="#yours">Looks</a><a href="pricing.html">Pricing</a></div></div>
+    <div class="island-links"><div><a href="#squads">Squads</a><a href="#care">Care</a><a href="#collect">Collect</a><a href="#yours">Looks</a><a href="pricing.html">Pricing</a></div></div>
     <button class="island-toggle" aria-label="Menu" aria-expanded="false"></button>
   </nav>
   <div class="bar-right">
@@ -175,6 +176,45 @@
   </div>
 </section>
 
+<section class="sec collect" id="collect">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display d-l" data-reveal>48 to find.</h2>
+      <p class="lede" data-reveal>A free box every 12 hours. Up to 3 wait for you.</p>
+    </div>
+    <div class="collect-grid">
+      <div class="spot cut" id="spot" data-reveal>
+        <canvas class="spot-cv" id="spot-cv" aria-hidden="true"></canvas>
+        <div class="spot-head" aria-live="polite">
+          <p class="spot-name display" id="spot-name"></p>
+          <p class="spot-sub"><span class="tier-tag" id="spot-tier"></span><span id="spot-power"></span></p>
+        </div>
+        <div class="waiting" id="waiting">
+          <button class="mini-box" type="button" aria-label="Open a box"><svg viewBox="0 0 120 112" aria-hidden="true"><g class="bx-body"><rect x="15" y="50" width="90" height="58" rx="6" class="bx-card"/><rect x="52" y="50" width="16" height="58" class="bx-rib"/><path d="M15 64h90" class="bx-crease"/></g><g class="bx-lid"><rect x="8" y="34" width="104" height="22" rx="6" class="bx-card bx-top"/><rect x="52" y="34" width="16" height="22" class="bx-rib"/><path d="M60 33C47 19 34 21 36 30c1.6 6.6 14 6 24 3ZM60 33c13-14 26-12 24-3-1.6 6.6-14 6-24 3Z" class="bx-rib"/><circle cx="60" cy="33" r="6" class="bx-rib"/></g></svg></button><button class="mini-box" type="button" aria-label="Open a box"><svg viewBox="0 0 120 112" aria-hidden="true"><g class="bx-body"><rect x="15" y="50" width="90" height="58" rx="6" class="bx-card"/><rect x="52" y="50" width="16" height="58" class="bx-rib"/><path d="M15 64h90" class="bx-crease"/></g><g class="bx-lid"><rect x="8" y="34" width="104" height="22" rx="6" class="bx-card bx-top"/><rect x="52" y="34" width="16" height="22" class="bx-rib"/><path d="M60 33C47 19 34 21 36 30c1.6 6.6 14 6 24 3ZM60 33c13-14 26-12 24-3-1.6 6.6-14 6-24 3Z" class="bx-rib"/><circle cx="60" cy="33" r="6" class="bx-rib"/></g></svg></button><button class="mini-box" type="button" aria-label="Open a box"><svg viewBox="0 0 120 112" aria-hidden="true"><g class="bx-body"><rect x="15" y="50" width="90" height="58" rx="6" class="bx-card"/><rect x="52" y="50" width="16" height="58" class="bx-rib"/><path d="M15 64h90" class="bx-crease"/></g><g class="bx-lid"><rect x="8" y="34" width="104" height="22" rx="6" class="bx-card bx-top"/><rect x="52" y="34" width="16" height="22" class="bx-rib"/><path d="M60 33C47 19 34 21 36 30c1.6 6.6 14 6 24 3ZM60 33c13-14 26-12 24-3-1.6 6.6-14 6-24 3Z" class="bx-rib"/><circle cx="60" cy="33" r="6" class="bx-rib"/></g></svg></button>
+          <span class="next" id="next-box" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.4l2.8 1.8"/></svg><span id="next-in">12:00:00</span></span>
+        </div>
+        <button class="big-box" id="big-box" type="button" aria-label="Open a box"><svg viewBox="0 0 120 112" aria-hidden="true"><g class="bx-body"><rect x="15" y="50" width="90" height="58" rx="6" class="bx-card"/><rect x="52" y="50" width="16" height="58" class="bx-rib"/><path d="M15 64h90" class="bx-crease"/></g><g class="bx-lid"><rect x="8" y="34" width="104" height="22" rx="6" class="bx-card bx-top"/><rect x="52" y="34" width="16" height="22" class="bx-rib"/><path d="M60 33C47 19 34 21 36 30c1.6 6.6 14 6 24 3ZM60 33c13-14 26-12 24-3-1.6 6.6-14 6-24 3Z" class="bx-rib"/><circle cx="60" cy="33" r="6" class="bx-rib"/></g></svg></button>
+        <div class="spot-foot off">
+          <div class="forms" id="forms" role="group" aria-label="Grows up">
+            <button type="button" data-form="0" aria-pressed="false">Little</button><button type="button" data-form="1" aria-pressed="true">Grown</button><button type="button" data-form="2" aria-pressed="false">Mighty</button>
+          </div>
+          <button class="gold-tog" id="gold" type="button" aria-pressed="false"><i aria-hidden="true"></i>Gold</button>
+        </div>
+      </div>
+      <div class="finds-wrap" data-reveal style="--d:.1s">
+        <p class="tiers" id="tiers"></p>
+        <div class="finds" id="finds"></div>
+      </div>
+    </div>
+    <ul class="collect-facts" data-reveal>
+      <li>Each rare one has its own power</li>
+      <li>Battles, 3 against 3</li>
+      <li>Swap with friends</li>
+    </ul>
+    <p class="collect-fine">Collecting uses a Google sign-in. Nothing else needs an account.</p>
+  </div>
+</section>
+
 <section class="sec yours" id="yours">
   <div class="wrap">
     <div class="sec-head"><h2 class="display d-l" data-reveal>Make it yours.</h2></div>
@@ -205,7 +245,7 @@
     <div class="priceband cut" id="priceband" data-reveal>
       <p class="display bigprice" aria-label="$4.99"><span class="cur" id="dollar" aria-hidden="true">$</span><span aria-hidden="true">4</span><span class="cents" aria-hidden="true">.99</span></p>
       <p class="once">Once. That's it.</p>
-      <div class="nopes"><span class="nope"><s>Subscriptions</s></span><span class="nope"><s>Ads</s></span><span class="nope"><s>Accounts</s></span></div>
+      <div class="nopes"><span class="nope"><s>Subscriptions</s></span><span class="nope"><s>Ads</s></span></div>
       <a class="btn btn--lg" href="pricing.html">Get Floofs <span class="arrow r">→</span></a>
     </div>
   </div>
@@ -216,8 +256,8 @@
 <footer class="foot" id="foot">
   <div class="foot-floor" id="floor" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="foot-row"><p class="foot-logo">floofs</p><nav class="foot-links" aria-label="Footer"><a href="#squads">Squads</a><a href="#care">Care</a><a href="#yours">Looks</a><a href="pricing.html">Pricing</a></nav></div>
-    <div class="foot-small"><span>For Android phones. Made with a lot of love.</span><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
+    <div class="foot-row"><p class="foot-logo">floofs</p><nav class="foot-links" aria-label="Footer"><a href="#squads">Squads</a><a href="#care">Care</a><a href="#collect">Collect</a><a href="#yours">Looks</a><a href="pricing.html">Pricing</a></nav></div>
+    <div class="foot-small"><span>For Android phones. Made with a lot of love.</span><a href="delete.html">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
   </div>
 </footer>
 </body>

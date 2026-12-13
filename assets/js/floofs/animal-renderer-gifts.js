@@ -1,10 +1,10 @@
-// Port of app/thematic/character/AnimalRenderer.kt, GIFTS: lines 1035–1394 (wings, clouds, flowers, stars).
+// Port of app/thematic/character/AnimalRenderer.kt, GIFTS: lines 1057–1839 (wings, clouds, flowers, stars, the newer gifts).
 // See tools/PORTING.md. Keep in sync line by line. Mixed into the same object as part A (animal-renderer-a.js)
 // and part B (animal-renderer-b.js), so every field and helper is reached through `this`.
-import { Path, RectF, clamp, ktInt } from './android.js'
-import { Hat, Colors } from './look.js'
+import { Paint, Path, RectF, DashPathEffect, ColorMatrix, ColorMatrixColorFilter, clamp, ktInt } from './android.js'
+import { Hat, Eyes, Colors, ArtStyle } from './look.js'
 import { Gift } from './breeds.js'
-import { T_WING, T_CLOUD, T_FLOWER } from './animal-renderer-a.js'
+import { T_WING, T_CLOUD, T_FLOWER, T_INNER, T_BIB, SIT, LOAF, HANG, DANGLE, WALK } from './animal-renderer-a.js'
 
 // Class fields declared in lines 1035–1394, in declaration order.
 export function fields(self) {
@@ -19,6 +19,14 @@ export function fields(self) {
   self.bolt = new Path()
 
   self.spark = new Path()
+
+  // ------------------------------------------------------------------ the newer gifts
+  self.ghostPath = new Path()
+  self.stonePaints = new Array(9).fill(null)
+  self.heart = new Path()
+  self.shapeP = new Path()
+  self.ears = new Path()
+  self.shapeQ = new Path()
 }
 
 export const methods = {
@@ -219,18 +227,18 @@ export const methods = {
         break
       }
       case Gift.GLOW: {
-        // warm little lights in the cheeks, brighter when the gift is on (at night)
-        const hw = this.hw, hh = this.hh
+        // a little crescent moon in the fur of its forehead, glowing softly (brightest at night)
+        const hh = this.hh
         const k = (0.6 + 0.4 * z) * (0.9 + 0.1 * Math.sin(time * 2.2))
         c.save(); c.translate(this.hx, this.hy); c.rotate(this.hRot); c.scale(this.hScale, this.hScale)
-        for (const sd of [-1, 1]) {
-          fill.color = Colors.alpha(0xFFFFD45E, 0.3 * k)
-          c.drawPath(this.oval(sd * hw * 0.6, hh * 0.4, 0.085, 0.07), fill)
-          fill.color = Colors.alpha(0xFFFFE58A, 0.75 * k)
-          c.drawPath(this.oval(sd * hw * 0.6, hh * 0.4, 0.048, 0.04), fill)
-          fill.color = Colors.alpha(0xFFFFFBE6, 0.9 * k)
-          c.drawPath(this.oval(sd * hw * 0.6 - 0.01, hh * 0.37, 0.018, 0.015), fill)
-        }
+        const mx0 = 0; const my0 = -hh * 0.42
+        fill.color = Colors.alpha(0xFFFFE9A8, 0.28 * k)
+        c.drawCircle(mx0, my0, 0.085, fill)
+        fill.color = Colors.alpha(0xFFFFF4CC, 0.95 * k)
+        c.drawCircle(mx0, my0, 0.045, fill)
+        // the bite out of it, in the fur colour
+        fill.color = b.base
+        c.drawCircle(mx0 + 0.022, my0 - 0.012, 0.037, fill)
         c.restore()
         break
       }
@@ -342,6 +350,442 @@ export const methods = {
     line.color = Colors.alpha(Colors.darken(col, 0.35), a); line.strokeWidth = Math.max(0.006, this.ow * 0.6)
     c.drawLine(-0.036, 0, 0.036, 0, line)
     c.restore()
+  },
+
+  // ------------------------------------------------------------------ the newer gifts
+  /** Vanish: the shape of the animal as a dotted line, slowly crawling round, like a stencil. */
+  ghostOutline(c, z, time) {
+    const ghostPath = this.ghostPath, line = this.line, fill = this.fill
+    ghostPath.reset()
+    let first = true
+    for (const p of this.pieces) {
+      if (p.tag === T_INNER || p.tag === T_BIB || p.tag === T_CLOUD) continue
+      const e = p.edge ?? p.path
+      if (e == null) continue
+      if (first) { ghostPath.set(e); first = false } else ghostPath.op(e, Path.Op.UNION)
+    }
+    if (first) return
+    const w = Math.max(0.017, 1.5 / this.unitPx)
+    line.pathEffect = new DashPathEffect([w * 2.4, w * 2.1], -time * 0.05)
+    line.strokeCap = Paint.Cap.ROUND
+    line.strokeWidth = w * 2.1; line.color = Colors.alpha(0xFF3B2A26, 0.3 * z); c.drawPath(ghostPath, line)
+    line.strokeWidth = w; line.color = Colors.alpha(0xFFFFFFFF, z); c.drawPath(ghostPath, line)
+    line.pathEffect = null
+    line.strokeCap = Paint.Cap.BUTT
+    // a few specks drifting up off it, like dust in a sunbeam
+    for (let i = 0; i <= 2; i++) {
+      const t = (time * 0.7 + i / 3) % 1
+      fill.color = Colors.alpha(0xFFFFFFFF, z * (1 - t) * 0.9)
+      c.drawCircle((i - 1) * 0.16 + Math.sin(time * 2 + i) * 0.03, this.torsoTop * 0.6 - t * 0.35, 0.012 * (1 - t * 0.5), fill)
+    }
+  },
+
+  /** Where the middle of the body is, for things that surround it (shield, rings). */
+  bodyMid(b, posture) {
+    switch (posture) {
+      case WALK: return -0.34
+      case HANG: case DANGLE: return -0.48
+      case LOAF: return -0.24
+      default: return -this.bodyHeight(b) * 0.52
+    }
+  },
+
+  easeBack(x) { const k = clamp(x, 0, 1) - 1; return 1 + k * k * (2.7 * k + 1.7) },
+
+  /** Shield, Lift, Echo, Freeze time, Quake and Heal: drawn round the animal while the gift is on. */
+  giftOverlay3(c, b, pose, time, posture) {
+    const fill = this.fill, line = this.line, ow = this.ow, rect = this.rect, hatPt = this.hatPt
+    const z = clamp(pose.gift, 0, 1)
+    if (z <= 0) return
+    switch (b.gift) {
+      case Gift.SHIELD: {
+        // a round bubble pops up (a little overshoot), wobbles while it holds, pops into dashes
+        const cy = this.bodyMid(b, posture)
+        const r0 = posture === WALK ? 0.6 : 0.56 + 0.04 * ((this.look?.form ?? 1) - 1)
+        const col = 0xFF5BA8DC
+        line.strokeCap = Paint.Cap.ROUND
+        if (z < 0.86) {
+          const k = z / 0.14
+          const r = r0 * (k < 1 ? this.easeBack(k) : 1 + 0.018 * Math.sin(time * 6))
+          fill.color = Colors.alpha(0xFFBFE4F8, 0.22); c.drawCircle(0, cy, r, fill)
+          line.color = col; line.strokeWidth = Math.max(0.02, 2 / this.unitPx); c.drawCircle(0, cy, r, line)
+          line.color = 0xE6FFFFFF; line.strokeWidth = Math.max(0.026, 2.4 / this.unitPx)
+          rect.set(-r * 0.74, cy - r * 0.74, r * 0.74, cy + r * 0.74)
+          c.drawArc(rect, 200, 46, false, line)
+        } else {
+          const t = (z - 0.86) / 0.14
+          const r = r0 * (1 + 0.35 * t)
+          line.color = Colors.alpha(col, 1 - t); line.strokeWidth = Math.max(0.02, 2 / this.unitPx)
+          rect.set(-r, cy - r, r, cy + r)
+          for (let i = 0; i <= 5; i++) c.drawArc(rect, i * 60 + 15, 16, false, line)
+        }
+        line.strokeCap = Paint.Cap.BUTT
+        break
+      }
+      case Gift.LIFT: {
+        // a ball of yarn rises off the paw and hangs in the air, turning; two little swirl marks under it
+        const up = this.sstep(z / 0.18) * (1 - this.sstep((z - 0.84) / 0.12))
+        const drop = this.sstep((z - 0.84) / 0.12)
+        const bx = posture === WALK ? 0.32 : 0.4
+        const by = this.torsoTop * 0.55 - 0.34 * up + 0.3 * drop + Math.sin(time * 2.6) * 0.025 * up
+        const r = 0.12
+        const rot = time * 1.8
+        fill.color = 0xFFE88AA4; c.drawCircle(bx, by, r, fill)
+        line.color = this.edge(0xFFE88AA4); line.strokeWidth = Math.max(0.012, ow)
+        c.drawCircle(bx, by, r, line)
+        // the wound strands
+        line.strokeWidth = Math.max(0.008, ow * 0.6); line.color = 0xFFC9607F
+        for (let k = 0; k <= 2; k++) {
+          const a = rot + k * 1.05
+          rect.set(bx - r * 0.75, by - r * 0.32, bx + r * 0.75, by + r * 0.32)
+          c.save(); c.rotate(a * 180 / Math.PI, bx, by); c.drawArc(rect, 200, 140, false, line); c.restore()
+        }
+        if (up > 0.6) {
+          line.color = Colors.alpha(0xFF3B2A26, 0.45 * up); line.strokeWidth = Math.max(0.01, ow * 0.7)
+          line.strokeCap = Paint.Cap.ROUND
+          for (let k = 0; k <= 1; k++) {
+            const sw = (time * 3 + k * 0.5) % 1
+            rect.set(bx - 0.11, by + r + 0.03 + k * 0.035, bx + 0.11, by + r + 0.08 + k * 0.035)
+            c.drawArc(rect, 20 + sw * 40, 110, false, line)
+          }
+          line.strokeCap = Paint.Cap.BUTT
+        }
+        break
+      }
+      case Gift.ECHO: if (z > 0.24 && z < 0.86) {
+        // one big meow, drawn as rings coming off both sides of the head
+        this.headMatrix(0, 0, 0); hatPt[0] = 0; hatPt[1] = this.hh * 0.35; this.mx.mapPoints(hatPt)
+        const cx = hatPt[0]; const cy = hatPt[1]
+        const env = this.sstep((z - 0.24) / 0.08) * (1 - this.sstep((z - 0.74) / 0.12))
+        line.strokeCap = Paint.Cap.ROUND
+        const sw = Math.max(0.022, 2.2 / this.unitPx)
+        for (let k = 0; k <= 2; k++) {
+          const ph = (time * 1.9 + k / 3) % 1
+          const r = this.hw * this.hScale * (1.1 + ph * 1.6)
+          rect.set(cx - r, cy - r, cx + r, cy + r)
+          // a dark edge under a white line, so it reads on any wallpaper
+          for (let pass = 0; pass <= 1; pass++) {
+            line.strokeWidth = pass === 0 ? sw * 1.9 : sw
+            line.color = pass === 0 ? Colors.alpha(0xFF3B2A26, env * (1 - ph) * 0.35)
+              : Colors.alpha(0xFFFFFFFF, env * (1 - ph))
+            if (posture === WALK) c.drawArc(rect, -32, 64, false, line)
+            else { c.drawArc(rect, -30, 60, false, line); c.drawArc(rect, 150, 60, false, line) }
+          }
+        }
+        line.strokeCap = Paint.Cap.BUTT
+      } break
+      case Gift.STILL: {
+        // a little clock over its head: the hands whizz, stop dead while time stands still, then go on
+        // beside the head (clear of hats and ears)
+        this.headMatrix(0, 0, 0); hatPt[0] = this.hw * 1.55; hatPt[1] = -this.hh * 0.95; this.mx.mapPoints(hatPt)
+        const pop = this.easeBack(z / 0.12) * (1 - this.sstep((z - 0.88) / 0.1))
+        if (pop <= 0.01) return
+        const cx = hatPt[0] + 0.04; const cy = hatPt[1] - 0.06
+        const r = 0.1 * pop
+        fill.color = 0xFFFFFFFF; c.drawCircle(cx, cy, r, fill)
+        line.color = 0xFF3B2A26; line.strokeWidth = Math.max(0.012, ow); c.drawCircle(cx, cy, r, line)
+        line.strokeWidth = Math.max(0.007, ow * 0.5)
+        for (let k = 0; k <= 3; k++) { const a = k * Math.PI / 2; c.drawLine(cx + Math.cos(a) * r * 0.72, cy + Math.sin(a) * r * 0.72, cx + Math.cos(a) * r * 0.88, cy + Math.sin(a) * r * 0.88, line) }
+        const stopped = z > 0.24 && z < 0.8
+        const turn = stopped ? 0.3 : time * 9
+        line.strokeCap = Paint.Cap.ROUND; line.strokeWidth = Math.max(0.012, ow * 0.9)
+        c.drawLine(cx, cy, cx + Math.sin(turn) * r * 0.6, cy - Math.cos(turn) * r * 0.6, line)
+        c.drawLine(cx, cy, cx + Math.sin(turn * 0.25 + 2) * r * 0.42, cy - Math.cos(turn * 0.25 + 2) * r * 0.42, line)
+        line.strokeCap = Paint.Cap.BUTT
+        break
+      }
+      case Gift.QUAKE: if (z > 0.38 && z < 0.82) {
+        // the stomp: a few cracks run out from its feet
+        const k = this.sstep((z - 0.38) / 0.08) * (1 - this.sstep((z - 0.7) / 0.12))
+        line.color = Colors.alpha(0xFF3B2A26, 0.7 * k); line.strokeWidth = Math.max(0.012, ow)
+        line.strokeCap = Paint.Cap.ROUND
+        const bolt = this.bolt
+        for (const sd of [-1, 1]) {
+          bolt.reset(); bolt.moveTo(sd * 0.16, 0)
+          bolt.lineTo(sd * 0.26, 0.015); bolt.lineTo(sd * 0.33, -0.01); bolt.lineTo(sd * (0.33 + 0.12 * k), 0.012)
+          c.drawPath(bolt, line)
+        }
+        line.strokeCap = Paint.Cap.BUTT
+      } break
+      case Gift.HEAL: {
+        // soft plus-shaped twinkles rising round it
+        for (let i = 0; i <= 3; i++) {
+          const t = (time * 0.8 + i / 4) % 1
+          const x = (i - 1.5) * 0.17 + Math.sin(time * 1.7 + i) * 0.03
+          const y = this.bodyMid(b, posture) + 0.25 - t * 0.6
+          fill.color = Colors.alpha(i % 2 === 0 ? 0xFF79CFA6 : 0xFFF29BB0, z * (1 - t))
+          const r = 0.022 * (1 - t * 0.4)
+          rect.set(x - r * 0.32, y - r, x + r * 0.32, y + r); c.drawRoundRect(rect, r * 0.3, r * 0.3, fill)
+          rect.set(x - r, y - r * 0.32, x + r, y + r * 0.32); c.drawRoundRect(rect, r * 0.3, r * 0.3, fill)
+        }
+        break
+      }
+      default: break
+    }
+  },
+
+  /** Rare ones look rare: two motes of their element drift round an epic; a secret twinkles too. */
+  aura(c, b, look, time, posture) {
+    const fill = this.fill
+    const cy = this.bodyMid(b, posture) - 0.05
+    const col = look.auraColor
+    for (let i = 0; i <= 1; i++) {
+      const a = time * 0.9 + i * Math.PI
+      const x = Math.cos(a) * 0.5
+      const y = cy + Math.sin(a) * 0.16 - 0.12 + Math.sin(time * 1.7 + i * 2) * 0.04
+      // behind the body on the far side of the orbit: fainter
+      const k = Math.sin(a) < 0 ? 0.45 : 1
+      fill.color = Colors.alpha(col, 0.28 * k); c.drawCircle(x, y, 0.038, fill)
+      fill.color = Colors.alpha(Colors.mix(col, 0xFFFFFFFF, 0.55), 0.95 * k); c.drawCircle(x, y, 0.018, fill)
+    }
+    if (look.aura >= 2) for (let i = 0; i <= 2; i++) {
+      const ph = (time * 0.45 + i / 3) % 1
+      const tw = Math.sin(ph * Math.PI)
+      const x = (i - 1) * 0.36 + Math.sin(i * 2.1) * 0.08
+      const y = cy - 0.42 - ph * 0.22 + (i % 2) * 0.12
+      fill.color = Colors.alpha(i === 1 ? col : 0xFFFFE9A8, 0.9 * tw)
+      this.sparkle(c, x, y, 0.035 * (0.6 + 0.4 * tw))
+    }
+  },
+
+  /** A layer paint that turns colours to pebble grey, [k] of the way (cached in a few steps). */
+  stonePaint(k) {
+    const i = clamp(ktInt(k * 8 + 0.5), 0, 8)
+    const hit = this.stonePaints[i]
+    if (hit != null) return hit
+    const t = i / 8
+    const g = [0.15, 0.295, 0.055]
+    const off = [95, 97, 101]
+    const m = new Array(20).fill(0)
+    for (let r = 0; r <= 2; r++) {
+      for (let col = 0; col <= 2; col++) m[r * 5 + col] = (r === col ? 1 - t : 0) + t * g[col]
+      m[r * 5 + 4] = t * off[r]
+    }
+    m[18] = 1
+    const p = new Paint(); p.colorFilter = new ColorMatrixColorFilter(new ColorMatrix(m))
+    this.stonePaints[i] = p
+    return p
+  },
+
+  /** A polished pebble catches the light: one soft highlight and a couple of specks. */
+  stoneShine(c, b, k, posture) {
+    const fill = this.fill, line = this.line, rect = this.rect
+    const cy = this.bodyMid(b, posture)
+    line.strokeCap = Paint.Cap.ROUND
+    line.color = Colors.alpha(0xFFFFFFFF, 0.7 * k); line.strokeWidth = Math.max(0.022, 2 / this.unitPx)
+    rect.set(-0.3, cy - 0.3, 0.3, cy + 0.3)
+    c.drawArc(rect, 200, 50, false, line)
+    line.strokeCap = Paint.Cap.BUTT
+    fill.color = Colors.alpha(0xFF6E6A66, 0.5 * k)
+    c.drawCircle(0.12, cy + 0.08, 0.012, fill); c.drawCircle(-0.06, cy + 0.15, 0.009, fill)
+  },
+
+  heartAt(c, x, y, s) {
+    const heart = this.heart, line = this.line
+    heart.reset()
+    heart.moveTo(x, y + s * 0.9)
+    heart.cubicTo(x - s * 1.6, y - s * 0.1, x - s * 0.9, y - s * 1.25, x, y - s * 0.45)
+    heart.cubicTo(x + s * 0.9, y - s * 1.25, x + s * 1.6, y - s * 0.1, x, y + s * 0.9)
+    heart.close()
+    c.drawPath(heart, this.fill)
+    line.color = 0xFF3B2A26; line.strokeWidth = Math.max(0.008, this.ow * 0.7)
+    c.drawPath(heart, line)
+  },
+
+  /** Lucky clover, Fireflies, Charm and Starfall. */
+  giftOverlay4(c, b, pose, time, posture) {
+    const fill = this.fill, line = this.line, ow = this.ow, hatPt = this.hatPt
+    const z = clamp(pose.gift, 0, 1)
+    if (z <= 0) return
+    switch (b.gift) {
+      case Gift.CLOVER: {
+        // pops up over its head (a little overshoot), spins to a stop, then floats up and fades
+        const pop = this.easeBack((z - 0.1) / 0.14)
+        if (z < 0.1) return
+        const leave = this.sstep((z - 0.74) / 0.24)
+        this.headMatrix(0, 0, 0); hatPt[0] = 0; hatPt[1] = -this.hh * 1.3; this.mx.mapPoints(hatPt)
+        const cx = hatPt[0]; const cy = hatPt[1] - 0.12 - 0.25 * leave + Math.sin(time * 2.4) * 0.015
+        const spin = 360 * (1 - this.sstep((z - 0.1) / 0.36)) * 2
+        const r = 0.05 * pop
+        c.save(); c.rotate(spin, cx, cy)
+        c.saveLayerAlpha(cx - 0.3, cy - 0.3, cx + 0.3, cy + 0.35, ktInt((1 - leave) * 255))
+        line.color = 0xFF3E8F50; line.strokeWidth = Math.max(0.014, ow); line.strokeCap = Paint.Cap.ROUND
+        c.drawLine(cx, cy, cx + 0.03 * pop, cy + 0.12 * pop, line)
+        line.strokeCap = Paint.Cap.BUTT
+        const heart = this.heart
+        for (let i = 0; i <= 3; i++) {
+          c.save(); c.rotate(i * 90, cx, cy)
+          // a heart-shaped leaf pointing out from the middle
+          fill.color = i % 2 === 0 ? 0xFF5DB36A : 0xFF6BC078
+          heart.reset()
+          const lx = cx; const ly = cy - r * 1.15
+          heart.moveTo(lx, cy)
+          heart.cubicTo(lx - r * 1.5, ly + r * 0.3, lx - r * 1.1, ly - r * 0.9, lx, ly - r * 0.25)
+          heart.cubicTo(lx + r * 1.1, ly - r * 0.9, lx + r * 1.5, ly + r * 0.3, lx, cy)
+          heart.close()
+          c.drawPath(heart, fill)
+          line.color = 0xFF2F6B3C; line.strokeWidth = Math.max(0.008, ow * 0.7); c.drawPath(heart, line)
+          c.restore()
+        }
+        c.restore()
+        c.restore()
+        // a glint beside it
+        if (z >= 0.3 && z <= 0.7) {
+          fill.color = Colors.alpha(0xFFFFE9A8, 0.9 * (0.5 + 0.5 * Math.sin(time * 9)))
+          this.sparkle(c, cx + 0.14, cy - 0.08, 0.03)
+        }
+        break
+      }
+      case Gift.FIREFLIES: {
+        // five fireflies come in from far off, circle it, then drift away
+        const come = this.sstep(z / 0.24)
+        const go = this.sstep((z - 0.76) / 0.24)
+        const cy = this.bodyMid(b, posture) - 0.08
+        for (let i = 0; i <= 4; i++) {
+          const a = time * (1.3 + 0.12 * i) + i * 1.2566
+          const rr = 0.62 + 0.1 * Math.sin(time * 1.7 + i) + (1 - come) * 1.3 + go * 1.2
+          const x = Math.cos(a) * rr
+          const y = cy + Math.sin(a) * rr * 0.5 + Math.sin(time * 3.1 + i * 2) * 0.05 - go * 0.4
+          const blink = 0.55 + 0.45 * Math.sin(time * 5 + i * 1.9)
+          const al = (1 - go) * Math.max(come, 0.2)
+          fill.color = Colors.alpha(0xFFF4EE7E, 0.35 * blink * al); c.drawCircle(x, y, 0.06, fill)
+          fill.color = Colors.alpha(0xFF4B3A2E, al); c.drawCircle(x - 0.012, y - 0.006, 0.012, fill)
+          fill.color = Colors.alpha(0xFFFFF7B8, (0.6 + 0.4 * blink) * al); c.drawCircle(x + 0.008, y + 0.004, 0.016, fill)
+        }
+        break
+      }
+      case Gift.CHARM: if (z > 0.14) {
+        // a little trail of hearts floats out ahead of it and up
+        this.headMatrix(0, 0, 0); hatPt[0] = this.hw * 0.7; hatPt[1] = -this.hh * 0.2; this.mx.mapPoints(hatPt)
+        for (let i = 0; i <= 2; i++) {
+          const t = ((z - 0.14) * 1.7 - i * 0.22)
+          if (t < 0 || t > 1) continue
+          const x = hatPt[0] + 0.1 + t * 0.6
+          const y = hatPt[1] - t * 0.42 + Math.sin(t * 9 + i) * 0.04
+          fill.color = Colors.alpha(0xFFF28BB0, 1 - t * t)
+          const al = (1 - t * t)
+          if (al > 0.05) this.heartAt(c, x, y, (0.035 + 0.025 * t) * (0.6 + 0.4 * Math.min(1, t * 4)))
+        }
+      } break
+      case Gift.STARFALL: {
+        // a star gathers at the raised paw, then a shower of little stars arcs out ahead and comes down
+        const px = 0.3; const py = this.torsoTop * 0.55 - 0.2
+        if (z < 0.3) {
+          const k = this.sstep(z / 0.25)
+          fill.color = Colors.alpha(0xFF8E8FE6, 0.35 * k); c.drawCircle(px, py, 0.07 * k, fill)
+          fill.color = 0xFFFFE9A8; this.sparkle(c, px, py, 0.05 * k * (0.9 + 0.1 * Math.sin(time * 20)))
+        }
+        if (z >= 0.26 && z <= 0.75) for (let i = 0; i <= 5; i++) {
+          const t = clamp((z - 0.26) / 0.36 - i * 0.05, 0, 1)
+          if (t <= 0 || t >= 1) continue
+          const dist = 0.6 + 0.18 * i
+          for (let k = 2; k >= 0; k--) {
+            const tt = Math.max(t - k * 0.04, 0)
+            const xx = px + (dist - px) * tt
+            const yy = py + (0 - py) * tt - 0.95 * 4 * tt * (1 - tt)
+            fill.color = k === 0 ? (i % 2 === 0 ? 0xFFFFE9A8 : 0xFFB9BBF5) : Colors.alpha(0xFF8E8FE6, 0.5 - 0.15 * k)
+            this.sparkle(c, xx, yy, k === 0 ? 0.065 : 0.03)
+          }
+        }
+        break
+      }
+      default: break
+    }
+  },
+
+  /** Shapeshift: the animal as a bread loaf (1), a teapot (2) or a cloud (3), with its face and ears. */
+  shapeBody(c, b, pose, time) {
+    const fill = this.fill, line = this.line, rect = this.rect
+    const shapeP = this.shapeP, shapeQ = this.shapeQ, ears = this.ears
+    const ink = 0xFF3B2A26
+    const sw = Math.max(0.02, 1.6 / this.unitPx)
+    shapeP.reset(); shapeQ.reset()
+    let faceY = -0.28
+    let top = -0.5
+    let main
+    switch (pose.shape) {
+      case 1:
+        // a loaf: flat bottom, domed top, scored crust
+        main = 0xFFD9964F
+        rect.set(-0.42, -0.62, 0.42, -0.18); shapeP.addRoundRect(rect, 0.2, 0.2, Path.Direction.CW)
+        rect.set(-0.44, -0.34, 0.44, 0); shapeQ.addRoundRect(rect, 0.07, 0.07, Path.Direction.CW)
+        shapeP.op(shapeQ, Path.Op.UNION)
+        top = -0.6; faceY = -0.22
+        break
+      case 2:
+        // a teapot: round pot, spout ahead, handle behind, lid on top
+        main = b.base
+        rect.set(-0.36, -0.6, 0.36, -0.02); shapeP.addOval(rect, Path.Direction.CW)
+        shapeQ.moveTo(0.28, -0.32); shapeQ.quadTo(0.5, -0.3, 0.56, -0.52)
+        shapeQ.lineTo(0.62, -0.5); shapeQ.quadTo(0.56, -0.2, 0.3, -0.16); shapeQ.close()
+        shapeP.op(shapeQ, Path.Op.UNION)
+        top = -0.66; faceY = -0.3
+        break
+      default:
+        // a puffy cloud
+        main = Colors.mix(b.light, 0xFFFFFFFF, 0.5)
+        for (const [cx, cy, r] of [[-0.24, -0.2, 0.2], [0, -0.34, 0.27], [0.25, -0.22, 0.2], [-0.06, -0.14, 0.18], [0.12, -0.14, 0.16]]) {
+          shapeQ.reset(); shapeQ.addCircle(cx, cy, r, Path.Direction.CW); shapeP.op(shapeQ, Path.Op.UNION)
+        }
+        top = -0.6; faceY = -0.28
+    }
+    // its ears on top, so you can still tell who it is
+    const earC = b.base
+    ears.reset()
+    for (const sd of [-1, 1]) {
+      const ex = sd * 0.17
+      ears.moveTo(ex - 0.08, top + 0.06); ears.lineTo(ex + sd * 0.02, top - 0.12); ears.lineTo(ex + 0.08, top + 0.06); ears.close()
+    }
+    // sticker halo
+    if (this.style === ArtStyle.STICKER && !this.pixel) {
+      fill.color = 0xFFFFFFFF; line.color = 0xFFFFFFFF; line.strokeWidth = 0.09 + sw
+      c.drawPath(ears, fill); c.drawPath(ears, line); c.drawPath(shapeP, fill); c.drawPath(shapeP, line)
+      if (pose.shape === 2) { rect.set(-0.62, -0.48, -0.22, -0.14); c.drawArc(rect, 90, 180, false, line) }
+    }
+    line.strokeWidth = sw
+    fill.color = earC; c.drawPath(ears, fill); line.color = this.edge(earC); c.drawPath(ears, line)
+    if (pose.shape === 2) {
+      // handle
+      line.color = main; line.strokeWidth = 0.06
+      rect.set(-0.56, -0.46, -0.24, -0.16); c.drawArc(rect, 90, 180, false, line)
+      line.color = this.edge(main); line.strokeWidth = sw
+    }
+    fill.color = main; c.drawPath(shapeP, fill)
+    line.color = this.edge(main); c.drawPath(shapeP, line)
+    switch (pose.shape) {
+      case 1:
+        // the scored top, a little darker
+        line.color = Colors.mix(main, ink, 0.45); line.strokeCap = Paint.Cap.ROUND; line.strokeWidth = Math.max(0.016, sw)
+        for (let i = -1; i <= 1; i++) c.drawLine(i * 0.16 - 0.05, -0.52, i * 0.16 + 0.05, -0.44, line)
+        line.strokeCap = Paint.Cap.BUTT
+        break
+      case 2:
+        // the lid and its knob, in the lighter coat colour
+        fill.color = b.light
+        rect.set(-0.2, -0.66, 0.2, -0.56); c.drawOval(rect, fill); line.color = this.edge(b.light); c.drawOval(rect, line)
+        c.drawCircle(0, -0.69, 0.035, fill); c.drawCircle(0, -0.69, 0.035, line)
+        break
+      default: break
+    }
+    // the face
+    const blink = pose.blink > 0.5 || pose.eyes === Eyes.CLOSED
+    fill.color = 0xFF221C26
+    for (const sd of [-1, 1]) {
+      const ex = sd * 0.11
+      if (blink || pose.eyes === Eyes.HAPPY) {
+        line.color = 0xFF221C26; line.strokeWidth = Math.max(0.016, sw); line.strokeCap = Paint.Cap.ROUND
+        rect.set(ex - 0.035, faceY - 0.03, ex + 0.035, faceY + 0.02); c.drawArc(rect, 200, 140, false, line)
+        line.strokeCap = Paint.Cap.BUTT
+      } else {
+        rect.set(ex - 0.028, faceY - 0.04, ex + 0.028, faceY + 0.03); c.drawOval(rect, fill)
+      }
+    }
+    fill.color = Colors.alpha(0xFFF29BB0, 0.7)
+    for (const sd of [-1, 1]) { rect.set(sd * 0.2 - 0.04, faceY + 0.03, sd * 0.2 + 0.04, faceY + 0.07); c.drawOval(rect, fill) }
+    line.color = 0xFF221C26; line.strokeWidth = Math.max(0.012, sw * 0.8); line.strokeCap = Paint.Cap.ROUND
+    rect.set(-0.04, faceY + 0.02, 0, faceY + 0.06); c.drawArc(rect, 0, 180, false, line)
+    rect.set(0, faceY + 0.02, 0.04, faceY + 0.06); c.drawArc(rect, 0, 180, false, line)
+    line.strokeCap = Paint.Cap.BUTT
   },
 
   /** Tiny stars scattered in the coat, each twinkling on its own beat. */

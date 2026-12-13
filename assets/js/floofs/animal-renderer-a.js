@@ -519,8 +519,24 @@ export const methods = {
       : pose.legsHidden ? LOAF
       : SIT
     this.look = look
+    if (pose.shape > 0) {
+      // Shapeshift: a bread loaf, a teapot or a cloud, still with its own face and colours
+      this.shapeBody(c, b, pose, time)
+      if (alphaLayer) c.restore()
+      c.restoreToCount(save)
+      return
+    }
     this.build(b, look, pose, mo, time, posture)
     if (b.cloudy) this.cloud(b, pose, time)
+
+    // Vanish: everything fades to a whisper inside its own layer; a dotted outline stays
+    const ghost = clamp(pose.ghost, 0, 1)
+    const ghostLayer = ghost > 0.01
+    if (ghostLayer) c.saveLayerAlpha(-2.2, -2.8, 2.2, 1.3, ktInt((1 - 0.94 * ghost) * 255))
+    // Stone: everything inside turns to smooth grey pebble
+    const stone = clamp(pose.stone, 0, 1)
+    const stoneLayer = stone > 0.01
+    if (stoneLayer) c.saveLayer(-2.2, -2.8, 2.2, 1.3, this.stonePaint(stone))
 
     // ---------- sticker halo: a white die-cut border round everything ----------
     if (style === ArtStyle.STICKER && !pixel) {
@@ -563,7 +579,13 @@ export const methods = {
       }
       if (hid != null) c.restore()
     }
-    if (b.gift !== Gift.NONE) { this.giftOverlay(c, b, pose, time, posture); this.giftOverlay2(c, b, pose, time, posture) }
+    if (stoneLayer) { c.restore(); this.stoneShine(c, b, stone, posture) }
+    if (ghostLayer) { c.restore(); this.ghostOutline(c, ghost, time) }
+    if (b.gift !== Gift.NONE) {
+      this.giftOverlay(c, b, pose, time, posture); this.giftOverlay2(c, b, pose, time, posture)
+      this.giftOverlay3(c, b, pose, time, posture); this.giftOverlay4(c, b, pose, time, posture)
+    }
+    if (look.aura > 0 && pose.shape === 0 && this.unitPx >= 24) this.aura(c, b, look, time, posture)
     // something to hold: paws round it (sitting), or carried in the mouth (walking)
     if (pose.prop !== Prop.NONE) {
       let px; let py

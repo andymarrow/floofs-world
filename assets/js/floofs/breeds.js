@@ -49,13 +49,33 @@ export const Gift = kEnum('Gift', [
   ['FLY', { word: 'Flies' }],        // feathered wings: a few beats, then a long glide
   ['THUNDER', { word: 'Thunder' }],  // a little cloud gathers overhead and drops one bolt beside it
   ['RAIN', { word: 'Rain' }],        // a small rain cloud follows it about
-  ['BLINK', { word: 'Blink' }],      // vanishes in a puff of stars and turns up somewhere else
+  ['BLINK', { word: 'Blink' }],      // fades out in a puff of stars and back again
   ['FROST', { word: 'Frost' }],      // snowflakes drift round it; frosty breath
   ['BLOOM', { word: 'Bloom' }],      // flowers pop up where it steps
-  ['GLOW', { word: 'Glow' }],        // a soft light at the tail tip, brightest at night
+  ['GLOW', { word: 'Glow' }],        // a little moon on its forehead that glows, brightest at night
   ['BUBBLES', { word: 'Bubbles' }],  // blows bubbles
   ['SPARKS', { word: 'Sparks' }],    // ember-bright tail rings, little sparks when it runs
   ['BREEZE', { word: 'Breeze' }],    // leaves swirl round it, ears blow back
+  ['VANISH', { word: 'Vanish' }],    // goes see-through: only a dotted outline left, a shimmer when it moves
+  ['TELEPORT', { word: 'Teleport' }],// poof: gone, and pops up somewhere else on the screen, then poofs home
+  ['GIANT', { word: 'Giant' }],      // grows huge for a moment, a few heavy happy stomps, then back
+  ['TINY', { word: 'Tiny' }],        // shrinks to a speck and scurries about, then pops back
+  ['SHIELD', { word: 'Shield' }],    // a round bubble shield pops up round it
+  ['ZOOM', { word: 'Zoom' }],        // super speed: zips off and back, a trail of copies behind
+  ['COPIES', { word: 'Copies' }],    // two more of it pop out, copy what it does, then jump back in
+  ['QUAKE', { word: 'Quake' }],      // one big stomp: a ripple runs along the ground, everyone hops
+  ['HEAL', { word: 'Heal' }],        // a warm glow and little hearts; friends nearby perk up
+  ['LIFT', { word: 'Lift' }],        // floats a ball of yarn with its mind
+  ['ECHO', { word: 'Echo' }],        // one big meow (or woof) that comes out in rings
+  ['STILL', { word: 'Freeze time' }],// everything else stops for a moment; a little clock spins over it
+  ['CLOVER', { word: 'Lucky' }],     // a four-leaf clover pops up over its head, spins, floats away
+  ['FIREFLIES', { word: 'Fireflies' }], // calls a few fireflies that circle round it, then drift off
+  ['CHARM', { word: 'Charm' }],      // heart eyes, a little trail of hearts; friends nearby go soppy
+  ['STRETCH', { word: 'Stretch' }],  // stretches long like warm toffee, then snaps back
+  ['FLOAT', { word: 'Moon hop' }],   // one slow, floaty hop, as if the moon pulled it up
+  ['STONE', { word: 'Stone' }],      // turns to a smooth pebble statue for a moment, then shakes it off
+  ['STARFALL', { word: 'Starfall' }],// lifts a paw and a shower of tiny stars arcs out ahead of it
+  ['SHAPESHIFT', { word: 'Shapeshift' }], // poof: a bread loaf, a teapot or a cloud (with its face), then poof back
 ])
 
 /** Colour patterns. base = main coat, light = white/cream parts, dark = stripes/patches/points, third = calico orange / tan. */

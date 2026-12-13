@@ -45,10 +45,13 @@ exactly the Floof on your phone.
    ball). Little meters and a streak, like the app.
 5. **They have a life.** A little town strip where friends play football, dance, share coffee, high-five and
    chat, using the app's own "together" poses.
-6. **Make it yours.** The app's four looks (Sweet, Paper, Arcade, Street) re-skin the whole site with a
+6. **Collect.** Free boxes: one every 12 hours, up to 3 waiting. Open one and a creature hops out and uses
+   its power; all 48 alongside in their tier colours (Common, Rare, Epic, Secret), forms and gold coats.
+   One quiet line: collecting uses a Google sign-in, nothing else needs an account.
+7. **Make it yours.** The app's four looks (Sweet, Paper, Arcade, Street) re-skin the whole site with a
    ripple from where you tap. The four art styles (Sticker, Line, Soft, Pixel) redraw every Floof on the page.
    A hat rail dresses the hero Floof.
-7. **$4.99. Once.** No subscription, no ads, no account. The squad holds up the price sign. Footer floor
+8. **$4.99. Once.** No subscription, no ads. The squad holds up the price sign. Footer floor
    where every Floof you flung ends up.
 
 ### Pricing (`pricing.html`)
