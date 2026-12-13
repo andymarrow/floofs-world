@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Floofs — tiny roommates for your phone</title>
 <meta name="description" content="Tiny characters that live on your phone. They nap on your clock, hang off your battery and tumble when you tilt it. $4.99, once.">
-<meta name="theme-color" content="#FFF6EA">
+<meta name="theme-color" content="#F6F3EE">
 <meta property="og:title" content="Floofs — tiny roommates for your phone">
 <meta property="og:description" content="They nap on your clock, hang off your battery and wave when you come back. $4.99, once.">
 <meta property="og:image" content="assets/img/og.png">
@@ -41,19 +41,6 @@
 <main id="main">
 
 <section class="hero" id="top">
-  <div class="blobs" aria-hidden="true">
-    <i class="blob" data-depth="0.6" style="left:-8%;top:8%;width:42vw;height:42vw;background:var(--lilac)"></i>
-    <i class="blob" data-depth="1" style="right:-10%;top:-6%;width:38vw;height:38vw;background:var(--peach)"></i>
-    <i class="blob" data-depth="0.8" style="left:30%;bottom:-18%;width:46vw;height:30vw;background:var(--mint)"></i>
-  </div>
-  <div class="stickers" aria-hidden="true">
-    <button class="sticker" tabindex="-1" data-depth="1.6" style="--s:70px;left:7%;top:24%;rotate:-10deg"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4.5" y="8.5" width="8" height="7" rx="1.2" fill="#7ED3A8"/><rect x="20" y="10" width="2.4" height="4" rx="1" fill="currentColor"/></svg></button>
-    <button class="sticker" tabindex="-1" data-depth="2.2" style="--s:58px;right:8%;top:22%;rotate:12deg"><svg viewBox="0 0 24 24"><path fill="#F2467D" d="M12 21s-8-4.8-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.2-8 11-8 11Z"/></svg></button>
-    <button class="sticker desk" tabindex="-1" data-depth="1.2" style="--s:62px;left:13%;bottom:18%;rotate:8deg"><svg viewBox="0 0 24 24"><path fill="#FFD24D" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Z"/><path fill="currentColor" d="M9.5 18a2.5 2.5 0 0 0 5 0h-5Z"/></svg></button>
-    <button class="sticker desk" tabindex="-1" data-depth="1.8" style="--s:66px;right:12%;bottom:22%;rotate:-6deg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3 2" fill="none" stroke="#F2467D" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-    <button class="sticker desk" tabindex="-1" data-depth="2.6" style="--s:50px;left:24%;top:13%;rotate:14deg"><svg viewBox="0 0 24 24"><path fill="#8EC5FF" stroke="currentColor" stroke-width="1.4" d="M12 2.5 14.8 9l7 .6-5.3 4.6 1.6 6.8-6.1-3.7L5.9 21l1.6-6.8L2.2 9.6l7-.6L12 2.5Z"/></svg></button>
-    <button class="sticker desk" tabindex="-1" data-depth="1.4" style="--s:54px;right:26%;top:11%;rotate:-12deg"><svg viewBox="0 0 24 24"><path fill="#B9A4FF" d="M15 3a8.5 8.5 0 1 0 6 14.5A7 7 0 0 1 15 3Z"/></svg></button>
-  </div>
   <div class="wrap">
     <h1 class="display d-xl hero-title">
       <span class="line"><span class="word" data-w="0">Tiny</span> <span class="word" data-w="1">roommates</span></span>
@@ -78,27 +65,51 @@
     <div class="story-phone-wrap">
       <div class="phone" id="phone">
         <div class="screen" id="screen">
-          <div class="s-stars"></div><div class="s-moon"></div>
-          <div class="s-bar"><span class="s-time">9:41</span><span class="s-island"></span><span class="s-right"><span class="s-sig"><i></i><i></i><i></i><i></i></span><span class="s-pct">76%</span><span class="s-batt"><i></i></span></span></div>
-          <div class="s-notif" aria-hidden="true"><span class="av"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6L4.6 21l4.3-2.4c1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg></span><div><b>Sam</b><span>on my way! 🎉</span></div></div>
-          <div class="s-date"><b class="s-big">9:41</b><span class="s-day">Sunday</span></div>
-          <div class="s-grid">
-            <span class="s-app" style="background:#FF8A5B"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg></span>
-            <span class="s-app" style="background:#34C759"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6L4.6 21l4.3-2.4c1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg></span>
-            <span class="s-app" style="background:#B9A4FF"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.8V6l12-3v12.5a3 3 0 1 1-2-2.8V7.2l-8 2v9.3Z"/></svg></span>
-            <span class="s-app" style="background:#5B8CFF"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg></span>
-            <span class="s-app" style="background:#F2467D"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-8-4.8-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.2-8 11-8 11Z"/></svg></span>
-            <span class="s-app" style="background:#FFC93C"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Zm2 1.2V9h14V7.7H5ZM7 13h4v4H7v-4Z"/></svg></span>
-            <span class="s-app" style="background:#2BA3A3"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 8h10a5 5 0 0 1 0 10c-1.6 0-2.4-1-3-2h-4c-.6 1-1.4 2-3 2A5 5 0 0 1 7 8Zm0 3v1.5H5.5v1.5H7v1.5h1.5V14H10v-1.5H8.5V11H7Zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></span>
-            <span class="s-app" style="background:#2B2235"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.6V17h14V7.6l-7 5-7-5ZM6.8 7 12 10.7 17.2 7H6.8Z"/></svg></span>
+          <svg class="s-wall" viewBox="0 0 1080 2424" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <rect class="w0" width="1080" height="2424"/>
+            <circle class="w1" cx="250" cy="1112" r="128"/>
+            <path class="w2" d="M0 1180C160 1120 300 1090 430 1130S700 1210 860 1150 1040 1100 1080 1120V2424H0Z"/>
+            <path class="w3" d="M0 1300C200 1240 380 1250 560 1300S900 1360 1080 1290V2424H0Z"/>
+            <path class="w4" d="M0 1500C260 1430 520 1440 760 1500S1000 1540 1080 1520V2424H0Z"/>
+            <path class="w5" d="M0 1880C300 1820 640 1840 1080 1790V2424H0Z"/>
+          </svg>
+          <span class="s-cam" aria-hidden="true"></span>
+          <div class="s-bar" aria-hidden="true">
+            <span class="s-left"><span class="s-time">12:23</span><svg class="s-nic" viewBox="0 0 24 24"><path d="M7 4h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-4 4V6a2 2 0 0 1 2-2Z"/></svg></span>
+            <span class="s-right">
+              <svg class="s-dnd" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-5 8.8v2.4h10v-2.4H7Z"/></svg>
+              <svg class="s-wifi" viewBox="0 0 24 24"><path d="M12 20.5 1 8.2a16.2 16.2 0 0 1 22 0L12 20.5Z"/></svg>
+              <svg class="s-sig" viewBox="0 0 24 24"><path d="M3 21 21 3v18H3Z"/></svg>
+              <span class="s-batt"><span class="bt">76</span><span class="bf"><span class="bt">76</span></span></span>
+            </span>
           </div>
-          <div class="s-widget" aria-hidden="true"><span class="s-art"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.8V6l12-3v12.5a3 3 0 1 1-2-2.8V7.2l-8 2v9.3Z"/></svg></span><span class="s-track"><i></i><i></i><span class="s-eq"><b></b><b></b><b></b><b></b></span></span><span class="s-prog"><i></i></span></div>
-          <div class="s-dock">
-            <span class="s-app" style="background:#34C759"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 3.5 9 3l2 4.6-1.9 1.5a11 11 0 0 0 5.8 5.8l1.5-1.9L21 15l-.5 2.4A2.6 2.6 0 0 1 18 19.6C10.3 19.6 4.4 13.7 4.4 6a2.6 2.6 0 0 1 2.2-2.5Z"/></svg></span>
-            <span class="s-app" style="background:#5B8CFF"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 0 0-1.4 15.9L12 14l1.4 5.9A8 8 0 0 0 12 4Zm4.5 3.5-6 2.7-2.7 6 6-2.7 2.7-6Z"/></svg></span>
-            <span class="s-app" style="background:#FF8A5B"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 13h14l-4.5-6-3.5 4.5-2.5-3L5 17Zm3-8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg></span>
-            <span class="s-app" style="background:#B9A4FF"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm-1 4v6l5 3 1-1.6-4-2.4V7h-2Z"/></svg></span>
+          <div class="s-glance" aria-hidden="true"><b class="s-day">Sun, Dec 13</b><span class="s-wx day"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/></svg>8°</span><span class="s-wx bed"><svg class="alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.4"/><path d="M12 9.2v4l2.4 1.6M4.6 4.6 2.6 6.6M19.4 4.6l2 2"/></svg>7:00 AM</span></div>
+          <div class="s-clockw" aria-hidden="true"><b class="h">12</b><b class="m">23</b></div>
+          <div class="s-weather" aria-hidden="true"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M14.5 3.2a8.8 8.8 0 1 0 6.3 13.6A7.4 7.4 0 0 1 14.5 3.2Z"/></svg><b>8°</b><span class="day">Sunny</span><span class="bed">Clear</span></div>
+          <div class="s-grid" aria-hidden="true">
+            <span class="s-app"><i class="ic"><b class="s-dom">13</b></i><u>Calendar</u></span>
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path d="M7 4h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-4 4V6a2 2 0 0 1 2-2Z"/><path class="cut" d="M8.5 8.4h8M8.5 11.8h5"/></svg></i><u>Messages</u></span>
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4Zm.9 13.4h11.2l-3.6-4.8-2.8 3.6-2-2.4-2.8 3.6ZM9 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z"/></svg></i><u>Photos</u></span>
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 4.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2Z"/></svg></i><u>Maps</u></span>
+            <span class="s-app"><i class="ic"><svg class="st" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.6"/><path d="M12 9v4.2l2.6 1.8M4.6 4.6 2.6 6.6M19.4 4.6l2 2"/></svg></i><u>Clock</u></span>
+            <span class="s-app"><i class="ic own"><img src="assets/img/icon.svg" alt=""></i><u>Floofs</u></span>
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.43 10.42L21.92 10.70L21.92 13.30L19.43 13.58A7.6 7.6 0 0 1 18.38 16.14L19.93 18.09L18.09 19.93L16.14 18.38A7.6 7.6 0 0 1 13.58 19.43L13.30 21.92L10.70 21.92L10.42 19.43A7.6 7.6 0 0 1 7.86 18.38L5.91 19.93L4.07 18.09L5.62 16.14A7.6 7.6 0 0 1 4.57 13.58L2.08 13.30L2.08 10.70L4.57 10.42A7.6 7.6 0 0 1 5.62 7.86L4.07 5.91L5.91 4.07L7.86 5.62A7.6 7.6 0 0 1 10.42 4.57L10.70 2.08L13.30 2.08L13.58 4.57A7.6 7.6 0 0 1 16.14 5.62L18.09 4.07L19.93 5.91L18.38 7.86A7.6 7.6 0 0 1 19.43 10.42ZM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/></svg></i><u>Settings</u></span>
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.3l2 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></i><u>Files</u></span>
           </div>
+          <div class="s-dock" aria-hidden="true">
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 3.5 9 3l2 4.6-1.9 1.5a11 11 0 0 0 5.8 5.8l1.5-1.9L21 15l-.5 2.4A2.6 2.6 0 0 1 18 19.6C10.3 19.6 4.4 13.7 4.4 6a2.6 2.6 0 0 1 2.2-2.5Z"/></svg></i></span>
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z"/><path class="cut" d="m5 7.5 7 5 7-5"/></svg></i></span>
+            <span class="s-app"><i class="ic"><svg class="st" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c-4.6 4.6-4.6 12.6 0 17.2M12 3.4c4.6 4.6 4.6 12.6 0 17.2"/></svg></i></span>
+            <span class="s-app"><i class="ic"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 9.6a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2Z"/></svg></i></span>
+          </div>
+          <div class="s-search" aria-hidden="true"><svg class="st" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><svg class="mic" viewBox="0 0 24 24"><path d="M12 2.5a3.2 3.2 0 0 1 3.2 3.2v5.6a3.2 3.2 0 0 1-6.4 0V5.7A3.2 3.2 0 0 1 12 2.5Z"/><path class="stp" d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div>
+          <span class="s-nav" aria-hidden="true"></span>
+          <div class="s-notif" aria-hidden="true">
+            <span class="av">S<i><svg viewBox="0 0 24 24"><path d="M7 4h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-4 4V6a2 2 0 0 1 2-2Z"/></svg></i></span>
+            <div class="tx"><b>Sam <em>· now</em></b><span>On my way!</span></div>
+            <svg class="chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>
+          </div>
+          <span class="s-ripple" aria-hidden="true"></span>
         </div>
         <div class="cable" aria-hidden="true"></div>
       </div>
@@ -139,7 +150,7 @@
     <div class="sec-head"><h2 class="display d-l" data-reveal>Look after them.</h2></div>
     <div class="care-wrap">
       <div class="care-stage" id="care-stage" data-reveal>
-        <div class="win"></div><div class="frame"></div><div class="floor"></div><div class="rug"></div><div class="plant"></div>
+        <div class="win"></div><div class="floor"></div><div class="rug"></div><div class="plant"></div>
         <div class="meters">
           <div class="meter" style="--m:#FF9F43" aria-label="Full"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#E9B872"/><circle cx="9" cy="9" r="1.6" fill="#6B3E1F"/><circle cx="14.5" cy="13" r="1.6" fill="#6B3E1F"/><circle cx="9.5" cy="15" r="1.3" fill="#6B3E1F"/></svg><span class="bar-in"><i id="m-full"></i></span></div>
           <div class="meter" style="--m:#5BB8FF" aria-label="Clean"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5BB8FF" d="M12 2.5S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.5 12 2.5Z"/></svg><span class="bar-in"><i id="m-clean"></i></span></div>
@@ -158,7 +169,6 @@
 <section class="sec together" id="together">
   <div class="wrap"><div class="sec-head"><h2 class="display d-l" data-reveal>They make friends.</h2></div></div>
   <div class="town" id="town" aria-hidden="true">
-    <div class="town-sky"><i class="cloud" style="--x:6%;--y:12%;--k:1;--d:70s"></i><i class="cloud" style="--x:38%;--y:4%;--k:.7;--d:90s"></i><i class="cloud" style="--x:64%;--y:18%;--k:1.2;--d:80s"></i><i class="cloud" style="--x:88%;--y:8%;--k:.8;--d:100s"></i></div>
     <div class="town-back" id="town-back"></div>
     <div class="town-track" id="town-track"><div class="town-ground"></div></div>
   </div>

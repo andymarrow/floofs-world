@@ -1,6 +1,6 @@
 // The landing page: every scene is a little playground for the Floofs.
 import {
-  Canvas, Mode, Perch, Act, Prop, Hat, Eyes, Mouth, Packs, Colors, clamp, clock, calm, pointer, prefs, setPref, onPrefs, onFrame,
+  Canvas, Mode, Perch, Act, Prop, Hat, Eyes, Mouth, Packs, Colors, clamp, clock, calm, prefs, setPref, onPrefs, onFrame,
   makeEngine, makePet, packById, hex, rand, pick, drawProp, fitCanvas, bodyH, halfW, Fx,
 } from '../world/core.js'
 import { Zone } from '../world/zone.js'
@@ -19,12 +19,6 @@ const words = $$('.hero-title .word').map((el) => heroZone.ledge(el, { dip: true
 const cta = heroZone.ledge($('#cta-main'), { inset: 10 })
 heroZone.ledge($('.hero .lede'), { inset: 0 })
 heroZone.ledge($('.hero-cta .btn--ghost'), { inset: 10 })
-const stickerL = $$('.sticker').map((s) => heroZone.ledge(s, { inset: 6 }))
-const clockSticker = stickerL[3]
-heroZone.tick = () => {
-  // whoever naps on the clock sticker drifts back to sleep
-  for (const p of heroZone.pets) if (p.home && p.home.kind === 'nap' && p.atHome && p.mode === Mode.PERCH && p.act === Act.IDLE && p.sinceTouch > 3) p.setAct(Act.SLEEP, 0)
-}
 heroZone.onFling = () => hideHint()
 
 function fixWords() {
@@ -37,12 +31,12 @@ function heroSquad(drop) {
   fixWords()
   const pack = packById(prefs.pack)
   const fs = fontPx($('.hero-title'))
-  const size = clamp(fs * 0.5, 44, 92)
+  const size = clamp(fs * 0.5, small() ? 34 : 44, 92)
   const spots = [
     { ledge: words[0], ux: 0.58, kind: 'sit' },
     { ledge: words[1], ux: 0.74, kind: 'sit' },
     { ledge: words[4], ux: 0.42, kind: 'sit' },
-    clockSticker.el.offsetParent ? { ledge: clockSticker, ux: 0.5, kind: 'nap', dy: 2 } : { ledge: cta, ux: 0.84, kind: 'sit', dy: 2 },
+    { ledge: cta, ux: 0.84, kind: 'hang' },
   ]
   pack.members.forEach((m, i) => {
     const p = makePet(m, i, i === 3 ? size * 0.72 : size)
@@ -63,14 +57,22 @@ function heroSquad(drop) {
 const hint = $('#hint')
 let hintDone = sessionStorage.getItem('floofs.hint') === '1', hintAt = 0
 function placeHint() {
-  // under the Floof on "phone.", arrow pointing up at it
-  const p = heroZone.pets[2]
+  // desktop: under the Floof on "phone.", arrow pointing up at it. Phones: above the one on "Tiny", pointing down.
+  const down = innerWidth < 720
+  const p = heroZone.pets[down ? 0 : 2]
   if (!p || hintDone || !p.atHome || p.mode !== Mode.PERCH) return
   const r = hero.getBoundingClientRect(), c = heroZone.cv.getBoundingClientRect()
-  const line = $('.hero-title .line:last-child').getBoundingClientRect()
   const x = p.x + c.left - r.left
-  hint.style.left = clamp(x - 8, 8, r.width - 200) + 'px'
-  hint.style.top = (line.top + baselineOf($('.hero-title .line:last-child .word:last-child')) - r.top + 18) + 'px'
+  hint.classList.toggle('down', down)
+  if (down) {
+    const head = p.y + c.top - r.top - bodyH(p) - p.size * 0.25
+    hint.style.left = clamp(x + p.size * 0.3 - 11, 8, r.width - 190) + 'px'
+    hint.style.top = (head - 44) + 'px'
+  } else {
+    const line = $('.hero-title .line:last-child').getBoundingClientRect()
+    hint.style.left = clamp(x - 8, 8, r.width - 200) + 'px'
+    hint.style.top = (line.top + baselineOf($('.hero-title .line:last-child .word:last-child')) - r.top + 18) + 'px'
+  }
   hint.classList.add('show')
 }
 function hideHint() { if (hintDone) return; hintDone = true; sessionStorage.setItem('floofs.hint', '1'); hint.classList.add('gone') }
@@ -90,27 +92,6 @@ addEventListener('resize', refit)
 onPrefs((k) => {
   if (k === 'pack') heroSquad(true)
   if (k === 'look') { requestAnimationFrame(refit); document.fonts && document.fonts.ready.then(() => requestAnimationFrame(() => { refit(); storyFit(); priceFit() })) }
-})
-
-// pointer parallax for the scenery
-const depthEls = $$('.hero [data-depth]')
-let px = 0, py = 0
-onFrame(() => {
-  if (calm()) return
-  const r = hero.getBoundingClientRect()
-  if (r.bottom < 0) return
-  const tx = pointer.seen ? (pointer.x / innerWidth - 0.5) : 0, ty = pointer.seen ? (pointer.y / innerHeight - 0.5) : 0
-  px += (tx - px) * 0.06; py += (ty - py) * 0.06
-  const sc = -r.top
-  for (const el of depthEls) {
-    const d = +el.dataset.depth
-    el.style.transform = `translate3d(${(-px * 26 * d).toFixed(1)}px, ${(-py * 20 * d + sc * 0.08 * d).toFixed(1)}px, 0)`
-  }
-})
-for (const s of $$('.sticker')) s.addEventListener('click', (e) => {
-  s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop')
-  const r = heroZone.cv.getBoundingClientRect()
-  heroZone.fx.burst('heart', e.clientX - r.left, e.clientY - r.top, 6, { speed: 220, s: 9, life: 1, color: ['#F2467D', '#FFD24D', '#7ED3A8', '#8EC5FF'] })
 })
 
 // ======================================================================== the squads parade
@@ -133,18 +114,18 @@ const storyEngine = makeEngine({ battery: 9 })
 const storyZone = new Zone(screen, { engine: storyEngine, priority: 7, gazeReach: 600, shadowK: 0.6 })
 const SL = {
   batt: storyZone.ledge($('.s-batt', screen), { inset: 0, solid: false }),
-  big: storyZone.ledge($('.s-big', screen), { inset: 6 }),
-  dock: storyZone.ledge($('.s-dock', screen), { inset: 10 }),
-  widget: storyZone.ledge($('.s-widget', screen), { inset: 12 }),
+  clock: storyZone.ledge($('.s-clockw', screen), { inset: 14 }),
+  weather: storyZone.ledge($('.s-weather', screen), { inset: 22 }),
+  search: storyZone.ledge($('.s-search', screen), { inset: 14 }),
 }
-const apps = $$('.s-grid .s-app', screen).map((el) => storyZone.ledge(el, { inset: 2 }))
+const apps = $$('.s-grid .ic, .s-dock .ic', screen).map((el) => storyZone.ledge(el, { inset: 3 }))
 SL.app = apps[1]
-const pct = $('.s-pct', screen), sbatt = $('.s-batt', screen), notif = $('.s-notif', screen), cable = $('.cable', phone)
+const sbatt = $('.s-batt', screen), pcts = $$('.s-batt .bt', screen), notif = $('.s-notif', screen), cable = $('.cable', phone)
 function storyBattery(lvl, charging) {
   storyEngine.battery = Math.round(lvl); storyEngine.charging = charging
-  sbatt.style.setProperty('--lvl', clamp(lvl, 5, 100) + '%')
-  pct.textContent = Math.round(lvl) + '%'
-  sbatt.classList.toggle('low', lvl <= 20 && !charging)
+  sbatt.style.setProperty('--lvl', clamp(lvl, 4, 100) + '%')
+  for (const t of pcts) t.textContent = Math.round(lvl)
+  sbatt.classList.toggle('low', lvl <= 15 && !charging)
   sbatt.classList.toggle('charging', charging)
 }
 function storySquad() {
@@ -153,23 +134,24 @@ function storySquad() {
   const ms = pack.members.slice()
   const take = (spot) => { const i = ms.findIndex((m) => m.spot.name === spot); return i >= 0 ? ms.splice(i, 1)[0] : ms.shift() }
   const s = screen.clientWidth * 0.17
-  letterLedge(SL.big)
-  const A = makePet(take('BATTERY'), 0, s * 0.9); A.gripHalf = 0.15
+  const A = makePet(take('BATTERY'), 0, s * 0.86); A.gripHalf = 0.15
   storyZone.add(A, { ledge: SL.batt, ux: 0.5, kind: 'hang' })
-  const B = makePet(take('CLOCK'), 1, s); storyZone.add(B, onLetters({ ledge: SL.big, ux: 0.8, kind: 'nap' }))
-  const C = makePet(take('NOTIFICATIONS'), 2, s * 0.92); storyZone.add(C, { ledge: SL.app, ux: 0.5, kind: 'sit' })
-  const D = makePet(ms.shift() || pack.members[3], 3, s); storyZone.add(D, { ledge: SL.widget, ux: 0.74, kind: 'sit' })
+  const B = makePet(take('CLOCK'), 1, s); storyZone.add(B, { ledge: SL.clock, ux: 0.62, kind: 'nap' })
+  const C = makePet(take('NOTIFICATIONS'), 2, s * 0.9); storyZone.add(C, { ledge: SL.app, ux: 0.5, kind: 'sit' })
+  const D = makePet(ms.shift() || pack.members[3], 3, s); storyZone.add(D, { ledge: SL.weather, ux: 0.5, kind: 'sit' })
   storyZone.cast = { A, B, C, D }
   beat(curBeat < 0 ? 0 : curBeat, true)
 }
 let curBeat = -1, beatId = 0, battTween = null
-const day = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+const day = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 function phoneClock() {
   const now = new Date()
-  const t = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).formatToParts(now).filter((p) => p.type !== 'dayPeriod').map((p) => p.value).join('').trim()
-  $('.s-time', screen).textContent = t; $('.s-day', screen).textContent = day.format(now)
-  const big = $('.s-big', screen)
-  if (textOf(big) !== t) { for (const n of [...big.childNodes]) if (n.nodeType === 3) n.remove(); big.prepend(document.createTextNode(t)); if (typeof storyFit === 'function' && storyZone) storyFit() }
+  const parts = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).formatToParts(now)
+  const hh = parts.find((p) => p.type === 'hour').value, mm = parts.find((p) => p.type === 'minute').value
+  $('.s-time', screen).textContent = hh + ':' + mm
+  $('.s-clockw .h', screen).textContent = hh.padStart(2, '0'); $('.s-clockw .m', screen).textContent = mm
+  $('.s-day', screen).textContent = day.format(now)
+  $('.s-dom', screen).textContent = now.getDate()
 }
 phoneClock(); setInterval(phoneClock, 15000)
 
@@ -180,9 +162,8 @@ function beat(n, force) {
   const ok = () => id === beatId
   $$('.beat', story).forEach((b, i) => { b.classList.toggle('on', i === n); b.classList.toggle('past', i < n) })
   $$('.story-dots i').forEach((d, i) => d.classList.toggle('on', i === n))
-  screen.classList.toggle('lowbatt', n === 0)
-  screen.classList.toggle('party', n === 1)
   screen.classList.toggle('night', n === 4)
+  screen.classList.toggle('plug', false)
   notif.classList.remove('on'); screen.classList.remove('notified')
   cable.classList.toggle('in', n === 1)
   storyEngine.night = n === 4
@@ -198,6 +179,7 @@ function beat(n, force) {
       break
     case 1: {
       storyBattery(9, true)
+      later(420, () => { if (ok()) { void screen.offsetWidth; screen.classList.add('plug') } })
       for (const p of all) p.setAct(Act.CHARGE, 0)
       const t0 = performance.now()
       const run = () => {
@@ -240,7 +222,7 @@ function beat(n, force) {
       break
   }
 }
-function storyFit() { letterLedge(SL.big); const B = storyZone.cast && storyZone.cast.B; if (B) { onLetters(B.home); if (B.atHome) storyZone.snapHome(B) } }
+function storyFit() { const c = storyZone.cast; if (c) for (const p of [c.A, c.B, c.C, c.D]) if (p.atHome && p.mode === Mode.PERCH) storyZone.snapHome(p) }
 storySquad()
 onPrefs((k) => { if (k === 'pack') storySquad() })
 addEventListener('resize', storyFit)
@@ -249,7 +231,6 @@ onFrame(() => {
   if (r.bottom < -100 || r.top > innerHeight + 100) return
   const u = clamp(-r.top / (r.height - innerHeight), 0, 0.9999)
   beat(Math.floor(u * 5))
-  if (!calm() && !phone.classList.contains('shake')) phone.style.transform = `rotate(${((u - 0.5) * 5).toFixed(2)}deg)`
 })
 phone.addEventListener('animationend', () => phone.classList.remove('shake'))
 // the beat a falling Floof ends on: back home after the tumble (the zone does the walking/floating)
@@ -356,7 +337,6 @@ mine.addEventListener('click', () => {
   setPref('pack', pack.id)
   mine.setAttribute('aria-pressed', 'true'); $('.lbl', mine).textContent = 'They’re yours'
   for (const p of stageZone.pets) { p.setAct(Act.CELEBRATE, 1.6); p.kick(0.6) }
-  stageZone.fx.burst('confetti', stageEl.clientWidth / 2, stageEl.clientHeight * 0.4, 40, { speed: 520, g: 900, s: 10, life: 1.6, color: ['#FFD24D', '#F2467D', '#7ED3A8', '#8EC5FF', '#FFFFFF'] })
   toast(`${pack.members[0].name} & friends moved in. Look up!`, pack.members[0])
 })
 // swipe between squads (not when grabbing a Floof)
@@ -740,7 +720,7 @@ onPrefs((k) => {
   if (calm() || picker.mode !== Mode.PERCH) { looksZone.snapHome(picker); return }
   const a = looksZone.anchor(picker)
   picker.on = null; picker.atHome = false
-  looksZone.jump(picker, a, { h: picker.size * 1.1, dur: 0.55, then: () => { looksZone.arrive(picker); picker.setAct(Act.CELEBRATE, 1.2); looksZone.fx.burst('confetti', picker.x, picker.y - bodyH(picker), 12, { speed: 240, g: 700, s: 8, life: 0.9, color: ['#FFD24D', '#F2467D', '#7ED3A8', '#8EC5FF'] }) } })
+  looksZone.jump(picker, a, { h: picker.size * 1.1, dur: 0.55, then: () => { looksZone.arrive(picker); picker.setAct(Act.CELEBRATE, 1.2); } })
 })
 
 // styles + looks reflect what's chosen

@@ -10,6 +10,7 @@ chakra_medium.woff2: Copyright 2018 The Chakra Petch Project Authors (https://gi
 chakra_semibold.woff2: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
 fredoka_medium.woff2: Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
 fredoka_semibold.woff2: Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+googlesansflex.woff2: Copyright 2025 The Google Sans Flex Project Authors (https://github.com/googlefonts/googlesans-flex)
 nunito_bold.woff2: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 nunito_extrabold.woff2: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 nunito_semibold.woff2: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)

@@ -9,7 +9,7 @@ export const $ = (s, el = document) => el.querySelector(s)
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 
 // ------------------------------------------------------------------ looks
-const THEME = { sweet: '#FFF6EA', paper: '#EEEAE1', arcade: '#090D16', street: '#0B0B0B' }
+const THEME = { sweet: '#F6F3EE', paper: '#EEEAE1', arcade: '#090D16', street: '#0B0B0B' }
 export function setLook(name, x, y) {
   const apply = () => {
     document.documentElement.dataset.look = name

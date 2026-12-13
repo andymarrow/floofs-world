@@ -1,6 +1,6 @@
 // The pricing page: one price, guarded by the squad.
 import {
-  Mode, Act, Prop, Hat, Eyes, Mouth, Packs, clamp, calm, pointer, prefs, onPrefs, onFrame,
+  Mode, Act, Prop, Hat, Eyes, Mouth, Packs, clamp, calm, prefs, onPrefs,
   makePet, packById, rand, pick, drawProp, fitCanvas, bodyH, Canvas,
 } from '../world/core.js'
 import { Zone } from '../world/zone.js'
@@ -9,7 +9,6 @@ import { fontPx, baselineOf, glyphTop, onLetters } from './letters.js'
 
 boot()
 const later = (ms, fn) => setTimeout(fn, ms)
-const CONFETTI = ['#FFD24D', '#F2467D', '#7ED3A8', '#8EC5FF', '#B9A4FF']
 
 // ======================================================================== the price, with Floofs all over it
 const hero = $('#top')
@@ -100,21 +99,6 @@ for (const b of $$('button', billing)) b.addEventListener('click', () => {
 })
 addEventListener('resize', () => { knobTo(picked); priceFit() })
 
-// ---- the blobs drift with the pointer
-const depthEls = $$('.p-hero [data-depth]')
-let px = 0, py = 0
-onFrame(() => {
-  if (calm()) return
-  const r = hero.getBoundingClientRect()
-  if (r.bottom < 0) return
-  const tx = pointer.seen ? (pointer.x / innerWidth - 0.5) : 0, ty = pointer.seen ? (pointer.y / innerHeight - 0.5) : 0
-  px += (tx - px) * 0.06; py += (ty - py) * 0.06
-  for (const el of depthEls) {
-    const d = +el.dataset.depth
-    el.style.transform = `translate3d(${(-px * 26 * d).toFixed(1)}px, ${(-py * 20 * d - r.top * 0.08 * d).toFixed(1)}px, 0)`
-  }
-})
-
 // ======================================================================== the ticket
 const ticketSec = $('#ticket')
 const ticketZone = new Zone(ticketSec, { priority: 4, gazeReach: 800 })
@@ -166,7 +150,6 @@ buy.addEventListener('click', () => {
   } else {
     buy.classList.remove('wiggle'); void buy.offsetWidth; buy.classList.add('wiggle')
   }
-  if (!calm()) ticketZone.fx.burst('confetti', x, y, 36, { speed: 560, g: 900, s: 10, life: 1.5, color: CONFETTI })
   for (const p of ticketZone.pets) if (p.atHome) { p.setAct(Act.CELEBRATE, 1.6); p.kick(0.6) }
 })
 
@@ -193,7 +176,6 @@ PERKS.forEach(([prop, title, line], i) => {
     drawProp(new Canvas(ctx), prop, 36, 38, 54)
   }
   draw()
-  el.addEventListener('pointerenter', () => { if (!calm()) { el.animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '3deg' }, { rotate: '0deg' }], { duration: 450, easing: 'ease-out' }) } })
 })
 // reveal the freshly made tiles too
 {
