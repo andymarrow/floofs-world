@@ -1,4 +1,4 @@
-// CharacterRenderer.kt, PART D: lines 1892-2470 (drawBodyWear .. end of class).
+// CharacterRenderer.kt, PART D: lines 1978-2556 (drawBodyWear .. end of class).
 // Translated line by line from Kotlin; see tools/PORTING.md. Methods are mixed into the one renderer class,
 // so every field and helper (including those from other parts) is reached through `this`.
 import { Path, ktInt } from './android.js'

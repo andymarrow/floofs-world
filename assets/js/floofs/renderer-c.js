@@ -1,4 +1,4 @@
-// CharacterRenderer.kt, PART C: lines 1298-1891 (buildBackWear .. drawSpeciesDetails), translated line by line.
+// CharacterRenderer.kt, PART C: lines 1384-1977 (buildBackWear .. drawSpeciesDetails), translated line by line.
 // Back wear (capes, cloaks, swords, vampire collars, hair behind the head), stars, front wear (roofs, lids,
 // hair caps, skirts, scarves, world clothes), diamonds, dots, hoods, drapes, bows and the species details
 // painted on the body (windshields, doors, sleeves, block faces, suits).

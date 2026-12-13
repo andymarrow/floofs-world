@@ -1,4 +1,4 @@
-// CharacterRenderer.kt, PART B: lines 714-1297 (buildHat .. cupBody), translated line by line.
+// CharacterRenderer.kt, PART B: lines 800-1383 (buildHat .. cupBody), translated line by line.
 // Hats, hat details, body details (tonal, softShade, markings), the face (drawFace, drawEye,
 // drawMouth, drawBeak), sweat, and the v0.4 body shapes (car, block, house, cup).
 import { Paint, Path, RectF, Rect, Matrix, Canvas, Bitmap, PorterDuff, Typeface, clamp, ktInt } from './android.js'

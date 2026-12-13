@@ -1,9 +1,11 @@
-// Port of app/thematic/character/CharacterRenderer.kt, PART A: lines 1–713 (top of the class through buildArms).
+// Port of app/thematic/character/CharacterRenderer.kt, PART A: lines 1–799 (top of the class through buildArms).
 // See tools/PORTING.md. Keep in sync line by line. The other parts are mixed into the same object, so every
 // field and helper (also those from other parts) is reached through `this`.
 import { Paint, Path, RectF, Rect, Matrix, Canvas, Bitmap, PorterDuff, clamp, ktInt } from './android.js'
-import { Species, ArtStyle, Prop, Marking, Wear, Colors } from './look.js'
+import { Species, ArtStyle, Prop, Marking, Wear, Hat, Colors } from './look.js'
 import { PropPainter } from './props.js'
+import { Ears } from './breeds.js'
+import { AnimalRenderer } from './animal-renderer.js'
 
 /**
  * Draws chibi characters procedurally. Coordinates are in character units with the
@@ -34,8 +36,16 @@ export class PixSheet {
     }
 }
 
-// Class fields declared in lines 1–713, in declaration order.
+// Class fields declared in lines 1–799, in declaration order.
 export function fields(self) {
+    // Chibi proportions: roughly as tall as wide (never a wide loaf), big low-set eyes,
+    // the widest point low on the body so they sit heavy and cute.
+    self.animal = (() => { const a = new AnimalRenderer(); a.hats = new AnimalRenderer.HatPainter((c, cx, top, w, rot) => self.animalHat(c, cx, top, w, rot)); return a })()
+    self.hatLook = null
+    self.hatPose = null
+    self.hatTime = 0
+    self.hatPixel = false
+
     self.fill = (() => { const p = new Paint(Paint.ANTI_ALIAS_FLAG); p.style = Paint.Style.FILL; return p })()
     self.line = (() => {
         const p = new Paint(Paint.ANTI_ALIAS_FLAG)
@@ -81,8 +91,77 @@ export function fields(self) {
 
 export const methods = {
 
-    // Chibi proportions: roughly as tall as wide (never a wide loaf), big low-set eyes,
-    // the widest point low on the body so they sit heavy and cute.
+    /** The wardrobe's hats, sized onto an animal's head (the hat art is drawn for the round chibi head). */
+    animalHat(c, cx, top, width, rot) {
+        const look = this.hatLook
+        if (look == null) return
+        const pose = this.hatPose
+        if (pose == null) return
+        const hat = pose.hat ?? look.hat
+        if (hat === Hat.NONE) return
+        if (hat === Hat.EARMUFFS && look.breed != null) { this.animalMuffs(c, look, cx, top, width, rot); return }
+        const g = this.geo(Species.CAT)
+        this.poolIdx = 0; this.pieceIdx = 0
+        this.back.length = 0; this.front.length = 0
+        c.save()
+        c.translate(cx, top)
+        c.rotate(rot)
+        const k = width / (g.w * 0.8)
+        c.scale(k, k)
+        c.translate(0, g.h)
+        this.buildHat(look, g, pose, this.hatTime)
+        const style = look.style
+        const ow = this.hatPixel ? 0.055 : style === ArtStyle.STICKER ? 0.03 : style === ArtStyle.LINE ? 0.024 : 0.02
+        const ink = style === ArtStyle.LINE ? 0xFF5B4636 : look.outline
+        const soft = style === ArtStyle.SOFT && !this.hatPixel
+        if (style === ArtStyle.STICKER && !this.hatPixel) {
+            this.line.strokeWidth = ow + 0.07
+            this.fill.color = 0xFFFFFFFF; this.line.color = 0xFFFFFFFF
+            for (const p of this.back) { c.drawPath(p.path, this.fill); c.drawPath(p.path, this.line) }
+            for (const p of this.front) { c.drawPath(p.path, this.fill); c.drawPath(p.path, this.line) }
+        }
+        for (const list of [this.back, this.front]) for (const p of list) {
+            this.fill.color = p.color
+            c.drawPath(p.path, this.fill)
+            if (p.ink) { this.line.color = soft ? this.tonal(p.color) : ink; this.line.strokeWidth = ow; c.drawPath(p.path, this.line) }
+        }
+        this.drawHatDetails(c, look, g, pose, ink, ow, true)
+        c.restore()
+    },
+
+    /** Earmuffs on a real animal: over the base of standing ears, or over the floppy ones at the sides. */
+    animalMuffs(c, look, cx, top, w, rot) {
+        const ears = look.breed?.ears
+        const hang = ears === Ears.DROP || ears === Ears.FLOP || ears === Ears.FLUFFY || ears === Ears.LOP || ears === Ears.FOLD
+        const ex = hang ? w * 0.5 : w * 0.35
+        const ey = hang ? w * 0.34 : w * 0.08
+        const rad = w * 0.125
+        const sticker = look.style === ArtStyle.STICKER && !this.hatPixel
+        const ink = look.style === ArtStyle.LINE ? 0xFF5B4636 : look.outline
+        const ow = w * (this.hatPixel ? 0.06 : 0.03)
+        c.save()
+        c.translate(cx, top)
+        c.rotate(rot)
+        const band = (() => { const p = new Path(); p.moveTo(-ex, ey); p.quadTo(0, -w * (hang ? 0.32 : 0.2), ex, ey); return p })()
+        const oldCap = this.line.strokeCap
+        this.line.strokeCap = Paint.Cap.ROUND
+        if (sticker) {
+            this.line.color = 0xFFFFFFFF; this.line.strokeWidth = w * 0.05 + w * 0.09
+            c.drawPath(band, this.line)
+            this.fill.color = 0xFFFFFFFF
+            for (const s of [-1, 1]) c.drawCircle(s * ex, ey, rad + w * 0.05, this.fill)
+        }
+        this.line.color = Colors.darken(look.hatColor, 0.3); this.line.strokeWidth = w * 0.05
+        c.drawPath(band, this.line)
+        for (const s of [-1, 1]) {
+            this.fill.color = look.hatColor; c.drawCircle(s * ex, ey, rad, this.fill)
+            this.fill.color = Colors.mix(look.hatColor, 0xFFFFFFFF, 0.45); c.drawCircle(s * ex - rad * 0.28, ey - rad * 0.3, rad * 0.32, this.fill)
+            if (look.style !== ArtStyle.SOFT || this.hatPixel) { this.line.color = ink; this.line.strokeWidth = ow; c.drawCircle(s * ex, ey, rad, this.line) }
+        }
+        this.line.strokeCap = oldCap
+        c.restore()
+    },
+
     geo(s) {
         switch (s) {
             case Species.CAT: return new Geo(0.90, 0.84, 0.64, 0.86, 0.44, 0.54, 0.175, 1.06)
@@ -106,6 +185,11 @@ export const methods = {
             case Species.CUP: return new Geo(0.8, 0.94, 0.6, 0.9, 0.4, 0.53, 0.14, 1.0)
             // a toy block: the cube is head and body, raised on short noodle legs
             case Species.BLOCK: return new Geo(0.86, 0.96, 0.6, 0.9, 0.4, 0.43, 0.17, 1.02)
+            // real animals: only the overall size matters here (AnimalRenderer draws them)
+            case Species.DOG: case Species.OTTER: return new Geo(0.8, 0.86, 0.6, 0.86, 0.44, 0.54, 0.17, 1.04)
+            case Species.CAPYBARA: return new Geo(0.86, 0.8, 0.6, 0.86, 0.44, 0.54, 0.17, 1.04)
+            case Species.RED_PANDA: return new Geo(0.8, 0.86, 0.6, 0.86, 0.44, 0.54, 0.17, 1.04)
+            case Species.HAMSTER: return new Geo(0.76, 0.74, 0.6, 0.86, 0.44, 0.54, 0.17, 1.04)
         }
     },
 
@@ -149,10 +233,10 @@ export const methods = {
      * Hanging: the grip sits this far above the feet. Both paws hold the same bar a little above the
      * head, arms stretched long like a chibi doing a dead hang (body pear-shaped underneath).
      */
-    hangLength(look) { return this.geo(look.species).h + 0.2 },
+    hangLength(look) { return look.breed != null ? 1.06 : this.geo(look.species).h + 0.2 },
 
     /** Where the shoulders are (units above the feet), for reach checks. */
-    shoulderHeight(look) { return this.geo(look.species).h * 0.36 },
+    shoulderHeight(look) { return look.breed != null ? 0.33 : this.geo(look.species).h * 0.36 },
 
     /**
      * Screen point -> the body's own unit coordinates (the exact inverse of the draw transform), so the
@@ -208,6 +292,13 @@ export const methods = {
     },
 
     drawVector(c, look, pose, x, y, size, time, pixel) {
+        const it = look.breed
+        if (it != null) {
+            this.hatLook = look; this.hatPose = pose; this.hatTime = time; this.hatPixel = pixel
+            this.animal.draw(c, look, it, pose, x, y, size, time, pixel)
+            this.hatLook = null; this.hatPose = null
+            return
+        }
         this.poolIdx = 0; this.pieceIdx = 0
         this.back.length = 0; this.front.length = 0
         const aa = !pixel

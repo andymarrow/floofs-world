@@ -5,7 +5,9 @@
 // Paths are kept as lists of straight lines and Bézier curves (circles, ovals and arcs become cubic
 // curves, like four-quarter circles), so transforming them is exact. Path.op (union, intersection,
 // difference) flattens the curves and uses polygon-clipping. Paint.getFillPath (the outline of a
-// thick line) builds the outline polygon itself.
+// thick line) builds the outline polygon itself. PathMeasure follows Skia's SkContourMeasure (same
+// chord subdivision and t interpolation), BitmapShader becomes a canvas pattern (PorterDuffColorFilter
+// tints it), and clipOutPath clips to the canvas minus the path (even-odd).
 
 import polygonClipping from '../../vendor/polygon-clipping.js'
 
@@ -361,6 +363,207 @@ function mapCmd(c, m) {
   return o
 }
 
+// ---------- path measure ----------
+// Android's PathMeasure is Skia's SkContourMeasure (resScale 1): every curve is split in half until it is
+// "flat enough" by a cheap test with a tolerance of 0.5 (in the path's own units), then each piece is
+// measured by its chord. The length is the sum of the chords, and getPosTan interpolates the curve's t
+// linearly between the piece ends by distance, then evaluates the real curve there. Reproduced exactly,
+// because fur tufts are spaced by this length (small paths in unit space are one chord per curve).
+const kMaxTValue = 0x3FFFFFFF
+const CHEAP_DIST_LIMIT = 0.5
+const SEG_LINE = 0, SEG_QUAD = 1, SEG_CUBIC = 3
+function quadTooCurvy(p, tol) {
+  const dx = p[2] / 2 - (p[0] + p[4]) / 4, dy = p[3] / 2 - (p[1] + p[5]) / 4
+  return Math.max(Math.abs(dx), Math.abs(dy)) > tol
+}
+function cheapDistExceedsLimit(px, py, x, y, tol) { return Math.max(Math.abs(x - px), Math.abs(y - py)) > tol }
+function cubicTooCurvy(p, tol) {
+  return cheapDistExceedsLimit(p[2], p[3], p[0] + (p[6] - p[0]) / 3, p[1] + (p[7] - p[1]) / 3, tol) ||
+    cheapDistExceedsLimit(p[4], p[5], p[0] + (p[6] - p[0]) * 2 / 3, p[1] + (p[7] - p[1]) * 2 / 3, tol)
+}
+const lerp = (a, b, t) => a + (b - a) * t
+function chopQuadAtHalf(p) {
+  const x01 = (p[0] + p[2]) / 2, y01 = (p[1] + p[3]) / 2, x12 = (p[2] + p[4]) / 2, y12 = (p[3] + p[5]) / 2
+  const x = (x01 + x12) / 2, y = (y01 + y12) / 2
+  return [[p[0], p[1], x01, y01, x, y], [x, y, x12, y12, p[4], p[5]]]
+}
+function chopCubicAtHalf(p) {
+  const ab = [(p[0] + p[2]) / 2, (p[1] + p[3]) / 2], bc = [(p[2] + p[4]) / 2, (p[3] + p[5]) / 2], cd = [(p[4] + p[6]) / 2, (p[5] + p[7]) / 2]
+  const abc = [(ab[0] + bc[0]) / 2, (ab[1] + bc[1]) / 2], bcd = [(bc[0] + cd[0]) / 2, (bc[1] + cd[1]) / 2]
+  const m = [(abc[0] + bcd[0]) / 2, (abc[1] + bcd[1]) / 2]
+  return [[p[0], p[1], ab[0], ab[1], abc[0], abc[1], m[0], m[1]], [m[0], m[1], bcd[0], bcd[1], cd[0], cd[1], p[6], p[7]]]
+}
+
+export class PathMeasure {
+  constructor(path = null, forceClosed = false) {
+    this._cmds = []; this._ci = 0; this._forceClosed = false
+    this._segs = []; this._len = 0; this._closed = false
+    if (path) this.setPath(path, forceClosed)
+  }
+  setPath(path, forceClosed) {
+    this._cmds = path ? path.cmds.map((c) => c.slice()) : []
+    this._ci = 0
+    this._forceClosed = !!forceClosed
+    this._next()
+  }
+  get length() { return this._len }
+  getLength() { return this._len }
+  isClosed() { return this._closed }
+  nextContour() { return this._next() }
+  // SkContourMeasureIter::next(): the next contour with a non-zero length
+  _next() {
+    this._segs = []; this._len = 0; this._closed = false
+    while (this._ci < this._cmds.length) if (this._build()) return true
+    this._segs = []; this._len = 0; this._closed = false
+    return false
+  }
+  _build() {
+    const cmds = this._cmds
+    const segs = []
+    let curve = -1 // index of the source curve (Skia's ptIndex): pieces of one curve interpolate t between them
+    let distance = 0
+    let haveSeenClose = this._forceClosed, haveSeenMoveTo = false
+    let firstX = 0, firstY = 0, lastX = 0, lastY = 0 // first point, last point kept (fPts[0], fPts[ptIndex])
+    let curX = 0, curY = 0 // the path's current point
+    const tol = CHEAP_DIST_LIMIT
+    const addLine = (x0, y0, x1, y1) => {
+      const d = Math.hypot(x1 - x0, y1 - y0)
+      const prev = distance
+      distance += d
+      if (distance > prev) segs.push({ d: distance, curve, type: SEG_LINE, t: kMaxTValue, pts: [x0, y0, x1, y1] })
+      return distance > prev
+    }
+    const quadSegs = (p, mint, maxt, pts) => {
+      if (((maxt - mint) >> 10) !== 0 && quadTooCurvy(p, tol)) {
+        const [a, b] = chopQuadAtHalf(p)
+        const halft = (mint + maxt) >> 1
+        quadSegs(a, mint, halft, pts); quadSegs(b, halft, maxt, pts)
+      } else {
+        const d = Math.hypot(p[4] - p[0], p[5] - p[1])
+        const prev = distance
+        distance += d
+        if (distance > prev) segs.push({ d: distance, curve, type: SEG_QUAD, t: maxt, pts })
+      }
+    }
+    const cubicSegs = (p, mint, maxt, pts) => {
+      if (((maxt - mint) >> 10) !== 0 && cubicTooCurvy(p, tol)) {
+        const [a, b] = chopCubicAtHalf(p)
+        const halft = (mint + maxt) >> 1
+        cubicSegs(a, mint, halft, pts); cubicSegs(b, halft, maxt, pts)
+      } else {
+        const d = Math.hypot(p[6] - p[0], p[7] - p[1])
+        const prev = distance
+        distance += d
+        if (distance > prev) segs.push({ d: distance, curve, type: SEG_CUBIC, t: maxt, pts })
+      }
+    }
+    let i = this._ci
+    for (; i < cmds.length; i++) {
+      const c = cmds[i]
+      if (haveSeenMoveTo && c[0] === 'M') break
+      switch (c[0]) {
+        case 'M':
+          curve++; firstX = lastX = curX = c[1]; firstY = lastY = curY = c[2]; haveSeenMoveTo = true
+          break
+        case 'L': {
+          curve++
+          if (addLine(curX, curY, c[1], c[2])) { lastX = c[1]; lastY = c[2] }
+          curX = c[1]; curY = c[2]
+          break
+        }
+        case 'Q': {
+          curve++
+          const p = [curX, curY, c[1], c[2], c[3], c[4]]
+          const prev = distance
+          quadSegs(p, 0, kMaxTValue, p)
+          if (distance > prev) { lastX = c[3]; lastY = c[4] }
+          curX = c[3]; curY = c[4]
+          break
+        }
+        case 'C': {
+          curve++
+          const p = [curX, curY, c[1], c[2], c[3], c[4], c[5], c[6]]
+          const prev = distance
+          cubicSegs(p, 0, kMaxTValue, p)
+          if (distance > prev) { lastX = c[5]; lastY = c[6] }
+          curX = c[5]; curY = c[6]
+          break
+        }
+        case 'Z':
+          haveSeenClose = true
+          curX = firstX; curY = firstY
+          break
+      }
+    }
+    this._ci = i
+    if (!isFinite(distance) || segs.length === 0) return false
+    if (haveSeenClose) {
+      curve++
+      addLine(lastX, lastY, firstX, firstY)
+    }
+    this._segs = segs; this._len = distance; this._closed = haveSeenClose
+    return true
+  }
+  getPosTan(distance, pos, tan) {
+    if (Number.isNaN(distance) || !this._segs.length) return false
+    const length = this._len
+    if (distance < 0) distance = 0
+    else if (distance > length) distance = length
+    const segs = this._segs
+    // SkTSearch: the first piece whose end distance is >= distance
+    let lo = 0, hi = segs.length - 1
+    while (lo < hi) { const mid = lo + ((hi - lo) >> 1); if (segs[mid].d < distance) lo = mid + 1; else hi = mid }
+    if (segs[hi].d < distance) hi++
+    const index = Math.min(hi, segs.length - 1)
+    const seg = segs[index]
+    let startT = 0, startD = 0
+    if (index > 0) {
+      startD = segs[index - 1].d
+      if (segs[index - 1].curve === seg.curve) startT = segs[index - 1].t / kMaxTValue
+    }
+    const t = startT + (seg.t / kMaxTValue - startT) * (distance - startD) / (seg.d - startD)
+    const p = seg.pts
+    let x, y, tx, ty
+    switch (seg.type) {
+      case SEG_LINE:
+        x = lerp(p[0], p[2], t); y = lerp(p[1], p[3], t); tx = p[2] - p[0]; ty = p[3] - p[1]
+        break
+      case SEG_QUAD: {
+        const u = 1 - t
+        x = u * u * p[0] + 2 * u * t * p[2] + t * t * p[4]
+        y = u * u * p[1] + 2 * u * t * p[3] + t * t * p[5]
+        if ((t === 0 && p[0] === p[2] && p[1] === p[3]) || (t === 1 && p[2] === p[4] && p[3] === p[5])) { tx = p[4] - p[0]; ty = p[5] - p[1] }
+        else {
+          const bx = p[2] - p[0], by = p[3] - p[1], ax = p[4] - p[2] - bx, ay = p[5] - p[3] - by
+          tx = 2 * (ax * t + bx); ty = 2 * (ay * t + by)
+        }
+        break
+      }
+      default: { // cubic
+        const u = 1 - t
+        x = u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6]
+        y = u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]
+        if ((t === 0 && p[0] === p[2] && p[1] === p[3]) || (t === 1 && p[4] === p[6] && p[5] === p[7])) {
+          if (t === 0) { tx = p[4] - p[0]; ty = p[5] - p[1] } else { tx = p[6] - p[2]; ty = p[7] - p[3] }
+          if (!tx && !ty) { tx = p[6] - p[0]; ty = p[7] - p[1] }
+        } else {
+          // derivative / 3: (b - a) + 2 (a - 2b + c) t + (d - a + 3 (b - c)) t^2
+          const ax = p[6] - p[0] + 3 * (p[2] - p[4]), ay = p[7] - p[1] + 3 * (p[3] - p[5])
+          const bx = 2 * (p[4] - 2 * p[2] + p[0]), by = 2 * (p[5] - 2 * p[3] + p[1])
+          const cx = p[2] - p[0], cy = p[3] - p[1]
+          tx = (ax * t + bx) * t + cx; ty = (ay * t + by) * t + cy
+        }
+      }
+    }
+    if (pos) { pos[0] = x; pos[1] = y }
+    if (tan) {
+      const l = Math.hypot(tx, ty)
+      if (l > 0 && isFinite(l)) { tan[0] = tx / l; tan[1] = ty / l } else { tan[0] = 0; tan[1] = 0 }
+    }
+    return true
+  }
+}
+
 // ---------- text ----------
 export class Typeface {
   constructor(family = 'Fredoka, "Nunito", system-ui, sans-serif', weight = 600, italic = false) { this.family = family; this.weight = weight; this.italic = italic }
@@ -396,7 +599,8 @@ export class Paint {
     this.strokeJoin = Paint.Join.MITER
     this.strokeMiter = 4
     this.isAntiAlias = (flags & Paint.ANTI_ALIAS_FLAG) !== 0
-    this.isFilterBitmap = (flags & Paint.FILTER_BITMAP_FLAG) !== 0
+    // Android always adds FILTER_BITMAP_FLAG to a new paint (HIDDEN_DEFAULT_PAINT_FLAGS)
+    this.isFilterBitmap = true
     this.isDither = false
     this.textSize = 12
     this.typeface = null
@@ -404,11 +608,15 @@ export class Paint {
     this.isFakeBoldText = false
     this.letterSpacing = 0
     this.xfermode = null
+    this.shader = null       // a BitmapShader: fills with the tiled bitmap (paint alpha modulates it)
+    this.colorFilter = null  // a PorterDuffColorFilter
     if (flags instanceof Paint) this.set(flags)
   }
   set(p) {
-    for (const k of ['color', 'style', 'strokeWidth', 'strokeCap', 'strokeJoin', 'strokeMiter', 'isAntiAlias', 'isFilterBitmap', 'textSize', 'typeface', 'textAlign', 'isFakeBoldText', 'letterSpacing', 'xfermode']) this[k] = p[k]
+    for (const k of ['color', 'style', 'strokeWidth', 'strokeCap', 'strokeJoin', 'strokeMiter', 'isAntiAlias', 'isFilterBitmap', 'textSize', 'typeface', 'textAlign', 'isFakeBoldText', 'letterSpacing', 'xfermode', 'shader', 'colorFilter']) this[k] = p[k]
   }
+  setShader(sh) { this.shader = sh; return sh } getShader() { return this.shader }
+  setColorFilter(f) { this.colorFilter = f; return f } getColorFilter() { return this.colorFilter }
   get alpha() { return (this.color >>> 24) & 255 }
   set alpha(a) { this.color = ((clamp(a | 0, 0, 255) << 24) | (this.color & 0xFFFFFF)) >>> 0 }
   setColor(c) { this.color = c } getColor() { return this.color }
@@ -548,8 +756,79 @@ export class Bitmap {
   eraseColor(c) { const x = this.canvas.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.width, this.height); if (c >>> 24) { x.fillStyle = css(c); x.fillRect(0, 0, this.width, this.height) } x.restore() }
 }
 Bitmap.Config = Object.freeze({ ARGB_8888: 'ARGB_8888', ALPHA_8: 'ALPHA_8', RGB_565: 'RGB_565' })
+// setPixels(pixels: ARGB ints, not premultiplied, offset, stride, x, y, width, height)
+Bitmap.prototype.setPixels = function (pixels, offset, stride, x, y, width, height) {
+  const ctx = this.canvas.getContext('2d')
+  const img = ctx.createImageData(width, height)
+  const d = img.data
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      const c = pixels[offset + row * stride + col] >>> 0
+      const j = (row * width + col) * 4
+      d[j] = (c >>> 16) & 255; d[j + 1] = (c >>> 8) & 255; d[j + 2] = c & 255; d[j + 3] = (c >>> 24) & 255
+    }
+  }
+  ctx.putImageData(img, x, y)
+  this._version = (this._version || 0) + 1
+}
 
-export const PorterDuff = { Mode: Object.freeze({ CLEAR: 'CLEAR', SRC: 'SRC', SRC_OVER: 'SRC_OVER', DST_OUT: 'DST_OUT', SRC_IN: 'SRC_IN' }) }
+export const PorterDuff = { Mode: Object.freeze({ CLEAR: 'CLEAR', SRC: 'SRC', SRC_OVER: 'SRC_OVER', DST_OUT: 'DST_OUT', SRC_IN: 'SRC_IN', SRC_ATOP: 'SRC_ATOP', MULTIPLY: 'MULTIPLY' }) }
+
+// ---------- shaders & colour filters ----------
+export class Shader {
+  constructor() { this.localMatrix = null }
+  setLocalMatrix(m) { this.localMatrix = m ? new Matrix().set(m) : null }
+  getLocalMatrix(m) { if (this.localMatrix) { m.set(this.localMatrix); return true } m.reset(); return false }
+}
+// CLAMP has no Canvas 2D equivalent (it becomes no-repeat, i.e. DECAL); MIRROR tiles a mirrored 2x2 copy
+Shader.TileMode = Object.freeze({ CLAMP: 'CLAMP', REPEAT: 'REPEAT', MIRROR: 'MIRROR', DECAL: 'DECAL' })
+export class BitmapShader extends Shader {
+  constructor(bitmap, tileX, tileY) { super(); this.bitmap = bitmap; this.tileX = tileX; this.tileY = tileY }
+}
+export class ColorFilter {}
+export class PorterDuffColorFilter extends ColorFilter {
+  constructor(color, mode) { super(); this.color = color; this.mode = mode }
+}
+function newCanvas(w, h) {
+  return typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h })
+}
+// the bitmap as the shader samples it: tinted by the colour filter, mirrored for MIRROR tiling (cached on the bitmap)
+function shaderImage(sh, filter) {
+  const bmp = sh.bitmap
+  const mx = sh.tileX === Shader.TileMode.MIRROR, my = sh.tileY === Shader.TileMode.MIRROR
+  const key = `${bmp._version || 0}|${mx}|${my}|${filter ? filter.mode + ':' + (filter.color >>> 0) : ''}`
+  const cache = bmp._shaderCache || (bmp._shaderCache = new Map())
+  let img = cache.get(key)
+  if (img) return img
+  const w = bmp.width, h = bmp.height
+  const cv = newCanvas(w * (mx ? 2 : 1), h * (my ? 2 : 1))
+  const x = cv.getContext('2d')
+  const src = bmp.canvas || bmp
+  x.drawImage(src, 0, 0)
+  if (mx) { x.save(); x.translate(2 * w, 0); x.scale(-1, 1); x.drawImage(src, 0, 0); x.restore() }
+  if (my) { x.save(); x.translate(0, 2 * h); x.scale(1, -1); x.drawImage(cv, 0, 0, cv.width, h, 0, 0, cv.width, h); x.restore() }
+  if (filter instanceof PorterDuffColorFilter) {
+    const op = { SRC_IN: 'source-in', SRC_ATOP: 'source-atop', MULTIPLY: 'multiply', SRC_OVER: 'source-over' }[filter.mode]
+    if (op) {
+      x.globalCompositeOperation = op; x.fillStyle = css(filter.color); x.fillRect(0, 0, cv.width, cv.height)
+      if (op === 'multiply') { x.globalCompositeOperation = 'destination-in'; x.drawImage(src, 0, 0) }
+    }
+  }
+  if (cache.size > 96) cache.clear()
+  img = { canvas: cv, pattern: null }
+  cache.set(key, img)
+  return img
+}
+// a paint colour after its colour filter (no shader)
+function filtered(color, filter) {
+  if (!(filter instanceof PorterDuffColorFilter)) return color
+  const fa = (filter.color >>> 24) / 255, a = (color >>> 24) / 255
+  switch (filter.mode) {
+    case PorterDuff.Mode.SRC_IN: return ((Math.round(a * fa * 255) << 24) | (filter.color & 0xFFFFFF)) >>> 0
+    case PorterDuff.Mode.SRC_ATOP: case PorterDuff.Mode.SRC: return ((Math.round(a * 255) << 24) | (filter.color & 0xFFFFFF)) >>> 0
+    default: return color
+  }
+}
 
 // harden semi-transparent edge pixels (anti-aliasing off), like Android's non-AA paths on a small bitmap
 function harden(bmp) {
@@ -568,9 +847,10 @@ function harden(bmp) {
 }
 
 // ---------- crisp raster (anti-aliasing off) ----------
-// Android draws non-anti-aliased shapes by pixel coverage: a pixel is either in or out. Canvas2D always
-// smooths, so on bitmaps we let Chrome rasterize the shape on a scratch canvas, keep the pixels that are
-// at least half covered, and blend the paint colour into the bitmap ourselves (clips are masks too).
+// Android draws non-anti-aliased shapes by pixel centres: a pixel is in when its centre is inside. Canvas2D
+// always smooths, so on bitmaps we let Chrome rasterize the shape on a scratch canvas, keep the pixels
+// whose centre is in the path or stroke (text and clips: at least half covered), and blend the paint
+// colour into the bitmap ourselves (clips are masks too).
 let scratch = null
 let covBuf = new Uint8Array(0)
 function scratchCtx(w, h) {
@@ -652,9 +932,67 @@ export class Canvas {
     this.ctx.clip(p2)
     if (this.bitmap) this._clipMask((x) => x.fill(p2))
   }
+  // everything except the path: the canvas (in local coordinates) plus the path, filled even-odd.
+  // Exact for paths without overlapping contours (like the result of Path.op).
+  clipOutPath(p) {
+    const outside = this._outside((q) => {
+      for (const c of p.cmds) {
+        switch (c[0]) {
+          case 'M': q.moveTo(c[1], c[2]); break
+          case 'L': q.lineTo(c[1], c[2]); break
+          case 'Q': q.quadraticCurveTo(c[1], c[2], c[3], c[4]); break
+          case 'C': q.bezierCurveTo(c[1], c[2], c[3], c[4], c[5], c[6]); break
+          case 'Z': q.closePath(); break
+        }
+      }
+    })
+    if (!outside) return
+    this.ctx.clip(outside, 'evenodd')
+    if (this.bitmap) this._clipMask((x) => x.fill(outside, 'evenodd'))
+  }
+  clipOutRect(l, t, r, b) {
+    if (typeof l === 'object') { t = l.top; r = l.right; b = l.bottom; l = l.left }
+    const outside = this._outside((q) => q.rect(l, t, r - l, b - t))
+    if (!outside) return
+    this.ctx.clip(outside, 'evenodd')
+    if (this.bitmap) this._clipMask((x) => x.fill(outside, 'evenodd'))
+  }
+  // a Path2D of the whole canvas (mapped into local coordinates), then whatever add() puts in
+  _outside(add) {
+    const m = this.ctx.getTransform()
+    let inv
+    try { inv = m.inverse() } catch (e) { return null }
+    if (!isFinite(inv.a) || !isFinite(inv.d) || !isFinite(inv.e) || !isFinite(inv.f)) return null
+    const W = this.ctx.canvas.width, H = this.ctx.canvas.height, g = 2
+    const corners = [[-g, -g], [W + g, -g], [W + g, H + g], [-g, H + g]].map(([x, y]) => [inv.a * x + inv.c * y + inv.e, inv.b * x + inv.d * y + inv.f])
+    const q = new Path2D()
+    corners.forEach(([x, y], i) => (i === 0 ? q.moveTo(x, y) : q.lineTo(x, y)))
+    q.closePath()
+    add(q)
+    return q
+  }
   _crisp(paint) { return this.bitmap !== null && paint != null && paint.isAntiAlias === false }
-  // pixels at least half covered by what draw() paints on a scratch canvas with our transform
-  _coverage(draw, out) {
+  // fill or stroke with a BitmapShader: a canvas pattern in the paint's local space, the paint alpha on top
+  _shaded(paint, draw) {
+    const sh = paint.shader
+    const ctx = this.ctx
+    const img = shaderImage(sh, paint.colorFilter)
+    const rep = (m) => m === Shader.TileMode.REPEAT || m === Shader.TileMode.MIRROR
+    const rx = rep(sh.tileX), ry = rep(sh.tileY)
+    const pat = ctx.createPattern(img.canvas, rx && ry ? 'repeat' : rx ? 'repeat-x' : ry ? 'repeat-y' : 'no-repeat')
+    const lm = sh.localMatrix
+    if (lm && pat.setTransform) pat.setTransform(new DOMMatrix([lm.a, lm.b, lm.c, lm.d, lm.e, lm.f]))
+    ctx.save()
+    ctx.globalAlpha *= paint.alpha / 255
+    ctx.imageSmoothingEnabled = !!paint.isFilterBitmap
+    if (paint.isFilterBitmap) ctx.imageSmoothingQuality = 'low' // bilinear, like Skia's kLinear sampling
+    draw(ctx, pat)
+    ctx.restore()
+  }
+  // the pixels Skia fills with anti-aliasing off: those whose centre is inside. Chrome rasterizes what
+  // draw() paints on a scratch canvas with our transform; edge pixels ask hit(x, px, py) about their
+  // centre (isPointInPath / isPointInStroke), or without hit() keep pixels at least half covered.
+  _coverage(draw, out, hit) {
     const w = this.ctx.canvas.width, h = this.ctx.canvas.height
     const x = scratchCtx(w, h)
     x.setTransform(this.ctx.getTransform())
@@ -663,7 +1001,11 @@ export class Canvas {
     const d = x.getImageData(0, 0, w, h).data
     let m = out
     if (!m) { if (covBuf.length < w * h) covBuf = new Uint8Array(w * h); m = covBuf }
-    for (let i = 0, j = 3, n = w * h; i < n; i++, j += 4) m[i] = d[j] >= 128 ? 1 : 0
+    if (!hit) { for (let i = 0, j = 3, n = w * h; i < n; i++, j += 4) m[i] = d[j] >= 128 ? 1 : 0; return m }
+    for (let i = 0, j = 3, n = w * h; i < n; i++, j += 4) {
+      const a = d[j]
+      m[i] = a === 0 ? 0 : a === 255 ? 1 : hit(x, (i % w) + 0.5, ((i / w) | 0) + 0.5) ? 1 : 0
+    }
     return m
   }
   _clipMask(draw) {
@@ -698,9 +1040,15 @@ export class Canvas {
   _paint(paint, path2d, fillRule) {
     const ctx = this.ctx
     const st = paint.style
+    if (paint.shader instanceof BitmapShader) { // (anti-aliased even on a crisp bitmap)
+      if (st === Paint.Style.FILL || st === Paint.Style.FILL_AND_STROKE) this._shaded(paint, (x, pat) => { x.fillStyle = pat; x.fill(path2d, fillRule || 'nonzero') })
+      if (st === Paint.Style.STROKE || st === Paint.Style.FILL_AND_STROKE) this._shaded(paint, (x, pat) => { x.strokeStyle = pat; this._lineProps(x, paint); x.stroke(path2d) })
+      return
+    }
+    if (paint.colorFilter) { const p2 = new Paint(paint); p2.colorFilter = null; p2.color = filtered(paint.color, paint.colorFilter); paint = p2 }
     const crisp = this._crisp(paint)
     if (st === Paint.Style.FILL || st === Paint.Style.FILL_AND_STROKE) {
-      if (crisp) this._blend(this._coverage((x) => x.fill(path2d, fillRule || 'nonzero')), paint.color)
+      if (crisp) this._blend(this._coverage((x) => x.fill(path2d, fillRule || 'nonzero'), null, (x, px, py) => x.isPointInPath(path2d, px, py, fillRule || 'nonzero')), paint.color)
       else {
         ctx.fillStyle = css(paint.color)
         ctx.fill(path2d, fillRule || 'nonzero')
@@ -709,7 +1057,7 @@ export class Canvas {
     if (st === Paint.Style.STROKE || st === Paint.Style.FILL_AND_STROKE) this._stroke(paint, path2d)
   }
   _stroke(paint, path2d) {
-    if (this._crisp(paint)) { this._blend(this._coverage((x) => { this._lineProps(x, paint); x.stroke(path2d) }), paint.color); return }
+    if (this._crisp(paint)) { this._blend(this._coverage((x) => { this._lineProps(x, paint); x.stroke(path2d) }, null, (x, px, py) => x.isPointInStroke(path2d, px, py)), paint.color); return }
     const ctx = this.ctx
     ctx.strokeStyle = css(paint.color)
     this._lineProps(ctx, paint)

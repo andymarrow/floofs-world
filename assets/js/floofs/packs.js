@@ -1,10 +1,11 @@
 // Port of app/thematic/character/Packs.kt (see tools/PORTING.md). Keep in step with the Kotlin file.
 // Data classes take an options object or positional args (see the note at the top of look.js).
-// The private members of `object Packs` (INK, w, m, the colour consts, v05, classic) are module-level here.
+// The private members of `object Packs` (INK, w, m, a, the colour consts, v07, v05, classic) are module-level here.
 // m(): Kotlin's 9 positional params, then the named ones as an options object: m(pack, ..., style, { mark, hat, ... }).
 // Colors: Kotlin's Long literals and `.toInt()` both become the plain hex numbers.
 
 import { kEnum, kArgs, Species, Hair, Wear, Worn, ArtStyle, Marking, Hat, Look } from './look.js'
+import { Kind, BreedBook } from './breeds.js'
 
 /** Where on the phone a character likes to hang out. */
 export const Spot = kEnum("Spot", [
@@ -94,6 +95,150 @@ function m(
 }
 
 
+/** A real animal from the breed book. */
+function a(pack, name, breed, spot, p, bio, style) {
+    return new Member({
+        id: `${pack}.${name.toLowerCase().replaceAll(" ", "")}`,
+        name: name,
+        look: new Look({
+            species: (() => {
+                switch (breed.kind) {
+                    case Kind.CAT: return Species.CAT; case Kind.DOG: return Species.DOG; case Kind.CAPYBARA: return Species.CAPYBARA
+                    case Kind.RED_PANDA: return Species.RED_PANDA; case Kind.HAMSTER: return Species.HAMSTER; case Kind.OTTER: return Species.OTTER
+                    case Kind.BUNNY: return Species.BUNNY
+                }
+            })(),
+            body: breed.base, accent: breed.light, mark: breed.dark, style: style, breed: breed,
+            outline: 0xFF3B2A26, eye: 0xFF221C26, faceInk: 0xFF221C26,
+        }),
+        spot: spot, personality: p, bio: bio,
+    })
+}
+
+// ------------------------------------------------------------------ v0.7: real animals
+const v07 = [
+    new Pack(
+        "catcafe", "Cat Café", "Four regulars who own the place.",
+        0xFFF3DFC8, INK, 0xFFD9772B, ArtStyle.STICKER,
+        [
+            a("catcafe", "Biscuit", BreedBook.gingerTabby, Spot.BATTERY, Personality.SLEEPY,
+                "Loafs on your battery to keep it warm.", ArtStyle.STICKER),
+            a("catcafe", "Socks", BreedBook.tuxedo, Spot.CLOCK, Personality.CURIOUS,
+                "Dressed for dinner. Every dinner.", ArtStyle.STICKER),
+            a("catcafe", "Patches", BreedBook.calico, Spot.NOTIFICATIONS, Personality.PLAYFUL,
+                "Knocks your notifications off the top. On purpose.", ArtStyle.STICKER),
+            a("catcafe", "Pepper", BreedBook.blackCat, Spot.CAMERA, Personality.SHY,
+                "Stares into the camera hole like it owes her treats.", ArtStyle.STICKER),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "goodboys", "Good Boys", "Who's a good boy? All of them.",
+        0xFFF6E2B4, INK, 0xFFC98A2E, ArtStyle.STICKER,
+        [
+            a("goodboys", "Sunny", BreedBook.golden, Spot.NOTIFICATIONS, Personality.SWEET,
+                "Brings you every message like it's a stick.", ArtStyle.STICKER),
+            a("goodboys", "Blue", BreedBook.husky, Spot.CLOCK, Personality.ENERGETIC,
+                "Very dramatic about bedtime. Talks back.", ArtStyle.STICKER),
+            a("goodboys", "Pip", BreedBook.borderCollie, Spot.APPS, Personality.CURIOUS,
+                "Herds your apps into neat little rows.", ArtStyle.STICKER),
+            a("goodboys", "Marshmallow", BreedBook.samoyed, Spot.BATTERY, Personality.PLAYFUL,
+                "A cloud that smiles. Sheds on everything.", ArtStyle.STICKER),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "fancycats", "Fancy Cats", "Fluffy, fussy and fabulous.",
+        0xFFE9DDEA, INK, 0xFF8E6BA8, ArtStyle.SOFT,
+        [
+            a("fancycats", "Pearl", BreedBook.persian, Spot.CLOCK, Personality.SLEEPY,
+                "Naps on the clock. Do not disturb before noon.", ArtStyle.SOFT),
+            a("fancycats", "Miso", BreedBook.siamese, Spot.NOTIFICATIONS, Personality.ENERGETIC,
+                "Has something to say about every message.", ArtStyle.SOFT),
+            a("fancycats", "Cloud", BreedBook.ragdoll, Spot.APPS, Personality.SWEET,
+                "Goes floppy the second you pick her up.", ArtStyle.SOFT),
+            a("fancycats", "Bao", BreedBook.scottishFold, Spot.SIGNAL, Personality.SHY,
+                "Folds her ears and hides behind your signal bars.", ArtStyle.SOFT),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "smoldogs", "Smol Dogs", "Tiny legs, enormous opinions.",
+        0xFFF7D9CF, INK, 0xFFD0674A, ArtStyle.STICKER,
+        [
+            a("smoldogs", "Waffles", BreedBook.pug, Spot.CLOCK, Personality.SLEEPY,
+                "Snores on the clock. Loudly.", ArtStyle.STICKER),
+            a("smoldogs", "Bean", BreedBook.frenchie, Spot.SIGNAL, Personality.PLAYFUL,
+                "Those ears pick up every bar of signal.", ArtStyle.STICKER),
+            a("smoldogs", "Pom Pom", BreedBook.pomeranian, Spot.NOTIFICATIONS, Personality.ENERGETIC,
+                "Yaps at every notification. Every single one.", ArtStyle.STICKER),
+            a("smoldogs", "Frank", BreedBook.dachshund, Spot.ROAM, Personality.CURIOUS,
+                "The longest walk across your screen.", ArtStyle.STICKER),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "chillclub", "Chill Club", "No stress. Only vibes.",
+        0xFFDCE8D2, INK, 0xFF6E9A5B, ArtStyle.SOFT,
+        [
+            a("chillclub", "Momo", BreedBook.capybara, Spot.BATTERY, Personality.SLEEPY,
+                "Has never been in a hurry. Never will be.", ArtStyle.SOFT),
+            a("chillclub", "Ember", BreedBook.redPanda, Spot.SIGNAL, Personality.PLAYFUL,
+                "Climbs your signal bars for the view.", ArtStyle.SOFT),
+            a("chillclub", "Shelly", BreedBook.otter, Spot.APPS, Personality.SWEET,
+                "Holds paws with whoever sits next to her.", ArtStyle.SOFT),
+            a("chillclub", "Mochi Jr", BreedBook.babyCapybara, Spot.CLOCK, Personality.SHY,
+                "Small, round and right behind Momo.", ArtStyle.SOFT),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "parkpals", "Park Pals", "Meet you at the park after school.",
+        0xFFD5E4EE, INK, 0xFF4F7FA6, ArtStyle.STICKER,
+        [
+            a("parkpals", "Yuzu", BreedBook.shiba, Spot.CAMERA, Personality.GRUMPY,
+                "Side-eyes your camera. Will not be photographed.", ArtStyle.STICKER),
+            a("parkpals", "Toast", BreedBook.corgi, Spot.APPS, Personality.PLAYFUL,
+                "Bounces from app to app on tiny legs.", ArtStyle.STICKER),
+            a("parkpals", "Scout", BreedBook.beagle, Spot.ROAM, Personality.CURIOUS,
+                "Nose down, sniffing out every corner.", ArtStyle.STICKER),
+            a("parkpals", "Daisy", BreedBook.cavalier, Spot.BATTERY, Personality.SWEET,
+                "A lap dog. Your battery is her lap.", ArtStyle.STICKER),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "bigfluffs", "Big Fluffs", "Big, bold and very soft. Mostly.",
+        0xFFE6DCCB, INK, 0xFF7A5A3A, ArtStyle.LINE,
+        [
+            a("bigfluffs", "Moose", BreedBook.maineCoon, Spot.APPS, Personality.SWEET,
+                "Huge, gentle and always in the way.", ArtStyle.LINE),
+            a("bigfluffs", "Earl Grey", BreedBook.british, Spot.BATTERY, Personality.GRUMPY,
+                "Unimpressed by everything. Secretly loves you.", ArtStyle.LINE),
+            a("bigfluffs", "Noodle", BreedBook.sphynx, Spot.CAMERA, Personality.CURIOUS,
+                "No fur, all feelings. Loves a warm phone.", ArtStyle.LINE),
+            a("bigfluffs", "Ziggy", BreedBook.bengal, Spot.ROAM, Personality.ENERGETIC,
+                "Zooms across your apps at 3am.", ArtStyle.LINE),
+        ],
+        /* isNew = */ true,
+    ),
+    new Pack(
+        "pocketpets", "Pocket Pets", "Small enough to fit in your pocket.",
+        0xFFF6E6D8, INK, 0xFFC9895A, ArtStyle.STICKER,
+        [
+            a("pocketpets", "Peanut", BreedBook.hamster, Spot.BATTERY, Personality.ENERGETIC,
+                "Runs laps on your battery to charge it.", ArtStyle.STICKER),
+            a("pocketpets", "Snowball", BreedBook.dwarfHamster, Spot.CLOCK, Personality.SLEEPY,
+                "Stuffs her cheeks, then naps it off.", ArtStyle.STICKER),
+            a("pocketpets", "Clover", BreedBook.lopBunny, Spot.APPS, Personality.SHY,
+                "Hops between your apps when nobody's looking.", ArtStyle.STICKER),
+            a("pocketpets", "Pudding", BreedBook.whiteLop, Spot.NOTIFICATIONS, Personality.SWEET,
+                "Wiggles her nose at every new message.", ArtStyle.STICKER),
+        ],
+        /* isNew = */ true,
+    ),
+]
+
 // ------------------------------------------------------------------ v0.5
 // Original archetypes only: made-up kits and names, nobody real, no franchise looks.
 const BOOTS = 0xFF2B2235
@@ -126,7 +271,6 @@ const v05 = [
                 { mark: 0xFF5B3A29, hair: Hair.CURLY, hairColor: 0xFFB9B4AE,
                 wear: [w(Wear.GABI, 0xFFEADAB7)] }),
         ],
-        /* isNew = */ true,
     ),
     new Pack(
         "kickabout", "Kickabout FC", "Four tiny footballers who never stop playing.",
@@ -149,7 +293,6 @@ const v05 = [
                 { mark: BOOTS, hair: Hair.PIGTAILS, hairColor: 0xFF8A4B2A,
                 wear: [w(Wear.KIT, 0xFF7B4FD6, 0xFFFFC93C)] }),
         ],
-        /* isNew = */ true,
     ),
     new Pack(
         "hoops", "Hoop Squad", "Tall dreams, tiny dunks.",
@@ -172,7 +315,6 @@ const v05 = [
                 { mark: 0xFF2B2235, hair: Hair.SPIKY, hairColor: 0xFFB9B4AE,
                 wear: [w(Wear.SWEATER, 0xFFD7263D, 0xFFFFFFFF), w(Wear.GLASSES, 0xFF2B2235)] }),
         ],
-        /* isNew = */ true,
     ),
     new Pack(
         "blocks", "Block Buddies", "Snap-together friends made of shiny plastic.",
@@ -194,7 +336,6 @@ const v05 = [
                 { mark: 0xFF1F6B55, hat: Hat.HEADPHONES, hatColor: 0xFF2B2235,
                 wear: [w(Wear.SHADES, 0xFF2B2235)] }),
         ],
-        /* isNew = */ true,
     ),
     new Pack(
         "pixeltown", "Pixel Town", "Everyday heroes in crunchy 8-bit.",
@@ -217,7 +358,6 @@ const v05 = [
                 { mark: 0xFFB9C3D3, hat: Hat.SPACE, hatColor: 0xFFF2F4F8,
                 wear: [w(Wear.EMBLEM_STAR, 0xFFFF8A3D, 0xFF27315C)] }),
         ],
-        /* isNew = */ true,
     ),
     new Pack(
         "pixelstars", "Pixel Stars", "The most famous faces in 8-bit town.",
@@ -239,7 +379,6 @@ const v05 = [
                 { mark: 0xFF1E1A1A, hat: Hat.CAP, hatColor: 0xFF4A5A3A,
                 wear: [w(Wear.MEDALS, 0xFF4A5A3A)] }),
         ],
-        /* isNew = */ true,
     ),
 ]
 
@@ -481,7 +620,7 @@ const classic = [
 
 export const Packs = {
     /** Midnight Mews first (everyone's first pack), then what's new, then the rest. */
-    all: [...classic.slice(0, 1), ...v05, ...classic.slice(1)],
+    all: [...v07, ...classic.slice(0, 1), ...v05, ...classic.slice(1)],
 
     byId(id) { return Packs.all.find((it) => it.id === id) ?? null },
     member(id) {

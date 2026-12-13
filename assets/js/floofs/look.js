@@ -93,6 +93,8 @@ export const Species = kEnum('Species', [
   ['PERSON', { label: 'Tiny human' }], ['CAR', { label: 'Car' }], ['HOUSE', { label: 'House' }], ['CUP', { label: 'Cup' }],
   // v0.5: a snap-together toy: one glossy cube for head and body, noodle legs
   ['BLOCK', { label: 'Block toy' }],
+  // v0.7: real animals, drawn by AnimalRenderer from a Breed (cats use CAT, bunnies BUNNY)
+  ['DOG', { label: 'Dog' }], ['CAPYBARA', { label: 'Capybara' }], ['RED_PANDA', { label: 'Red panda' }], ['HAMSTER', { label: 'Hamster' }], ['OTTER', { label: 'Otter' }],
 ])
 
 /** Hair for the little people: a cap over the top of the head, sometimes with more behind. */
@@ -187,7 +189,7 @@ export class Look {
   constructor(...args) {
     const o = kArgs(args, [
       'species', 'body', 'accent', 'mark', 'marking', 'style', 'outline', 'eye', 'faceInk', 'cheek',
-      'hat', 'hatColor', 'hair', 'hairColor', 'wear',
+      'hat', 'hatColor', 'hair', 'hairColor', 'wear', 'breed',
     ])
     this.species = o.species
     this.body = o.body
@@ -204,6 +206,8 @@ export class Look {
     this.hair = dflt(o.hair, Hair.NONE)
     this.hairColor = dflt(o.hairColor, 0xFF5B3A29)
     this.wear = dflt(o.wear, [])
+    /** A real animal (cat, dog, capybara...) instead of a round chibi body. (Breed from breeds.js, or null) */
+    this.breed = dflt(o.breed, null)
   }
 
   wears(w) { return this.wear.some((it) => it.wear === w) }
@@ -258,6 +262,8 @@ export class Pose {
     this.gripFront = 0       // -1/1: that gripping arm stays in front of the body (the near arm on a climb)
     this.dangle = 0          // 0..1 legs hang loose (hanging, floating, falling)
     this.legSwing = 0        // sideways lag of dangling legs (units)
+    this.splay = 0           // 0..1 animals: legs spread out like a little parachute (falling)
+    this.headLevel = 0       // 0..1 animals: the head stays level whatever the body does (walking up a wall)
     this.wind = 0            // capes & scarves trail this way (local x, -1..1)
     this.windUp = 0          // 0..1 capes lift (flying, falling)
   }
@@ -271,6 +277,7 @@ export class Pose {
     this.prop = Prop.NONE; this.propIcon = null; this.propText = null; this.propTint = 0
     this.hat = null; this.alpha = 1; this.holding = false; this.shiver = 0; this.sweat = 0; this.dirt = 0; this.chub = 0
     this.gripL = false; this.gripR = false; this.gripFront = 0; this.dangle = 0; this.legSwing = 0; this.wind = 0; this.windUp = 0
+    this.splay = 0; this.headLevel = 0
   }
 
   copyFrom(o) {
@@ -283,6 +290,7 @@ export class Pose {
     this.dirt = o.dirt; this.chub = o.chub
     this.gripL = o.gripL; this.gLX = o.gLX; this.gLY = o.gLY; this.gripR = o.gripR; this.gRX = o.gRX; this.gRY = o.gRY
     this.gripFront = o.gripFront; this.dangle = o.dangle; this.legSwing = o.legSwing; this.wind = o.wind; this.windUp = o.windUp
+    this.splay = o.splay; this.headLevel = o.headLevel
   }
 }
 
