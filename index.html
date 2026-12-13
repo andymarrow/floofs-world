@@ -66,7 +66,7 @@
     </div>
   </div>
   <div class="hint" id="hint" aria-hidden="true">
-    <svg viewBox="0 0 64 54"><path d="M60 50C42 50 16 42 9 12M9 12 3.5 22M9 12l9.5 6"/></svg>
+    <svg viewBox="0 0 64 54"><path d="M58 46C34 48 14 38 11 6M11 6 4.5 14.5M11 6l8.5 6.5"/></svg>
     <span>psst… grab one<br>and fling it</span>
   </div>
 </section>
@@ -92,6 +92,7 @@
             <span class="s-app" style="background:#2BA3A3"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 8h10a5 5 0 0 1 0 10c-1.6 0-2.4-1-3-2h-4c-.6 1-1.4 2-3 2A5 5 0 0 1 7 8Zm0 3v1.5H5.5v1.5H7v1.5h1.5V14H10v-1.5H8.5V11H7Zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></span>
             <span class="s-app" style="background:#2B2235"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.6V17h14V7.6l-7 5-7-5ZM6.8 7 12 10.7 17.2 7H6.8Z"/></svg></span>
           </div>
+          <div class="s-widget" aria-hidden="true"><span class="s-art"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.8V6l12-3v12.5a3 3 0 1 1-2-2.8V7.2l-8 2v9.3Z"/></svg></span><span class="s-track"><i></i><i></i><span class="s-eq"><b></b><b></b><b></b><b></b></span></span><span class="s-prog"><i></i></span></div>
           <div class="s-dock">
             <span class="s-app" style="background:#34C759"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 3.5 9 3l2 4.6-1.9 1.5a11 11 0 0 0 5.8 5.8l1.5-1.9L21 15l-.5 2.4A2.6 2.6 0 0 1 18 19.6C10.3 19.6 4.4 13.7 4.4 6a2.6 2.6 0 0 1 2.2-2.5Z"/></svg></span>
             <span class="s-app" style="background:#5B8CFF"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 0 0-1.4 15.9L12 14l1.4 5.9A8 8 0 0 0 12 4Zm4.5 3.5-6 2.7-2.7 6 6-2.7 2.7-6Z"/></svg></span>
@@ -138,7 +139,7 @@
     <div class="sec-head"><h2 class="display d-l" data-reveal>Look after them.</h2></div>
     <div class="care-wrap">
       <div class="care-stage" id="care-stage" data-reveal>
-        <div class="floor"></div><div class="rug"></div>
+        <div class="win"></div><div class="frame"></div><div class="floor"></div><div class="rug"></div><div class="plant"></div>
         <div class="meters">
           <div class="meter" style="--m:#FF9F43" aria-label="Full"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#E9B872"/><circle cx="9" cy="9" r="1.6" fill="#6B3E1F"/><circle cx="14.5" cy="13" r="1.6" fill="#6B3E1F"/><circle cx="9.5" cy="15" r="1.3" fill="#6B3E1F"/></svg><span class="bar-in"><i id="m-full"></i></span></div>
           <div class="meter" style="--m:#5BB8FF" aria-label="Clean"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5BB8FF" d="M12 2.5S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.5 12 2.5Z"/></svg><span class="bar-in"><i id="m-clean"></i></span></div>
@@ -146,9 +147,9 @@
         </div>
       </div>
       <div class="tools">
-        <button class="tool" data-tool="snack" data-reveal><canvas aria-hidden="true"></canvas><span><b>Snack</b><br><span class="drag">Drag it to them</span></span><span class="key" aria-hidden="true">→</span></button>
-        <button class="tool" data-tool="bath" data-reveal style="--d:.08s"><canvas aria-hidden="true"></canvas><span><b>Bath</b><br><span class="drag">Scrub-a-dub</span></span><span class="key" aria-hidden="true">→</span></button>
-        <button class="tool" data-tool="play" data-reveal style="--d:.16s"><canvas aria-hidden="true"></canvas><span><b>Play</b><br><span class="drag">Throw the ball</span></span><span class="key" aria-hidden="true">→</span></button>
+        <button class="tool" data-tool="snack" data-reveal><canvas aria-hidden="true"></canvas><b>Snack</b></button>
+        <button class="tool" data-tool="bath" data-reveal style="--d:.08s"><canvas aria-hidden="true"></canvas><b>Bath</b></button>
+        <button class="tool" data-tool="play" data-reveal style="--d:.16s"><canvas aria-hidden="true"></canvas><b>Play</b></button>
       </div>
     </div>
   </div>
@@ -157,6 +158,8 @@
 <section class="sec together" id="together">
   <div class="wrap"><div class="sec-head"><h2 class="display d-l" data-reveal>They make friends.</h2></div></div>
   <div class="town" id="town" aria-hidden="true">
+    <div class="town-sky"><i class="cloud" style="--x:6%;--y:12%;--k:1;--d:70s"></i><i class="cloud" style="--x:38%;--y:4%;--k:.7;--d:90s"></i><i class="cloud" style="--x:64%;--y:18%;--k:1.2;--d:80s"></i><i class="cloud" style="--x:88%;--y:8%;--k:.8;--d:100s"></i></div>
+    <div class="town-back" id="town-back"></div>
     <div class="town-track" id="town-track"><div class="town-ground"></div></div>
   </div>
 </section>

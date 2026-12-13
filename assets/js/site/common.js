@@ -1,6 +1,6 @@
 // Shared by every page: the status bar (with the Floofs that live on it), looks, reveals, toasts, portraits.
 import {
-  Canvas, Pet, Mode, Perch, Act, Eyes, Mouth, Packs, clamp, clock, calm, prefs, setPref, onPrefs, onFrame,
+  Canvas, Pet, Mode, Perch, Act, Prop, Eyes, Mouth, Packs, clamp, clock, calm, prefs, setPref, onPrefs, onFrame,
   makeEngine, makePet, life, pose, drawPet, fitCanvas, packById, renderer, lookFor, pick, rand,
 } from '../world/core.js'
 import { Zone } from '../world/zone.js'
@@ -164,7 +164,7 @@ function moveIn(z, L, celebrate = false) {
   const hanger = makePet(take('BATTERY'), 0, small ? 40 : 46)
   hanger.gripHalf = 0.17
   z.add(hanger, { ledge: L.batt, ux: 0.5, kind: 'hang' })
-  const napper = makePet(take('CLOCK'), 1, small ? 34 : 40)
+  const napper = makePet(take('CLOCK'), 1, small ? 32 : 36)
   z.add(napper, { ledge: L.nap, ux: 0.45, kind: 'nap', dy: L.nap.el.offsetHeight - 2 })
   napper.setAct(Act.SLEEP, 0)
   if (celebrate && !calm()) {
@@ -186,6 +186,45 @@ export function scrollSwing(zs) {
     v += (dy / dt - v) * 0.3
     if (Math.abs(v) > 60 && !calm()) for (const z of zs) z && z.nudge(clamp(v * 0.00006, -0.25, 0.25))
   })
+}
+
+/** The footer floor: the squad hangs out down here, strolls, naps, and counts how often they've been flung. */
+export function footFloor() {
+  const floorEl = $('#floor')
+  if (!floorEl) return null
+  const floorZone = new Zone(floorEl, { priority: 2, gazeReach: 800, inset: [0, 0, 0, 0] })
+  function floorFolk() {
+    for (const p of floorZone.pets.slice()) floorZone.remove(p)
+    const pack = packById(prefs.pack)
+    const s = clamp(innerWidth / 16, 52, 86)
+    const n = innerWidth < 720 ? 3 : 4
+    pack.members.slice(0, n).forEach((m, i) => {
+      const p = makePet(m, i, s)
+      floorZone.add(p, { ledge: null, ux: (i + 0.6) / (n + 0.4), kind: 'sit' })
+      p.stroll = rand(2, 6)
+    })
+  }
+  floorFolk()
+  onPrefs((k) => { if (k === 'pack') floorFolk() })
+  floorZone.tick = (dt) => {
+    for (const p of floorZone.pets) {
+      if (p.mode !== Mode.PERCH || !p.atHome || calm()) continue
+      p.stroll -= dt
+      if (p.stroll > 0) continue
+      p.stroll = rand(4, 9)
+      const r = Math.random()
+      if (r < 0.45) {
+        const to = clamp(p.x + rand(-1, 1) * 260, 60, floorZone.w - 60)
+        p.atHome = false; p.on = null
+        floorZone.walk(p, to, () => { p.home.ux = to / floorZone.w; floorZone.arrive(p) })
+      } else if (r < 0.65) p.setAct(Act.SLEEP, rand(4, 7))
+      else if (r < 0.8) p.setAct(pick([Act.DANCE, Act.STRETCH, Act.YAWN, Act.READ]), rand(2, 4), Prop.NONE)
+    }
+  }
+  const flungEl = $('#flung')
+  const showFlung = () => { flungEl.textContent = prefs.flung }
+  showFlung(); onPrefs((k) => { if (k === 'flung') showFlung() })
+  return floorZone
 }
 
 export function boot() {

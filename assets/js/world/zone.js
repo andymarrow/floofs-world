@@ -76,7 +76,7 @@ export class Zone {
     p.home = home || null
     p.atHome = !!home
     p.on = home ? home.ledge : null
-    p.pokes = []
+    p.pokes = []; p.sinceTouch = 0
     p.lastX = NaN
     this.pets.push(p)
     if (home) { this.measure(); this.snapHome(p) }
@@ -231,7 +231,7 @@ export class Zone {
 
   grabStart(p, lx, ly) {
     p.grabDX = p.x - lx; p.grabOff = p.y - ly
-    p.mode = Mode.DRAG; p.modeT = 0; p.atHome = false; p.on = null
+    p.mode = Mode.DRAG; p.modeT = 0; p.atHome = false; p.on = null; p.dropHome = false
     p.balloon = 0; p.getUp = 0; p.spin = 0
     freePaws(p)
     p.swing = 0; p.swingV = 0
@@ -256,6 +256,8 @@ export class Zone {
   }
   fling(p, vx, vy) {
     p.mode = Mode.FALL; p.modeT = 0
+    p.stance = Perch.SIT; p.atHome = false; p.on = null; p.balloon = 0
+    freePaws(p)
     p.vx = clamp(vx, -3200, 3200); p.vy = clamp(vy, -3200, 2400)
     p.ang = -p.swing; p.angV = clamp(p.vx * 0.008, -14, 14) + rand(-2, 2)
     p.bounces = 0; p.fallFrom = p.y
@@ -280,10 +282,11 @@ export class Zone {
     let hit = null
     for (const L of this.ledges) {
       if (!L.solid || L.hidden) continue
+      if (p.dropHome && L !== p.home.ledge) continue
       if (p.x < L.l - hw * 0.2 || p.x > L.r + hw * 0.2) continue
       if (py <= L.top + 1 && p.y >= L.top) { if (!hit || L.top < hit.top) hit = L }
     }
-    if (!hit && this.o.floor && p.y >= this.floorL.top) hit = this.floorL
+    if (!hit && this.o.floor && p.y >= this.floorL.top && !(p.dropHome && p.home.ledge)) hit = this.floorL
     if (!hit) {
       if (p.y > this.h + 600) { p.y = this.h + 600; this.goHome(p, true) }
       return
@@ -307,6 +310,7 @@ export class Zone {
     this.fx.burst('dust', p.x, p.y, n, { angle: -Math.PI / 2, spread: Math.PI * 0.9, speed: 90, s: p.size * 0.09, life: 0.5, color: 'rgba(120,100,140,.35)', drag: 3 })
   }
   land(p, L, impact) {
+    if (p.dropHome) { p.dropHome = false; p.mode = Mode.PERCH; p.vx = p.vy = p.angV = 0; p.ang = 0; this.thud(p, impact); return this.arrive(p) }
     p.mode = Mode.PERCH; p.modeT = 0; p.stance = Perch.SIT
     p.on = L; p.atHome = false
     p.x = clamp(p.x, L.l, L.r)

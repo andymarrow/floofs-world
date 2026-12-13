@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-look="sweet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floofs — $4.99, once</title>
+<meta name="description" content="Every squad, every hat, every look. $4.99, once. No ads, no subscription, no account.">
+<meta name="theme-color" content="#FFF6EA">
+<meta property="og:title" content="Floofs — $4.99, once">
+<meta property="og:description" content="They nap on your clock, hang off your battery and wave when you come back. $4.99, once.">
+<meta property="og:image" content="assets/img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/img/icon.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<script>try{var l=JSON.parse(localStorage.getItem('floofs.look'));if(l)document.documentElement.dataset.look=l}catch(e){}document.documentElement.classList.add('js')</script>
+<link rel="preload" href="assets/fonts/fredoka_semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito_extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="module" src="assets/js/site/pricing.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="bar-left"><span class="clock" aria-hidden="true">9:41</span><span class="nap-spot" aria-hidden="true"></span></div>
+  <nav class="island" aria-label="Main">
+    <span class="cam" aria-hidden="true"></span>
+    <a class="logo" href="./" aria-label="Floofs home">floofs</a>
+    <div class="island-links"><div><a href="./#squads">Squads</a><a href="./#care">Care</a><a href="./#yours">Looks</a><a href="pricing.html" aria-current="page">Pricing</a></div></div>
+    <button class="island-toggle" aria-label="Menu" aria-expanded="false"></button>
+  </nav>
+  <div class="bar-right">
+    <span class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <svg class="wifi" viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M12 17.5 15.6 13a5.6 5.6 0 0 0-7.2 0L12 17.5Zm-5.3-6.6a8.4 8.4 0 0 1 10.6 0l2.3-2.8a12 12 0 0 0-15.2 0l2.3 2.8ZM2.2 5.4a15.6 15.6 0 0 1 19.6 0L24 2.7A19.2 19.2 0 0 0 0 2.7l2.2 2.7Z"/></svg>
+    <span class="batt" aria-hidden="true"><span class="batt-body"><span class="batt-fill"></span><span class="batt-bolt"><svg viewBox="0 0 10 14" width="9" height="12"><path fill="#2B2235" d="M6 0 0 8h4l-1 6 7-9H6l1-5Z"/></svg></span></span><span class="batt-pct">76%</span></span>
+    <a class="btn btn--accent" href="#ticket">Get Floofs</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="p-hero" id="top">
+  <div class="blobs" aria-hidden="true">
+    <i class="blob" data-depth="0.6" style="left:-10%;top:4%;width:40vw;height:40vw;background:var(--hi)"></i>
+    <i class="blob" data-depth="1" style="right:-12%;top:10%;width:36vw;height:36vw;background:var(--lilac)"></i>
+  </div>
+  <div class="wrap">
+    <h1 class="display bigprice" id="price" aria-label="$4.99"><span class="glyph cur" id="p-dollar" aria-hidden="true">$</span><span class="glyph" id="p-four" aria-hidden="true">4</span><span class="glyph cents" id="p-cents" aria-hidden="true">.99</span></h1>
+    <p class="sub">Once. <em>Not every month.</em></p>
+    <div class="billing" id="billing" role="group" aria-label="How often you pay">
+      <span class="knob" aria-hidden="true"></span>
+      <button data-plan="month" aria-pressed="false">Monthly</button><button data-plan="year" aria-pressed="false">Yearly</button><button data-plan="once" aria-pressed="true">Once</button>
+      <span class="nope-tip" id="nope-tip" role="status">Nope. Just once.</span>
+    </div>
+  </div>
+</section>
+
+<section class="ticket-sec" id="ticket">
+  <div class="wrap">
+    <div class="ticket" data-reveal>
+      <div class="t-stub" id="t-stub">
+        <span class="num" id="t-num">Nº 000001</span>
+        <p class="admit">Admit<br>everyone<small>Every Floof, for keeps</small></p>
+        <span class="num">FLOOFS · ANDROID</span>
+      </div>
+      <div class="t-main">
+        <ul class="t-list" id="t-list"></ul>
+        <div class="t-total">
+          <p class="amt">$4.99 <small>once</small></p>
+          <button class="btn btn--lg buy" id="buy">Get Floofs <span class="arrow r">→</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="perks">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="display d-l" data-reveal>No catch.</h2></div>
+    <div class="perks" id="perk-grid"></div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="display d-l" data-reveal>Questions?</h2></div>
+    <div class="faq">
+      <details data-reveal><summary>Is it really just once?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><div><p>Yes. Pay $4.99 one time and every squad, hat and look is yours.</p></div></div></details>
+      <details data-reveal><summary>Which phones does it work on?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><div><p>Android phones.</p></div></div></details>
+      <details data-reveal><summary>Will they drain my battery?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><div><p>They rest whenever your screen is off, so they're gentle on it.</p></div></div></details>
+      <details data-reveal><summary>Will they get in the way?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><div><p>They step aside while you're using an app and come back on your home screen. You can change that any time.</p></div></div></details>
+      <details data-reveal><summary>When can I get it?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><div><p>Very soon. We're putting the last hats on.</p></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="bench-sec" id="bench-sec">
+  <div class="wrap">
+    <h2 class="display d-m" data-reveal>Come hang out.</h2>
+    <div class="bench" id="bench" aria-hidden="true"><div class="bench-top"></div><i class="bench-leg" style="left:12%"></i><i class="bench-leg" style="right:12%"></i></div>
+    <a class="btn btn--lg" href="./#squads">Meet the squads <span class="arrow r">→</span></a>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-floor" id="floor" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot-row"><p class="foot-logo">floofs</p><nav class="foot-links" aria-label="Footer"><a href="./#squads">Squads</a><a href="./#care">Care</a><a href="./#yours">Looks</a><a href="pricing.html" aria-current="page">Pricing</a></nav></div>
+    <div class="foot-small"><span>For Android phones. Made with a lot of love.</span><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
+  </div>
+</footer>
+</body>
+</html>

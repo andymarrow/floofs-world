@@ -4,45 +4,13 @@ import {
   makeEngine, makePet, packById, hex, rand, pick, drawProp, fitCanvas, bodyH, halfW, Fx,
 } from '../world/core.js'
 import { Zone } from '../world/zone.js'
-import { $, $$, boot, portrait, toast, navZone, setLook, scrollSwing } from './common.js'
+import { $, $$, boot, portrait, toast, navZone, setLook, scrollSwing, footFloor } from './common.js'
+import { fontPx, textOf, baselineOf, glyphTop, letterLedge, onLetters } from './letters.js'
 
 boot()
 const small = () => innerWidth < 720
-const fontPx = (el) => parseFloat(getComputedStyle(el).fontSize)
 const later = (ms, fn) => setTimeout(fn, ms)
 
-// ---- standing on letters, not on text boxes: where the top of the glyph under a Floof's feet is
-const mctx = document.createElement('canvas').getContext('2d')
-function textOf(el) { let t = ''; for (const n of el.childNodes) if (n.nodeType === 3) t += n.textContent; return t.trim() }
-function baselineOf(el) {
-  let mk = el.querySelector(':scope > .bl')
-  if (!mk) { mk = document.createElement('span'); mk.className = 'bl'; mk.setAttribute('aria-hidden', 'true'); mk.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline;overflow:hidden'; el.append(mk) }
-  return mk.getBoundingClientRect().top - el.getBoundingClientRect().top
-}
-function fontOf(el) {
-  const cs = getComputedStyle(el)
-  mctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
-  try { mctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing } catch {}
-  return cs
-}
-/** y of the top of the letter at fraction `ux` across the word, from the top of the element's box */
-function glyphTop(el, ux) {
-  const cs = fontOf(el)
-  let t = textOf(el); if (cs.textTransform === 'uppercase') t = t.toUpperCase()
-  const W = mctx.measureText(t).width
-  let acc = 0, ch = t[0] || 'x'
-  for (const c of t) { const w = mctx.measureText(c).width; if (acc + w >= ux * W) { ch = c; break } acc += w }
-  if (ch === '.' || ch === ' ') ch = 'o'
-  return baselineOf(el) - mctx.measureText(ch).actualBoundingBoxAscent
-}
-/** a ledge whose surface is the letters' x-height (for things falling onto words) */
-function letterLedge(L) {
-  const cs = fontOf(L.el)
-  const t = cs.textTransform === 'uppercase' ? 'X' : 'x'
-  L.topInset = baselineOf(L.el) - mctx.measureText(t).actualBoundingBoxAscent
-}
-/** a home standing on the actual letter under the feet */
-function onLetters(home) { home.dy = glyphTop(home.ledge.el, home.ux) - home.ledge.topInset; return home }
 
 // ======================================================================== hero: they stand on the words
 const hero = $('#top')
@@ -51,7 +19,12 @@ const words = $$('.hero-title .word').map((el) => heroZone.ledge(el, { dip: true
 const cta = heroZone.ledge($('#cta-main'), { inset: 10 })
 heroZone.ledge($('.hero .lede'), { inset: 0 })
 heroZone.ledge($('.hero-cta .btn--ghost'), { inset: 10 })
-for (const s of $$('.sticker')) heroZone.ledge(s, { inset: 6 })
+const stickerL = $$('.sticker').map((s) => heroZone.ledge(s, { inset: 6 }))
+const clockSticker = stickerL[3]
+heroZone.tick = () => {
+  // whoever naps on the clock sticker drifts back to sleep
+  for (const p of heroZone.pets) if (p.home && p.home.kind === 'nap' && p.atHome && p.mode === Mode.PERCH && p.act === Act.IDLE && p.sinceTouch > 3) p.setAct(Act.SLEEP, 0)
+}
 heroZone.onFling = () => hideHint()
 
 function fixWords() {
@@ -69,7 +42,7 @@ function heroSquad(drop) {
     { ledge: words[0], ux: 0.58, kind: 'sit' },
     { ledge: words[1], ux: 0.74, kind: 'sit' },
     { ledge: words[4], ux: 0.42, kind: 'sit' },
-    { ledge: cta, ux: 0.84, kind: 'sit', dy: 2 },
+    clockSticker.el.offsetParent ? { ledge: clockSticker, ux: 0.5, kind: 'nap', dy: 2 } : { ledge: cta, ux: 0.84, kind: 'sit', dy: 2 },
   ]
   pack.members.forEach((m, i) => {
     const p = makePet(m, i, i === 3 ? size * 0.72 : size)
@@ -81,7 +54,7 @@ function heroSquad(drop) {
       later(500 + i * 260, () => {
         const a = heroZone.anchor(p)
         if (!a) return heroZone.snapHome(p)
-        p.mode = Mode.FALL; p.atHome = false
+        p.mode = Mode.FALL; p.atHome = false; p.dropHome = true
         p.x = a.x; p.y = -60; p.vx = 0; p.vy = 200; p.ang = rand(-0.6, 0.6); p.angV = rand(-4, 4); p.bounces = 0; p.fallFrom = 400
       })
     }
@@ -96,8 +69,8 @@ function placeHint() {
   const r = hero.getBoundingClientRect(), c = heroZone.cv.getBoundingClientRect()
   const line = $('.hero-title .line:last-child').getBoundingClientRect()
   const x = p.x + c.left - r.left
-  hint.style.left = clamp(x + p.size * 0.15, 8, r.width - 190) + 'px'
-  hint.style.top = (line.bottom - r.top + 6) + 'px'
+  hint.style.left = clamp(x - 8, 8, r.width - 200) + 'px'
+  hint.style.top = (line.top + baselineOf($('.hero-title .line:last-child .word:last-child')) - r.top + 18) + 'px'
   hint.classList.add('show')
 }
 function hideHint() { if (hintDone) return; hintDone = true; sessionStorage.setItem('floofs.hint', '1'); hint.classList.add('gone') }
@@ -109,7 +82,7 @@ onFrame(() => {
 
 const start = () => {
   heroSquad(true)
-  hintAt = performance.now() + (calm() ? 600 : 2800)
+  hintAt = performance.now() + (calm() ? 600 : 2600)
 }
 if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(start); else start()
 function refit() { fixWords(); for (const p of heroZone.pets) if (p.atHome) heroZone.snapHome(p); if (hint.classList.contains('show')) placeHint() }
@@ -162,6 +135,7 @@ const SL = {
   batt: storyZone.ledge($('.s-batt', screen), { inset: 0, solid: false }),
   big: storyZone.ledge($('.s-big', screen), { inset: 6 }),
   dock: storyZone.ledge($('.s-dock', screen), { inset: 10 }),
+  widget: storyZone.ledge($('.s-widget', screen), { inset: 12 }),
 }
 const apps = $$('.s-grid .s-app', screen).map((el) => storyZone.ledge(el, { inset: 2 }))
 SL.app = apps[1]
@@ -178,13 +152,13 @@ function storySquad() {
   const pack = packById(prefs.pack)
   const ms = pack.members.slice()
   const take = (spot) => { const i = ms.findIndex((m) => m.spot.name === spot); return i >= 0 ? ms.splice(i, 1)[0] : ms.shift() }
-  const s = screen.clientWidth * 0.14
+  const s = screen.clientWidth * 0.17
   letterLedge(SL.big)
   const A = makePet(take('BATTERY'), 0, s * 0.9); A.gripHalf = 0.15
   storyZone.add(A, { ledge: SL.batt, ux: 0.5, kind: 'hang' })
   const B = makePet(take('CLOCK'), 1, s); storyZone.add(B, onLetters({ ledge: SL.big, ux: 0.8, kind: 'nap' }))
   const C = makePet(take('NOTIFICATIONS'), 2, s * 0.92); storyZone.add(C, { ledge: SL.app, ux: 0.5, kind: 'sit' })
-  const D = makePet(ms.shift() || pack.members[3], 3, s); storyZone.add(D, { ledge: SL.dock, ux: 0.2, kind: 'sit' })
+  const D = makePet(ms.shift() || pack.members[3], 3, s); storyZone.add(D, { ledge: SL.widget, ux: 0.74, kind: 'sit' })
   storyZone.cast = { A, B, C, D }
   beat(curBeat < 0 ? 0 : curBeat, true)
 }
@@ -209,7 +183,7 @@ function beat(n, force) {
   screen.classList.toggle('lowbatt', n === 0)
   screen.classList.toggle('party', n === 1)
   screen.classList.toggle('night', n === 4)
-  notif.classList.remove('on')
+  notif.classList.remove('on'); screen.classList.remove('notified')
   cable.classList.toggle('in', n === 1)
   storyEngine.night = n === 4
   cancelAnimationFrame(battTween)
@@ -240,7 +214,7 @@ function beat(n, force) {
       storyBattery(100, false)
       later(350, () => {
         if (!ok()) return
-        notif.classList.add('on')
+        notif.classList.add('on'); screen.classList.add('notified')
         cast.C.setAct(Act.DELIVER, 0, Prop.LETTER)
         cast.A.setAct(Act.SURPRISED, 0.8); cast.A.then = (q) => q.setAct(Act.WAVE, 0)
         cast.B.setAct(Act.SURPRISED, 0.9); cast.B.then = (q) => q.setAct(Act.LOVE, 0)
@@ -599,8 +573,25 @@ const town = $('#town'), track = $('#town-track')
 const townZone = new Zone(track, { priority: 3, gazeReach: 700, inset: [60, 0, 0, 0] })
 const ground = townZone.ledge($('.town-ground', track), { inset: 0 })
 const scenery = [
-  ['tree', 120], ['sign', 380, 'Park'], ['tree', 980], ['sign', 1160, 'Café'], ['tree', 1600], ['sign', 1760, 'Court'], ['tree', 2280],
+  ['tree', 30], ['sign', 140, 'Park'], ['tree', 925], ['sign', 1290, 'Café'], ['tree', 1600], ['sign', 1760, 'Court'], ['tree', 2440],
 ]
+// the skyline behind them (deterministic, so it's the same town every visit)
+const back = $('#town-back')
+{
+  let seed = 7, x = -20
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const tints = ['--lilac', '--peach', '--sky', '--mint', '--hi']
+  for (let i = 0; i < 3; i++) { const h = document.createElement('i'); h.className = 'hill'; h.style.cssText = `left:${i * 34 - 6}%;width:${46 + rnd() * 10}%;height:${30 + rnd() * 18}%`; back.append(h) }
+  while (x < 2000) {
+    const w = 70 + rnd() * 90, hgt = 34 + rnd() * 58
+    const b = document.createElement('i')
+    b.className = 'bld' + (rnd() < 0.35 ? ' roof' : '')
+    const t = tints[Math.floor(rnd() * tints.length)]
+    b.style.cssText = `left:${x.toFixed(0)}px;width:${w.toFixed(0)}px;height:${hgt.toFixed(0)}%;--c:color-mix(in srgb, var(${t}) 30%, var(--bg))`
+    back.append(b)
+    x += w + 10 + rnd() * 70
+  }
+}
 for (const [k, x, txt] of scenery) {
   const el = document.createElement('div')
   el.className = k === 'tree' ? 'tree' : 'town-sign'
@@ -688,6 +679,7 @@ onFrame(() => {
   const u = clamp(1 - (r.top + r.height) / (innerHeight + r.height), 0, 1)
   const span = track.clientWidth - innerWidth
   track.style.transform = `translate3d(${(-span * u).toFixed(1)}px,0,0)`
+  back.style.transform = `translate3d(${(-(back.clientWidth - innerWidth) * u).toFixed(1)}px,0,0)`
 })
 
 // ======================================================================== make it yours
@@ -715,7 +707,7 @@ function hatChips() {
     b.setAttribute('aria-label', h === Hat.NONE ? 'No hat' : h.name.toLowerCase().replace('_', ' '))
     b.setAttribute('aria-pressed', curHat === h ? 'true' : 'false')
     const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); b.append(cv); box.append(b)
-    portrait(cv, model.member, { w: 66, h: 66, zoom: 0.62, foot: 1.12, hat: h, hatColor: col, eyes: Eyes.HAPPY, mouth: Mouth.CAT })
+    portrait(cv, model.member, { w: 66, h: 66, zoom: 0.56, foot: 0.9, hat: h, hatColor: col, eyes: Eyes.HAPPY, mouth: Mouth.CAT })
     b.addEventListener('click', () => {
       curHat = h; model.tryHat = h; model.tryHatColor = col
       $$('.hat', box).forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'))
@@ -726,6 +718,31 @@ function hatChips() {
 }
 dressModel()
 onPrefs((k) => { if (k === 'pack') dressModel() })
+// a Floof that hops onto whichever look is picked
+const looksPanel = $('.looks').closest('.panel')
+const looksZone = new Zone(looksPanel, { priority: 3, gazeReach: 700, inset: [40, 0, 0, 0] })
+const lookL = $$('.look', looksPanel).map((el) => looksZone.ledge(el, { inset: 8 }))
+let picker = null
+function lookHome() { const i = Math.max(0, $$('.look', looksPanel).findIndex((b) => b.dataset.lookTo === (document.documentElement.dataset.look || 'sweet'))); return { ledge: lookL[i], ux: 0.9, kind: 'sit' } }
+function lookPal() {
+  if (picker) looksZone.remove(picker)
+  const pack = packById(prefs.pack)
+  picker = makePet(pack.members[1] || pack.members[0], 1, clamp(looksPanel.clientWidth * 0.095, 40, 52))
+  looksZone.add(picker, lookHome()); picker.facing = -1
+}
+lookPal()
+onPrefs((k) => {
+  if (k === 'pack') lookPal()
+  if (k !== 'look' || !picker) return
+  const h = lookHome()
+  if (h.ledge === picker.home.ledge) return
+  picker.home = h
+  if (calm() || picker.mode !== Mode.PERCH) { looksZone.snapHome(picker); return }
+  const a = looksZone.anchor(picker)
+  picker.on = null; picker.atHome = false
+  looksZone.jump(picker, a, { h: picker.size * 1.1, dur: 0.55, then: () => { looksZone.arrive(picker); picker.setAct(Act.CELEBRATE, 1.2); looksZone.fx.burst('confetti', picker.x, picker.y - bodyH(picker), 12, { speed: 240, g: 700, s: 8, life: 0.9, color: ['#FFD24D', '#F2467D', '#7ED3A8', '#8EC5FF'] }) } })
+})
+
 // styles + looks reflect what's chosen
 function syncChoices() {
   $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.style || null) === (prefs.style || null) ? 'true' : 'false'))
@@ -733,7 +750,7 @@ function syncChoices() {
 }
 for (const b of $$('.styles button')) b.addEventListener('click', () => {
   setPref('style', b.dataset.style || null); syncChoices()
-  for (const z of [heroZone, storyZone, stageZone, careZone, townZone, dressZone, priceZone, floorZone, navZone]) if (z) for (const p of z.pets) { p.kick(0.6); z.fx.burst('spark', p.headX(), p.headY(), 3, { speed: 90, s: 7, life: 0.5, color: '#FFD24D' }) }
+  for (const z of [heroZone, storyZone, stageZone, careZone, townZone, dressZone, looksZone, priceZone, floorZone, navZone]) if (z) for (const p of z.pets) { p.kick(0.6); z.fx.burst('spark', p.headX(), p.headY(), 3, { speed: 90, s: 7, life: 0.5, color: '#FFD24D' }) }
 })
 onPrefs((k) => { if (k === 'look' || k === 'style') syncChoices() })
 syncChoices()
@@ -766,39 +783,7 @@ priceFolk()
 onPrefs((k) => { if (k === 'pack') priceFolk() })
 
 // ======================================================================== the floor: everybody hangs out down here
-const floorEl = $('#floor')
-const floorZone = new Zone(floorEl, { priority: 2, gazeReach: 800, inset: [0, 0, 0, 0] })
-function floorFolk() {
-  for (const p of floorZone.pets.slice()) floorZone.remove(p)
-  const pack = packById(prefs.pack)
-  const s = clamp(innerWidth / 16, 52, 86)
-  const n = small() ? 3 : 4
-  pack.members.slice(0, n).forEach((m, i) => {
-    const p = makePet(m, i, s)
-    floorZone.add(p, { ledge: null, ux: (i + 0.6) / (n + 0.4), kind: 'sit' })
-    p.stroll = rand(2, 6)
-  })
-}
-floorFolk()
-onPrefs((k) => { if (k === 'pack') floorFolk() })
-floorZone.tick = (dt) => {
-  for (const p of floorZone.pets) {
-    if (p.mode !== Mode.PERCH || !p.atHome || calm()) continue
-    p.stroll -= dt
-    if (p.stroll > 0) continue
-    p.stroll = rand(4, 9)
-    const r = Math.random()
-    if (r < 0.45) {
-      const to = clamp(p.x + rand(-1, 1) * 260, 60, floorZone.w - 60)
-      p.atHome = false; p.on = null
-      floorZone.walk(p, to, () => { p.home.ux = to / floorZone.w; floorZone.arrive(p) })
-    } else if (r < 0.65) p.setAct(Act.SLEEP, rand(4, 7))
-    else if (r < 0.8) p.setAct(pick([Act.DANCE, Act.STRETCH, Act.YAWN, Act.READ]), rand(2, 4), Prop.NONE)
-  }
-}
-const flungEl = $('#flung')
-const showFlung = () => { flungEl.textContent = prefs.flung }
-showFlung(); onPrefs((k) => { if (k === 'flung') showFlung() })
+const floorZone = footFloor()
 
 scrollSwing([heroZone, priceZone])
 
