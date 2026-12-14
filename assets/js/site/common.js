@@ -4,6 +4,7 @@ import {
   makeEngine, makePet, life, pose, drawPet, fitCanvas, packById, renderer, lookFor, pick, rand,
 } from '../world/core.js'
 import { Zone } from '../world/zone.js'
+import { visit } from './count.js'
 
 export const $ = (s, el = document) => el.querySelector(s)
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -229,6 +230,7 @@ export function footFloor() {
 
 export function boot() {
   document.documentElement.classList.add('js')
+  visit()
   statusBar()
   reveals()
   // look links anywhere (data-look-to)

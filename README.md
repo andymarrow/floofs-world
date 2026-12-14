@@ -33,12 +33,13 @@ The download page and the app's "new version" row both read `app.json`.
 
 While `selling` is `false` nothing in the app is locked and the pricing button says it isn't on sale yet.
 
-`api/polar.js` is where Polar tells the site that someone paid (or was refunded). It checks that the message
-really came from Polar, then unlocks that account. It only runs when this repository is **its own Vercel project**
-(Framework Preset: Other); copied into another site's `public` folder the pages work but this doesn't.
-Opening `/api/polar` in a browser should say `POST only`.
+Today the site is served by the portfolio project (`andy-works`): its `scripts/sync-floofs-world.sh` copies
+these pages into `public/floofs-world/`, and `app/floofs-world/api/polar/route.ts` there does the job of
+`api/polar.js`. That's where Polar tells the site that someone paid (or was refunded): it checks that the message
+really came from Polar, then unlocks that account. `api/polar.js` is the same thing for when this repository is
+deployed as its own Vercel project. Either way, opening `/api/polar` in a browser should say `POST only`.
 
-It needs these set in Vercel, under
+It needs these set in Vercel (on whichever project serves the site), under
 **Settings → Environment Variables**, and nowhere else:
 
 - `POLAR_WEBHOOK_SECRET` — the secret Polar shows for the webhook
@@ -58,7 +59,11 @@ It is a plain static site, no build step:
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. To check the payment hook: `node tools/hook-test.cjs`.
+Then open http://localhost:8000. To check the payment hook: `node tools/hook-test.cjs`. To check the visit
+counter: `node tools/count-test.mjs`.
+
+Visits are counted by `assets/js/site/count.js`: the page, the site someone came from and whether it's their
+first visit, with no cookies. Browsers that ask not to be tracked, and local copies, aren't counted.
 
 ## Credits
 

@@ -3,6 +3,7 @@
 import { boot, footFloor, $, $$ } from './common.js'
 import { ready, arrive, signIn, rpc } from './account.js'
 import { shop, checkoutFor, UUID } from './shop.js'
+import { count } from './count.js'
 
 boot()
 footFloor()
@@ -23,6 +24,7 @@ async function start() {
   if (!to) return show('soon')
   $('#go-link').href = to
   show('go')
+  count('checkout')
   location.replace(to)
 }
 start()
