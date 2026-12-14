@@ -34,7 +34,11 @@ The download page and the app's "new version" row both read `app.json`.
 While `selling` is `false` nothing in the app is locked and the pricing button says it isn't on sale yet.
 
 `api/polar.js` is where Polar tells the site that someone paid (or was refunded). It checks that the message
-really came from Polar, then unlocks that account. It needs these set in Vercel, under
+really came from Polar, then unlocks that account. It only runs when this repository is **its own Vercel project**
+(Framework Preset: Other); copied into another site's `public` folder the pages work but this doesn't.
+Opening `/api/polar` in a browser should say `POST only`.
+
+It needs these set in Vercel, under
 **Settings → Environment Variables**, and nowhere else:
 
 - `POLAR_WEBHOOK_SECRET` — the secret Polar shows for the webhook
