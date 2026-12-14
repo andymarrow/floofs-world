@@ -1,9 +1,12 @@
 // The landing page: every scene is a little playground for the Floofs.
 import {
   Canvas, Mode, Perch, Act, Prop, Hat, Eyes, Mouth, Packs, Colors, clamp, clock, calm, prefs, setPref, onPrefs, onFrame,
-  makeEngine, makePet, packById, hex, rand, pick, drawProp, fitCanvas, bodyH, halfW, Fx,
+  makeEngine, makePet, packById, hex, rand, pick, drawProp, fitCanvas, bodyH, halfW, Fx, renderer,
 } from '../world/core.js'
 import { Zone } from '../world/zone.js'
+import { GiftShow } from '../floofs/gift-show.js'
+import { Gift } from '../floofs/breeds.js'
+import { Wilds } from './creatures.js'
 import { $, $$, boot, portrait, toast, navZone, setLook, scrollSwing, footFloor } from './common.js'
 import { fontPx, textOf, baselineOf, glyphTop, letterLedge, onLetters } from './letters.js'
 
@@ -581,6 +584,10 @@ for (const [k, x, txt] of scenery) {
 }
 const townBall = { x: 0, y: 0, a: null, b: null, t: 0, dir: 1 }
 const mates = []
+// creatures from boxes live in town too, showing off their powers now and then
+const powers = []
+let scene = null, sceneIn = 2.5
+const say = (p, text, max = 1.5) => { p.bubble = { life: 0, max, prop: Prop.NONE, text } }
 function townFolk() {
   for (const p of townZone.pets.slice()) townZone.remove(p)
   mates.length = 0
@@ -590,41 +597,147 @@ function townFolk() {
   const put = (member, x, facing, act, o = {}) => {
     const p = makePet(member, mates.length, size * (o.k || 1))
     townZone.add(p, { ledge: ground, ux: x / W, kind: 'sit' })
-    p.facing = facing; p.townAct = act; p.townProp = o.prop || Prop.NONE
+    p.facing = p.homeFacing = facing; p.townAct = act; p.townProp = o.prop || Prop.NONE
     if (act) p.setAct(act, 0, p.townProp)
     if (o.lean) { p.meet = {}; p.meetLean = o.lean }
+    p.group = o.group || 0
     mates.push(p)
     return p
   }
   // football in the park
-  const k1 = put(M('kickabout', 0), 250, 1, null), k2 = put(M('kickabout', 1), 560, -1, null)
+  const k1 = put(M('kickabout', 0), 250, 1, null, { group: 1 }), k2 = put(M('kickabout', 1), 560, -1, null, { group: 1 })
+  k1.stays = k2.stays = true
   Object.assign(townBall, { a: k1, b: k2, t: 0, dir: 1 })
+  // best friends, always close
+  const b1 = put(M('bears', 0), 760, 1, null, { group: 2 }), b2 = put(M('bears', 2), 838, -1, null, { group: 2 })
+  b1.bestie = b2; b2.bestie = b1
   // coffee at the café
-  put(M('habesha', 0), 1060, 1, Act.POUR, { prop: Prop.COFFEE })
-  put(M('habesha', 3), 1220, -1, Act.SIP, { prop: Prop.COFFEE })
-  // a hug
-  put(M('bears', 0), 760, 1, Act.HUG, { lean: 9 })
-  put(M('bears', 2), 838, -1, Act.HUG, { lean: -9 })
+  const c1 = put(M('habesha', 0), 1060, 1, Act.POUR, { prop: Prop.COFFEE, group: 3 })
+  const c2 = put(M('habesha', 3), 1220, -1, Act.SIP, { prop: Prop.COFFEE, group: 3 })
   // dancing by the pond
-  put(M('pond', 0), 1420, 1, Act.DANCE)
-  put(M('pond', 1), 1520, -1, Act.DANCE)
+  put(M('pond', 0), 1420, 1, Act.DANCE, { group: 4 })
+  put(M('pond', 1), 1520, -1, Act.DANCE, { group: 4 })
   // high fives at the court
-  const h1 = put(M('hoops', 0), 1900, 1, null), h2 = put(M('hoops', 1), 2010, -1, null)
+  const h1 = put(M('hoops', 0), 1900, 1, null, { group: 5 }), h2 = put(M('hoops', 1), 2010, -1, null, { group: 5 })
   h1.five = h2
-  // a chat between cups, a reader under a tree
-  put(M('cafe', 0), 2180, 1, Act.CHAT)
-  put(M('cafe', 3), 2280, -1, Act.CHAT)
-  put(M(prefs.pack, 1), 2420, -1, Act.READ, { prop: Prop.BOOK })
+  // the other café across the road: they and the coffee crowd can't stand each other
+  const t1 = put(M('cafe', 0), 2180, 1, Act.CHAT, { group: 6 })
+  put(M('cafe', 3), 2280, -1, Act.CHAT, { group: 6 })
+  t1.beef = c2; c2.beef = t1
+  put(M(prefs.pack, 1), 2500, -1, Act.READ, { prop: Prop.BOOK, group: 7 })
+
+  powers.length = 0
+  const want = [Gift.TELEPORT, Gift.GIANT, Gift.STARFALL]
+  const spots = [990, 1690, 2390]
+  want.forEach((g, i) => {
+    const wild = Wilds.all.find((w) => w.gift === g)
+    if (!wild) return
+    const s = new GiftShow(renderer)
+    s.setLook(Wilds.preview(wild.id, 1, false).look)
+    s.size = size * 0.92; s.room = size * 1.3; s.facing = i % 2 ? -1 : 1
+    powers.push({ s, ux: spots[i] / W, wild, wait: 4 + i * 5 })
+  })
+  scene = null; sceneIn = 2.5
 }
 townFolk()
 onPrefs((k) => { if (k === 'pack') townFolk() })
 townZone.over = (ctx) => {
+  for (const w of powers) w.s.draw(townZone.c, w.s.time + 0.6)
   const { a, b } = townBall
   if (!a || !b || !a.atHome || !b.atHome) return
   ctx.save(); ctx.translate(townBall.x, townBall.y); ctx.rotate(townBall.t * 9 * townBall.dir)
   drawProp(townZone.c, Prop.BALL, 0, 0, a.size * 0.36)
   ctx.restore()
 }
+
+// ------------------------------------------------ getting together: one little scene at a time
+const free = (p) => p.atHome && p.mode === Mode.PERCH && !p.busy && !p.stays
+const face = (a, b) => { a.facing = b.x >= a.x ? 1 : -1; b.facing = a.x >= b.x ? 1 : -1 }
+const heartsOver = (a, b, kind, n, color) => townZone.fx.burst(kind, (a.x + b.x) / 2, Math.min(a.y, b.y) - bodyH(a) - a.size * 0.3, n, { speed: 160, s: 9, life: 0.9, color })
+/** [who] walks over to [host], they say hello, do [what] together, and [who] walks home again. */
+function visit(who, host, what) {
+  const side = who.x < host.x ? -1 : 1
+  const gap = (halfW(who) + halfW(host)) * (what === 'hug' ? 0.78 : 1.05)
+  who.busy = host.busy = true
+  who.atHome = false; who.restT = 1e9
+  host.setAct(Act.ALERT, 0.5)
+  scene = { who, host, what, t: 0, phase: 'walk' }
+  townZone.walk(who, host.x + side * gap, () => { face(who, host); scene.phase = 'hello'; scene.t = 0 })
+}
+function sceneStep(dt) {
+  const sc = scene
+  if (!sc) return
+  const { who, host } = sc
+  sc.t += dt
+  if (sc.phase === 'walk') { if (sc.t > 12) end(sc); return }
+  if (sc.phase === 'hello' && sc.t < dt * 1.5) {
+    const beef = sc.what === 'beef'
+    who.setAct(beef ? Act.ALERT : Act.WAVE, 1.1); host.setAct(beef ? Act.ALERT : Act.WAVE, 1.1)
+    say(who, beef ? 'hey!' : 'hi!', 1.2)
+    setTimeout(() => { if (scene === sc) say(host, beef ? 'what?' : 'hey!', 1.1) }, 450)
+  }
+  if (sc.phase === 'hello' && sc.t > 1.2) {
+    sc.phase = 'do'; sc.t = 0
+    switch (sc.what) {
+      case 'hug':
+        for (const [p, l] of [[who, who.facing * 9], [host, host.facing * 9]]) { p.meet = {}; p.meetLean = l; p.setAct(Act.HUG, 2.2) }
+        heartsOver(who, host, 'heart', 6, ['#F2467D', '#FF8FB1'])
+        break
+      case 'five':
+        who.setAct(Act.HIGHFIVE, 0.9); host.setAct(Act.HIGHFIVE, 0.9); who.kick(0.4); host.kick(0.4)
+        heartsOver(who, host, 'star', 7, ['#FFD24D', '#FF9F43'])
+        break
+      case 'dance':
+        who.setAct(Act.DANCE, 2.4); host.setAct(Act.DANCE, 2.4)
+        heartsOver(who, host, 'note', 4, '#7B6CF6')
+        break
+      case 'beef':
+        // a scuffle in a cloud of dust, then both turn their backs
+        who.setAct(Act.SURPRISED, 1.4); host.setAct(Act.SURPRISED, 1.4)
+        break
+    }
+  }
+  if (sc.phase === 'do') {
+    if (sc.what === 'beef' && sc.t < 1.4) {
+      const x = (who.x + host.x) / 2, y = who.y - bodyH(who) * 0.5
+      if (Math.random() < dt * 22) townZone.fx.burst('dust', x + rand(-30, 30), y + rand(-20, 20), 2, { speed: 70, s: 16, life: 0.7, color: '#B9AFA3' })
+      if (Math.random() < dt * 6) townZone.fx.burst('star', x, y - 20, 2, { speed: 180, s: 8, life: 0.5, color: '#FFD24D' })
+      who.x += Math.sin(sc.t * 40) * 0.8; who.kick(0.08); host.kick(0.08)
+    }
+    if (sc.what === 'beef' && sc.t > 1.4 && !sc.sulked) {
+      sc.sulked = true
+      for (const p of [who, host]) { p.facing = -p.facing; p.setAct(Act.SULK, 1.8) }
+      say(host, 'hmph', 1.4)
+    }
+    if (sc.t > (sc.what === 'beef' ? 3.2 : sc.what === 'five' ? 1.4 : 2.6)) end(sc)
+  }
+}
+function end(sc) {
+  const { who, host } = sc
+  for (const p of [who, host]) { if (p.townAct !== Act.HUG) { p.meet = null; p.meetLean = 0 } p.busy = false }
+  host.facing = host.homeFacing
+  who.restT = 0.2 // rests a moment, then heads home (and settles back into what they were doing)
+  if (sc.what !== 'beef') who.setAct(Act.GIGGLE, 0.6)
+  scene = null
+  sceneIn = 2.2 + Math.random() * 1.8
+}
+let lastWhat = ''
+function nextScene() {
+  const ready = mates.filter(free)
+  if (ready.length < 2) return
+  // beef first now and then; otherwise someone visits a neighbour from another group
+  const beefy = ready.filter((p) => p.beef && free(p.beef))
+  if (beefy.length && lastWhat !== 'beef' && Math.random() < 0.3) { const a = pick(beefy); lastWhat = 'beef'; return visit(a, a.beef, 'beef') }
+  const besties = ready.filter((p) => p.bestie && free(p.bestie))
+  if (besties.length && lastWhat !== 'hug' && Math.random() < 0.3) { const a = pick(besties); lastWhat = 'hug'; return visit(a, a.bestie, 'hug') }
+  const a = pick(ready)
+  const near = ready.filter((q) => q !== a && q.group !== a.group && Math.abs(q.x - a.x) < 520).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x))
+  if (!near.length) return
+  const what = pick(['five', 'dance', 'hug', 'five'].filter((w) => w !== lastWhat))
+  lastWhat = what
+  visit(a, near[0], what)
+}
+
 let fiveT = 0
 townZone.tick = (dt) => {
   const { a, b } = townBall
@@ -644,13 +757,35 @@ townZone.tick = (dt) => {
   }
   fiveT += dt
   for (const p of mates) {
-    if (p.five && p.atHome && p.five.atHome && fiveT > 2.6) {
+    if (p.five && p.atHome && p.five.atHome && !p.busy && !p.five.busy && fiveT > 2.6) {
       fiveT = 0
       for (const q of [p, p.five]) { q.setAct(Act.HIGHFIVE, 0.9); q.kick(0.4) }
       townZone.fx.burst('star', (p.x + p.five.x) / 2, p.y - bodyH(p) - p.size * 0.35, 7, { speed: 200, s: 9, life: 0.7, color: ['#FFD24D', '#FF9F43'] })
     }
-    // back to what they were doing after a tumble
-    if (p.atHome && p.mode === Mode.PERCH && p.townAct && p.act === Act.IDLE) p.setAct(p.townAct, 0, p.townProp)
+    // back to what they were doing after a visit or a tumble
+    if (p.atHome && !p.busy && p.mode === Mode.PERCH && p.townAct && p.act === Act.IDLE) p.setAct(p.townAct, 0, p.townProp)
+  }
+  const L = ground
+  for (const w of powers) { w.s.x = L.l + (L.r - L.l) * w.ux; w.s.y = L.top }
+  if (calm()) return
+  sceneStep(dt)
+  if (!scene) { sceneIn -= dt; if (sceneIn <= 0) { sceneIn = 1; nextScene() } }
+  // the creatures: a power every so often, and whoever's nearby notices
+  for (const w of powers) {
+    w.s.step(dt)
+    w.wait -= dt
+    if (w.wait <= 0 && !w.s.busy) {
+      w.wait = 9 + Math.random() * 6
+      w.s.play()
+      const seen = mates.filter((p) => p.atHome && !p.busy && Math.abs(p.x - w.s.x) < 330).sort((p, q) => Math.abs(p.x - w.s.x) - Math.abs(q.x - w.s.x)).slice(0, 2)
+      seen.forEach((p, i) => setTimeout(() => {
+        if (p.busy || !p.atHome) return
+        p.facing = w.s.x >= p.x ? 1 : -1
+        p.setAct(Act.SURPRISED, 0.8)
+        p.then = (q) => { q.setAct(Act.CELEBRATE, 1); q.facing = q.homeFacing }
+        if (i === 0) say(p, 'wow', 1.3)
+      }, 500 + i * 250))
+    }
   }
 }
 onFrame(() => {
