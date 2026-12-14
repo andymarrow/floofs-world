@@ -1,4 +1,4 @@
-// Where u.html asks for a shared collection (POST <url>/rest/v1/rpc/collection_of).
+// Where /u asks for a shared collection (POST <url>/rest/v1/rpc/collection_of).
 // This is the project's public (anon / publishable) key: it's made to be seen, and it can only call the
 // functions in collect.sql, which check who is asking. Never put the secret or service_role key here.
 export const SUPABASE_URL = 'https://tmjbumglslsyszxsetiq.supabase.co'

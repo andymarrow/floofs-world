@@ -1,4 +1,4 @@
-// u.html?h=<name>: one player's shared collection, grouped by tier, rarest first.
+// /u?h=<name>: one player's shared collection, grouped by tier, rarest first.
 // Asks the collection_of function (supabase/collect.sql in the app repo) with the public key only:
 // no Authorization header, no cookies.
 import { boot, footFloor } from './common.js'

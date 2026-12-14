@@ -141,7 +141,7 @@ ticketFolk()
 let soon = false, selling = false
 shop().then((info) => { selling = !!(info && info.selling && info.checkout) })
 buy.addEventListener('click', () => {
-  if (selling) { location.href = 'pay.html'; return }
+  if (selling) { location.href = '/pay'; return }
   const r = buy.getBoundingClientRect(), z = ticketZone.cv.getBoundingClientRect()
   const x = r.left + r.width / 2 - z.left, y = r.top - z.top
   if (!soon) {

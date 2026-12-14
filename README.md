@@ -3,14 +3,16 @@
 The website for **Floofs**, tiny characters that live on your Android phone.
 They nap on your clock, hang off your battery and wave when you come back.
 
-Pages:
+Pages (each `name.html` is served at `/name`; the old `/name.html` addresses move there):
 
-- `index.html` — the landing page (with the creatures you find in boxes)
-- `download.html` — the app itself, straight from this site
-- `pricing.html` — free to start; $4.99, once, opens everything
-- `pay.html`, `thanks.html` — the way to the checkout and back
-- `delete.html` — how to delete your account
-- `u.html?h=<name>` — one player's shared collection
+- `/` (`index.html`) — the landing page (with the creatures you find in boxes)
+- `/download` — the app itself, straight from this site
+- `/pricing` — free to start; $4.99, once, opens everything
+- `/pay`, `/thanks` — the way to the checkout and back
+- `/delete` — how to delete your account
+- `/u?h=<name>` — one player's shared collection
+
+Link to pages as `/pricing`, never `pricing.html`.
 
 The Floofs on the page are drawn live, with the same character art as the app.
 Grab one and fling it.
@@ -56,10 +58,10 @@ to be public. Never put any other key in this repository.
 It is a plain static site, no build step:
 
 ```sh
-python3 -m http.server 8000
+node tools/serve.mjs
 ```
 
-Then open http://localhost:8000. To check the payment hook: `node tools/hook-test.cjs`. To check the visit
+Then open http://localhost:8000. It uses the same addresses as the live site. To check the payment hook: `node tools/hook-test.cjs`. To check the visit
 counter: `node tools/count-test.mjs`.
 
 Visits are counted by `assets/js/site/count.js`: the page, the site someone came from and whether it's their
