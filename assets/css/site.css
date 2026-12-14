@@ -673,6 +673,17 @@ section { position: relative; }
 [data-look="arcade"] .steps b { border-radius: 0; }
 @media (max-width: 520px) { .steps { gap: 6px; } .steps li { gap: 6px; font-size: 15px; } .steps b { padding: 0 11px; min-height: 40px; } }
 
+/* ------------------------------------------------------------------ download, pay, thanks */
+.plain p a.btn { color: var(--b-fg); text-decoration: none; }
+.plain [hidden] { display: none; }
+.pay { min-height: 68vh; }
+.get-row { margin: 28px 0 14px; }
+.steps.how li:last-child b { background: var(--card); border-color: var(--bc); color: inherit; }
+.get-qr { display: flex; align-items: center; gap: 18px; max-width: 400px; margin-top: 40px; padding: 14px; border: var(--bw) solid var(--bc); border-radius: var(--r-sm); background: var(--card); }
+.get-qr img { flex: none; width: 112px; height: 112px; padding: 6px; border-radius: calc(var(--r-sm) / 2); background: #fff; }
+.get-qr p { margin: 0; color: var(--soft); }
+@media (max-width: 720px) { .get-qr { display: none; } }
+
 .haul-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 24px; margin-bottom: clamp(26px, 4vh, 40px); }
 .haul-head .count { font: var(--strong-w) clamp(18px, 1.6vw, 22px)/1 var(--f-text); color: var(--soft); }
 .haul-head .count b { color: var(--ink); }

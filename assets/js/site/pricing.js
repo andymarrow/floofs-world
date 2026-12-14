@@ -6,6 +6,7 @@ import {
 import { Zone } from '../world/zone.js'
 import { $, $$, boot, portrait, toast, scrollSwing, footFloor } from './common.js'
 import { fontPx, baselineOf, glyphTop, onLetters } from './letters.js'
+import { shop } from './shop.js'
 
 boot()
 const later = (ms, fn) => setTimeout(fn, ms)
@@ -114,7 +115,7 @@ function ticketList() {
     [all.length + ' squads', all[0].members[0], {}],
     ['Every hat and outfit', all[1 % all.length].members[0], { hat: Hat.CROWN, hatColor: 0xFFFFC93C }],
     ['All four looks', all[2 % all.length].members[1], {}],
-    ['Snacks, baths and playtime', all[3 % all.length].members[0], { act: Act.EAT, prop: Prop.COOKIE }],
+    ['Eight friends, any size', all[3 % all.length].members[0], { act: Act.CELEBRATE }],
   ]
   for (const [text, member, o] of rows) {
     const li = document.createElement('li')
@@ -137,8 +138,10 @@ function ticketFolk() {
 }
 ticketFolk()
 
-let soon = false
+let soon = false, selling = false
+shop().then((info) => { selling = !!(info && info.selling && info.checkout) })
 buy.addEventListener('click', () => {
+  if (selling) { location.href = 'pay.html'; return }
   const r = buy.getBoundingClientRect(), z = ticketZone.cv.getBoundingClientRect()
   const x = r.left + r.width / 2 - z.left, y = r.top - z.top
   if (!soon) {
@@ -146,7 +149,7 @@ buy.addEventListener('click', () => {
     buy.classList.add('soon')
     buy.innerHTML = 'Coming soon <span class="arrow" aria-hidden="true">✓</span>'
     const pack = packById(prefs.pack)
-    toast('Not on sale just yet. Very soon!', pack.members[0])
+    toast('Not on sale just yet. Everything is free for now.', pack.members[0])
   } else {
     buy.classList.remove('wiggle'); void buy.offsetWidth; buy.classList.add('wiggle')
   }
@@ -155,12 +158,12 @@ buy.addEventListener('click', () => {
 
 // ======================================================================== no catch: what you don't get
 const PERKS = [
+  [Prop.HEART, 'Free to start', 'Six squads, no card.'],
   [Prop.COIN, 'Pay once', 'No monthly anything.'],
   [Prop.UMBRELLA, 'No ads', 'Nothing popping up.'],
-  [Prop.LETTER, 'Account optional', 'Only for collecting.'],
+  [Prop.LETTER, 'Account optional', 'Only to collect and unlock.'],
   [Prop.SPARKLE, 'Free boxes', 'A new one every 12 hours.'],
   [Prop.BATTERY, 'Easy on battery', 'They rest when the screen is off.'],
-  [Prop.PAINT, 'Every look', 'Four looks, five drawing styles.'],
 ]
 const grid = $('#perk-grid')
 PERKS.forEach(([prop, title, line], i) => {
