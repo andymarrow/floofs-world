@@ -727,9 +727,29 @@ section { position: relative; }
 .faq--get .ans p { padding: 0 22px 12px; }
 .faq--get .ans p:last-child { padding-bottom: 22px; }
 .faq--get .ans .hash { color: var(--ink); font: 500 13px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; word-break: break-all; }
+.get .get-row { margin-bottom: 52px; }
+.get-hero { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; align-items: center; }
+.get-main > :last-child { margin-bottom: 0; }
+.clip { margin: 0; }
+.clip .ph { position: relative; aspect-ratio: 9 / 20; overflow: hidden; border: 7px solid #17131C; border-radius: 36px; background: #000; }
+.clip video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.clip figcaption { margin-top: 12px; color: var(--soft); font-size: 15px; line-height: 1.4; text-align: center; }
+.clip figcaption b { color: var(--ink); }
+.clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 22px; }
+.clips .ph { max-width: 230px; margin: 0 auto; }
+.scr--real { display: block; padding: 0; background: #FBF7F1; }
+.scr--real img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+[data-look="arcade"] .clip .ph { border-radius: 0; }
 @media (max-width: 960px) { .shots { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) {
   .shots { grid-template-columns: 1fr; gap: 18px; }
+  .get-hero { grid-template-columns: 1fr; gap: 30px; }
+  .clip--hero .ph { max-width: 230px; }
+  .clip--hero figcaption { max-width: 230px; }
+  .clips { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 46%; gap: 14px; margin: 18px -20px 0; padding: 0 20px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .clips::-webkit-scrollbar { display: none; }
+  .clips .clip { scroll-snap-align: start; }
+  .clips .ph { border-width: 5px; border-radius: 26px; }
   .shots li { display: grid; grid-template-columns: 148px 1fr; gap: 16px; align-items: center; }
   .shots li > p { margin: 0; }
   .scr { aspect-ratio: 4 / 5; padding: 7px; font-size: 9.5px; }
