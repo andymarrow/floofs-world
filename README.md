@@ -20,7 +20,9 @@ Grab one and fling it.
 ## Putting out a new version of the app
 
 1. Put the new file in `download/` (for example `download/Floofs-0.8.5.apk`).
-2. Update `app.json`: `version`, `code` (the app's version code), `apk` and `size` (in bytes).
+2. Update `app.json`: `version`, `code` (the app's version code), `apk`, `size` (in bytes) and `sha256`
+   (`sha256sum download/Floofs-x.y.z.apk`). Upload the APK at virustotal.com; once the report is clean,
+   set `"virustotal": true` and the download page links to it.
 
 The download page and the app's "new version" row both read `app.json`.
 

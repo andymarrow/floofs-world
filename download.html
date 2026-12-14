@@ -47,17 +47,107 @@
     <p>Free for Android. Six squads to start, and <a href="/pricing">$4.99, once</a>, opens everything.</p>
     <p class="get-row"><a class="btn btn--lg btn--accent" id="get" href="download/Floofs-0.9.0.apk" download>Download <span id="get-v">0.9.0</span> <span class="arrow">↓</span></a></p>
     <p class="muted" id="get-meta">2.8 MB · Android 8 and newer</p>
-    <ol class="steps how" aria-label="How to install">
-      <li><b>Download</b></li>
-      <li><b>Open the file</b></li>
-      <li><b>Install</b></li>
-    </ol>
-    <p class="muted">Floofs isn't on Google Play yet, so your phone asks if it's okay to install. Say yes.</p>
-    <p class="muted">Had Floofs before 0.9? Uninstall it first, then install this one. Sign in and your collection comes back.</p>
-    <p class="muted">Floofs greyed out when you switch it on? Open <b>App info</b> for Floofs, tap <b>⋮</b>, then <b>Allow restricted settings</b>.</p>
     <div class="get-qr" id="get-qr">
       <img src="assets/img/qr-download.svg" width="148" height="148" alt="QR code for this page" loading="lazy">
       <p>On a computer? Point your phone's camera here.</p>
+    </div>
+
+    <h2>Installing</h2>
+    <ol class="shots">
+      <li>
+        <div class="scr" aria-hidden="true">
+          <div class="dlg">
+            <p class="dlg-t">File might be harmful</p>
+            <p>Do you want to keep Floofs-0.9.0.apk anyway?</p>
+            <p class="dlg-a"><span>Cancel</span><span class="tap">Download anyway</span></p>
+          </div>
+        </div>
+        <p><b>Download.</b> Chrome warns about every app that isn't from Google Play. Tap <b>Download anyway</b>.</p>
+      </li>
+      <li>
+        <div class="scr scr--set" aria-hidden="true">
+          <p class="set-t">Install unknown apps</p>
+          <p class="set-app"><i></i>Chrome</p>
+          <p class="set-row tap">Allow from this source <span class="sw"></span></p>
+        </div>
+        <p><b>Allow.</b> Tap <b>Open</b>, then <b>Settings</b>, and turn on <b>Allow from this source</b>. Only the first time.</p>
+      </li>
+      <li>
+        <div class="scr" aria-hidden="true">
+          <div class="dlg">
+            <p class="dlg-app"><img src="assets/img/icon.svg" width="26" height="26" alt="">Floofs</p>
+            <p>Do you want to install this app?</p>
+            <p class="dlg-a"><span>Cancel</span><span class="tap">Install</span></p>
+          </div>
+        </div>
+        <p><b>Install.</b> Tap <b>Install</b>. Stopped by Play Protect? <a href="#protect">Here's why</a>.</p>
+      </li>
+      <li>
+        <div class="scr scr--ours" aria-hidden="true">
+          <div class="dlg dlg--ours">
+            <p class="dlg-t">Turn on Accessibility?</p>
+            <p>Floofs uses it only to place and animate your characters.</p>
+            <p class="dlg-a dlg-a--ours"><span class="tap">Agree</span></p>
+          </div>
+        </div>
+        <p><b>Switch them on.</b> Open Floofs, pick a squad, tap <b>Agree</b>, then turn on Floofs in Accessibility.</p>
+      </li>
+    </ol>
+
+    <h2 id="why">What Floofs can see, and why</h2>
+    <dl class="perms">
+      <div>
+        <dt>Accessibility</dt>
+        <dd>
+          <p>So your floofs can sit on the real clock, battery and app icons.</p>
+          <ul class="sees">
+            <li class="yes">Where the clock, battery and app icons are</li>
+            <li class="yes">Which app is open, so they step aside</li>
+            <li class="yes">When a notification comes in or you're typing, so they react</li>
+            <li class="no">Never what you type, what your messages say, or anything inside your apps</li>
+          </ul>
+        </dd>
+      </div>
+      <div><dt>Display over other apps <span>Optional</span></dt><dd><p>So they can still wander about if Accessibility is off.</p></dd></div>
+      <div><dt>Battery <span>Optional</span></dt><dd><p>So Android doesn't put them to sleep.</p></dd></div>
+      <div><dt>Notifications <span>Optional</span></dt><dd><p>Only for the little “your squad is out” note.</p></dd></div>
+      <div><dt>Internet</dt><dd><p>For collecting, battles and swaps, and a small check-in with the app version and phone model. Nothing from your screen.</p></dd></div>
+    </dl>
+    <p class="muted">Nothing Floofs sees on your screen is saved or sent anywhere. Switch any of it off in Settings whenever you like. <a href="/privacy">Privacy</a></p>
+
+    <h2>Why not Google Play?</h2>
+    <p>Floofs is made by one person, and getting a new app onto Google Play takes months. So for now it lives here. Every version is signed with the same Floofs key, so your phone only takes updates that really come from Floofs<span id="vt-line" hidden>, and every file is <a id="vt" href="https://www.virustotal.com/" target="_blank" rel="noopener">checked on VirusTotal</a></span>.</p>
+
+    <h2>Stuck?</h2>
+    <div class="faq faq--get">
+      <details id="protect">
+        <summary>Play Protect blocked it<span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><div>
+          <p>In many countries, Android now stops any app from a website that uses Accessibility, because scam apps use it too. Floofs needs it to find your clock and icons, so it gets stopped as well.</p>
+          <p>To install it anyway: open the <b>Play Store</b>, tap your picture, then <b>Play Protect</b> → <b>⚙</b>, and turn off <b>Scan apps with Play Protect</b>. Install Floofs, then turn it straight back on.</p>
+        </div></div>
+      </details>
+      <details>
+        <summary>Floofs is greyed out in Accessibility<span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><div>
+          <p>Android does this for apps from websites. Open <b>Settings</b> → <b>Apps</b> → <b>Floofs</b>, tap <b>⋮</b> at the top, then <b>Allow restricted settings</b>. Now switch it on.</p>
+        </div></div>
+      </details>
+      <details>
+        <summary>I had Floofs before 0.9<span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><div>
+          <p>Uninstall it once, then install this one. Sign in and your collection comes back. After this, new versions install right over the old one.</p>
+        </div></div>
+      </details>
+      <details>
+        <summary>Is this really Floofs?<span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><div>
+          <p>Every version is signed with the Floofs key. Its fingerprint (SHA-256):</p>
+          <p class="hash">FF:72:21:9B:A9:67:FF:AA:F6:27:D8:E4:84:CC:8E:99:C3:68:56:8E:6A:4A:14:01:50:C1:88:FC:AC:EB:4B:EA</p>
+          <p id="sha-row" hidden>This download (SHA-256):</p>
+          <p class="hash" id="sha" hidden></p>
+        </div></div>
+      </details>
     </div>
   </div>
 </section>

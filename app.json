@@ -3,6 +3,8 @@
   "code": 20,
   "apk": "download/Floofs-0.9.0.apk",
   "size": 2915439,
+  "sha256": "720877e8014e6ddb61c2ae31189e61e39de438a7d6b1398d4d7a275c44cbe539",
+  "virustotal": false,
   "selling": true,
   "checkout": "https://buy.polar.sh/polar_cl_02HDvcuH5OVHCimyH0RCeS8VCAZFDHu9tEWVE2NBaND"
 }
