@@ -661,6 +661,10 @@ section { position: relative; }
 .plain h1 { margin-bottom: 22px; }
 .plain p { margin: 0 0 16px; max-width: 56ch; }
 .plain .muted { color: var(--soft); }
+.plain h2 { font: var(--display-w) clamp(22px, 2.2vw, 28px)/1.15 var(--f-display); text-transform: var(--display-case); letter-spacing: var(--display-track); margin: 40px 0 12px; }
+.plain .list { margin: 0 0 16px; padding-left: 1.2em; max-width: 56ch; }
+.plain .list li { margin: 0 0 8px; }
+.plain p a, .plain .list a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 26px 0 30px; padding: 0; list-style: none; }
 .steps li { display: inline-flex; align-items: center; gap: 8px; font: var(--strong-w) 17px/1 var(--f-text); }
 .steps li + li::before { content: '→'; color: var(--faint); font-weight: 700; }
