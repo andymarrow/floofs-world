@@ -1,9 +1,9 @@
 {
-  "version": "0.9.1",
-  "code": 21,
-  "apk": "download/Floofs-0.9.1.apk",
+  "version": "0.9.2",
+  "code": 22,
+  "apk": "download/Floofs-0.9.2.apk",
   "size": 2915439,
-  "sha256": "ec4e75c4f28f7c5a2f568f2471f0d263d96678a2126f4fe912273b1fd1ff95f0",
+  "sha256": "d856b8f7233f74c92f983193ece958d797199f18cd688ccce86271bf5c541033",
   "virustotal": false,
   "selling": true,
   "checkout": "https://buy.polar.sh/polar_cl_02HDvcuH5OVHCimyH0RCeS8VCAZFDHu9tEWVE2NBaND"
