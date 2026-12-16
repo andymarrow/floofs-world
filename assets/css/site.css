@@ -1020,6 +1020,7 @@ section { position: relative; }
 .msys-main { display: flex; flex-direction: column; justify-content: center; gap: .8em; min-width: 0; padding: 1em .8em; }
 .plain .scr--mac .msys-t { font-size: 1.25em; font-weight: 700; }
 .msys-b { display: flex; }
+.plain .scr--mac .msys-dim { padding-bottom: .6em; border-bottom: 1px solid #EDEDEF; color: #8A8590; font-size: .9em; }
 .plain .scr--mac .msys-row { display: flex; align-items: center; gap: .5em; padding: .55em .6em; border-radius: .6em; background: #F3F3F5; font-weight: 600; }
 .msys-row img { border-radius: .3em; }
 .sw--mac { width: 2.6em; height: 1.5em; margin-left: auto; background: #0A84FF; }
