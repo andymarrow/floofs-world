@@ -158,7 +158,7 @@ buy.addEventListener('click', () => {
 
 // ======================================================================== no catch: what you don't get
 const PERKS = [
-  [Prop.HEART, 'Free to start', 'Six squads, no card.'],
+  [Prop.HEART, 'Free to start', 'Seven squads, no card.'],
   [Prop.COIN, 'Pay once', 'No monthly anything.'],
   [Prop.UMBRELLA, 'No ads', 'Nothing popping up.'],
   [Prop.LETTER, 'Account optional', 'Only to collect and unlock.'],
