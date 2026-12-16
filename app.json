@@ -8,10 +8,10 @@
   "selling": true,
   "checkout": "https://buy.polar.sh/polar_cl_02HDvcuH5OVHCimyH0RCeS8VCAZFDHu9tEWVE2NBaND",
   "mac": {
-    "version": "1.0.0",
-    "code": 1,
-    "url": "https://github.com/andymarrow/thematic/releases/download/mac-1.0.0/Floofs.pkg",
-    "size": 146377160,
-    "sha256": "32dafb742b333763d0306963f5009a08447a35fce4d82f090f0b2013808aa5fe"
+    "version": "1.1.0",
+    "code": 2,
+    "url": "https://github.com/andymarrow/thematic/releases/download/mac-1.1.0/Floofs.pkg",
+    "size": 146972968,
+    "sha256": "8f31e77ac565a3194f4e845aad7c4023b21584c6c83b1b5548812a7356d697c7"
   }
 }
