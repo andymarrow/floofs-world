@@ -72,3 +72,21 @@ wave). A short FAQ with springy open/close. Final call back to the landing page'
 - **Speed**: one canvas for the page's Floofs; scenes only animate while on screen; no frameworks.
 - **Access**: real buttons and links, visible focus, the Floofs are decoration (hidden from screen
   readers) with every action also reachable without them.
+
+## Download page v2: phone or Mac (2026-12-16)
+
+The owner: "Get Floofs" should offer the phone app and the Mac app, both shown off as well as the phone is now,
+and a Mac download must never need Terminal; Floofs has to land in Applications.
+
+| Reference | Principle taken | Where it shows up |
+|---|---|---|
+| notion.com/desktop | The site picks the device you're on; one big button; the real product, big, right under it | The page opens on Mac for Mac visitors, Phone for everyone else; one Download button per device; the live MacBook right under the Mac button |
+| obsidian.md/download | One file for every Mac ("Universal"), no chip question | One installer (Floofs.pkg) holding both apps, picking by itself; the meta line says "any Mac" |
+| Dribbble "Clay for macOS", MT4 platform cards, "Media downloader: select the platform" | Each device is a card with a small picture of it | Two cards at the top, a phone and a laptop drawn flat with a floof living on each; the chosen one gets the accent outline |
+| Dribbble "Never miss a prayer on your Mac" | Notch MacBook, the app living in the menu bar | The MacBook has a notch; a floof hangs off the menu-bar clock |
+| catonchair.app | The device drawn simply, the pet living inside it; no 3D, no shadow | Flat MacBook (bezel, notch, menu bar, two windows, Dock), floofs in it you can grab, fling, rub; drag a window and the one on it rides along |
+
+Mac install, no Terminal: Floofs.pkg (GitHub release on andymarrow/thematic) → macOS stops it once → System Settings,
+Privacy & Security, Open Anyway → Installer → Floofs opens by itself from Applications. Steps drawn as small flat macOS
+screens like the phone steps. Mac-only things (rub, typing buddy, nap when you're away) as three small live tiles.
+Real Mac app screens (from MacScreensTest) in flat window frames for "Then the fun starts".

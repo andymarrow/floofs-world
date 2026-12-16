@@ -6,5 +6,12 @@
   "sha256": "d856b8f7233f74c92f983193ece958d797199f18cd688ccce86271bf5c541033",
   "virustotal": false,
   "selling": true,
-  "checkout": "https://buy.polar.sh/polar_cl_02HDvcuH5OVHCimyH0RCeS8VCAZFDHu9tEWVE2NBaND"
+  "checkout": "https://buy.polar.sh/polar_cl_02HDvcuH5OVHCimyH0RCeS8VCAZFDHu9tEWVE2NBaND",
+  "mac": {
+    "version": "1.0.0",
+    "code": 1,
+    "url": "https://github.com/andymarrow/thematic/releases/download/mac-1.0.0/Floofs.pkg",
+    "size": 146373825,
+    "sha256": "b1506c0954a0c198b0949f0895914b7c969894c9a1a959fe2868efb502c82b1d"
+  }
 }
