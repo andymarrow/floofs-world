@@ -23,6 +23,7 @@ ported to JavaScript in `assets/js/floofs/`), the site's fonts and the real Mac 
 - `lib.js`: words that animate in, floofs that drop, hop, hang and nap, the pointer, the sound cues.
 - `render.cjs`, `render-all.sh`: capture frames with Playwright.
 - `music.py`: the soundtrack and sound effects, synthesised with numpy from the film's cues (nothing to license).
+  No drum rolls or shakers: section changes run up on the marimba, and whooshes are smooth noise sweeps.
 
 Frames are a pure result of the frame number (a stepped clock and a seeded `Math.random`), so any range can be
 rendered on its own and the parallel workers agree.
@@ -36,7 +37,7 @@ node promo/render.cjs cues /tmp/film/cues.json           # what happens when, fo
 python3 promo/music.py /tmp/film/cues.json /tmp/film/music.wav
 ffmpeg -framerate 60 -i /tmp/film/f%05d.jpg -i /tmp/film/music.wav \
   -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k \
-  -af loudnorm=I=-14:TP=-1.5:LRA=11 -movflags +faststart -shortest floofs-for-mac-4k.mp4
+  -af volume=-3.6dB -movflags +faststart -shortest floofs-for-mac-4k.mp4   # about -14 LUFS, peaks near -4 dB
 ```
 
 `promo/render.cjs stills <dir> 0.5 4.3 12 35` grabs a few frames for a quick look.

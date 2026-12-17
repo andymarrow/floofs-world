@@ -148,22 +148,26 @@ def crash(dur=2.4):
 
 
 def whoosh(dur=0.5, up=True, lo=300, hi=6000):
-    """Noise swept through a moving band, in short slices."""
+    """Noise swept smoothly through a moving band: shaped frame by frame with heavily overlapping windows
+    whose power adds up to a constant, so the noise never flutters."""
     n = int(dur * SR)
-    out = np.zeros(n)
-    slices = 24
-    w = n // slices
-    for i in range(slices):
-        u = i / (slices - 1)
-        c = (lo * (hi / lo) ** (u if up else 1 - u))
-        seg = fftfilt(RNG.normal(0, 1, w * 2), lo=c * 0.6, hi=c * 1.6)
-        win = np.hanning(w * 2)
-        s0 = i * w - w // 2
-        a, b = max(0, s0), min(n, s0 + w * 2)
-        out[a:b] += (seg * win)[a - s0:b - s0]
+    F, hop = 2048, 256
+    frames = (n + F) // hop + 1
+    noise = RNG.normal(0, 1, frames * hop + F)
+    win = np.sqrt(np.hanning(F + 1)[:F])
+    f = np.fft.rfftfreq(F, 1 / SR)
+    out = np.zeros(frames * hop + F)
+    norm = np.zeros_like(out)
+    for k in range(frames):
+        u = min(1.0, k * hop / max(1, n))
+        c = lo * (hi / lo) ** (u if up else 1 - u)
+        g = np.exp(-0.5 * (np.log2(np.maximum(f, 1) / c) / 0.9) ** 2)
+        seg = np.fft.irfft(np.fft.rfft(noise[k * hop:k * hop + F] * win) * g, F) * win
+        out[k * hop:k * hop + F] += seg
+        norm[k * hop:k * hop + F] += win ** 2
+    out = (out / np.maximum(norm, 1e-3))[F // 2:F // 2 + n]
     t = tt(dur)
-    shape = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.5
-    return out * shape
+    return out / (np.std(out) + 1e-9) * 0.3 * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.5
 
 
 def sweep(f0, f1, dur, d=0.0, shape='exp'):
@@ -224,10 +228,7 @@ def groove_bar(m, t0, chord, kick_on=True, extra_kick=False, hats=True, clap_on=
         if clap_on and e in (2, 6):
             m.add('drums', t, clap(), 0.42, pan=0.05, verb=0.25)
         if hats and e % 2 == 1:
-            m.add('drums', t, fftfilt(hat(), hi=12000), 0.13, pan=0.35)
-        if hats:
-            for s in (0, 1):
-                m.add('drums', t + s * BEAT / 4, shaker(), 0.05 + 0.04 * (s == 1), pan=-0.4)
+            m.add('drums', t, fftfilt(hat(), hi=11000), 0.085, pan=0.3)
         if bass_on:
             pat = {0: 0, 2: 12, 3: 0, 4: 0, 6: 7, 7: 12}
             if e in pat:
@@ -247,18 +248,16 @@ def lead(m, t0, beats=(0, 16), octave=0, gain=0.3, glock=False):
                 m.add('lead', t, bell(midi(n + 12 + octave), 0.9, d=3.5), gain * 0.18, pan=-0.2, verb=0.4)
 
 
-def fill(m, t0, dur, start=8, end=32):
-    """A snare roll that speeds up and gets louder."""
-    t = 0.0
-    while t < dur:
-        u = t / dur
-        rate = start + (end - start) * u
-        m.add('drums', t0 + t, snare(), 0.12 + 0.3 * u, pan=0.1)
-        t += 1 / rate
+def fill(m, t0, dur, start=None, end=None):
+    """Into the next section: a few marimba notes running up (no drum roll)."""
+    notes = [65, 69, 72, 74, 77, 81]
+    k = min(len(notes), max(3, int(dur / (BEAT / 2))))
+    for i, n in enumerate(notes[-k:]):
+        m.add('lead', t0 + dur - (k - i) * BEAT / 2, marimba(midi(n), 0.35, d=9), 0.16 + 0.03 * i, pan=-0.2 + 0.08 * i, verb=0.3)
 
 
 def riser(m, t0, dur, gain=0.35):
-    m.add('sfx', t0, whoosh(dur, up=True, lo=200, hi=9000), gain)
+    m.add('sfx', t0, whoosh(dur, up=True, lo=200, hi=7000), gain * 0.7)
     m.add('sfx', t0, sweep(midi(53), midi(77), dur) * np.linspace(0, 1, int(dur * SR)) ** 2, gain * 0.25)
 
 
