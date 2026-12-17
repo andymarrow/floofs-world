@@ -1,6 +1,6 @@
 // Counts visits for the people who run Floofs: which page, which site someone came from, and whether
 // it's the first visit on this browser. No cookies, nothing about who they are, and nothing at all
-// when the browser asks not to be tracked. The numbers show up in the app, for admins only.
+// when the browser asks not to be tracked. The numbers show up for admins only: in the app and on /admin.
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js'
 
 const off = () =>
@@ -14,7 +14,7 @@ function from() {
   } catch { return '' }
 }
 
-/** One count for `page` ('index', 'download'… or 'get' for the download button, 'checkout' on the way to pay). */
+/** One count for `page` ('index', 'download'… 'get-phone', 'get-mac' or 'get-win' for a download button, 'checkout' on the way to pay). */
 export function count(page, fresh = false) {
   try {
     if (off()) return

@@ -150,14 +150,14 @@ zone.tick = (dt) => {
   })
 }
 $('#get').addEventListener('click', () => {
-  count('get')
+  count('get-phone')
   for (const p of zone.pets) if (p.mode === Mode.PERCH) p.setAct(Act.CELEBRATE, 2.6)
 })
 $('#get-mac').addEventListener('click', () => {
-  count('get')
+  count('get-mac')
   if (mac) mac.cheer()
 })
 $('#get-win').addEventListener('click', () => {
-  count('get')
+  count('get-win')
   if (pc) pc.cheer()
 })

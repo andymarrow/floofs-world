@@ -90,3 +90,18 @@ Mac install, no Terminal: Floofs.pkg (GitHub release on andymarrow/thematic) →
 Privacy & Security, Open Anyway → Installer → Floofs opens by itself from Applications. Steps drawn as small flat macOS
 screens like the phone steps. Mac-only things (rub, typing buddy, nap when you're away) as three small live tiles.
 Real Mac app screens (from MacScreensTest) in flat window frames for "Then the fun starts".
+
+## The admin page (`/admin`)
+
+For whoever runs Floofs: how many people visit the site, press download for the phone, the Mac or Windows,
+open Floofs for the first time, and keep using it. Only an admin account sees numbers; the server checks.
+
+| Reference | Principle we took | Where |
+| --- | --- | --- |
+| [Pinterest: "minimal analytics dashboard web visitors"](https://www.pinterest.com/search/pins/?q=minimal%20analytics%20dashboard%20web%20visitors), the store "Home" dashboard | One period switch at the top; a row of headline numbers, each with its change from the period before | 7 days / 30 days / 90 days / Year switch; Visits, New visitors, Downloads, New installs, Passes |
+| [Dribbble: "minimal stats dashboard light"](https://dribbble.com/search/minimal-stats-dashboard-light), the links dashboard with one big total over daily bars | One colour of bars per day, exact numbers on hover, nothing else on the chart | Visits per day; downloads per day stacked by phone, Mac and Windows |
+| Dribbble: "Modern Dashboard Inspiration", Website overview | Ranked lists with the number on the right and a faint bar behind | Pages and Came from |
+| Dribbble: Gotics, "Dashboard design - light mode" | Flat white cards, thin borders, lots of room, no icons needed | Every card; no gradients, glows or shadows |
+
+Colours: phone aqua, Mac orange, Windows blue (checked for colour blindness on all four looks); visits violet.
+Each chart has a Table view, and the per-platform cards carry the numbers in words.
