@@ -6,10 +6,10 @@ import { Act, Mode, Perch, calm, clamp, prefs, onPrefs, makePet, packById, pick,
 import { Zone, anyZoneBusy } from '../world/zone.js'
 import { $, $$ } from './common.js'
 
-const memberOf = (i) => { const pack = packById(prefs.pack); return pack.members[i % pack.members.length] }
+export const memberOf = (i) => { const pack = packById(prefs.pack); return pack.members[i % pack.members.length] }
 
 /** Rubbing with the pointer: enough slow strokes over one Floof and it's in love. */
-function rubs(zone, onLove) {
+export function rubs(zone, onLove) {
   let lx = 0, ly = 0, seen = false, cool = 0
   const rub = new Map()
   addEventListener('pointermove', (e) => {
@@ -28,20 +28,46 @@ function rubs(zone, onLove) {
     if (onLove) onLove(p)
   }, { passive: true })
 }
-function love(zone, p) {
+export function love(zone, p) {
   p.kick(0.5)
   p.setAct(Act.LOVE, 1.8)
   if (!calm()) zone.fx.burst('heart', p.headX(), p.headY(), 4, { speed: 110, s: p.size * 0.1, life: 1.1, color: ['#F2467D', '#FF8FB1'] })
 }
 
 /** Sends `p` to a new spot: it walks, hops or floats there. */
-function move(zone, p, spot) {
+export function move(zone, p, spot) {
   p.home = spot
   p.atHome = false
   if (p.act !== Act.IDLE) p.setAct(Act.IDLE, 0)
   zone.goHome(p)
 }
-const settled = (p) => p.mode === Mode.PERCH && p.atHome && !p.puppet
+export const settled = (p) => p.mode === Mode.PERCH && p.atHome && !p.puppet
+
+/** Windows you can drag by their bar; whoever sits on one rides along. `minY`/`maxY` keep them on the screen. */
+export function dragWindows(scr, { win: winSel, bar: barSel, zMax, minY, maxY }) {
+  let top = 3
+  for (const win of $$(winSel, scr)) {
+    const bar = $(barSel, win)
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || anyZoneBusy()) return
+      e.preventDefault()
+      win.style.zIndex = String(top = Math.min(top + 1, zMax))
+      const r = scr.getBoundingClientRect(), w = win.getBoundingClientRect()
+      const dx = e.clientX - w.left, dy = e.clientY - w.top
+      bar.setPointerCapture(e.pointerId)
+      const go = (ev) => {
+        const x = clamp(ev.clientX - r.left - dx, -w.width * 0.5, r.width - w.width * 0.5)
+        const y = clamp(ev.clientY - r.top - dy, minY(), maxY(r, bar))
+        win.style.left = (x / r.width * 100).toFixed(2) + '%'
+        win.style.top = (y / r.height * 100).toFixed(2) + '%'
+      }
+      const stop = () => { bar.removeEventListener('pointermove', go); bar.removeEventListener('pointerup', stop); bar.removeEventListener('pointercancel', stop) }
+      bar.addEventListener('pointermove', go)
+      bar.addEventListener('pointerup', stop)
+      bar.addEventListener('pointercancel', stop)
+    })
+  }
+}
 
 // ------------------------------------------------------------------ the MacBook
 export function macScene() {
@@ -124,29 +150,11 @@ export function macScene() {
   })
 
   // drag a window by its bar: whoever sits on it rides along
-  let top = 3
-  for (const win of $$('.mb-win', scr)) {
-    const bar = $('.mb-wbar', win)
-    bar.addEventListener('pointerdown', (e) => {
-      if (e.button > 0 || anyZoneBusy()) return
-      e.preventDefault()
-      win.style.zIndex = String(top = Math.min(top + 1, 5))
-      const r = scr.getBoundingClientRect(), w = win.getBoundingClientRect()
-      const dx = e.clientX - w.left, dy = e.clientY - w.top
-      bar.setPointerCapture(e.pointerId)
-      const go = (ev) => {
-        const barH = $('.mb-bar', scr).offsetHeight
-        const x = clamp(ev.clientX - r.left - dx, -w.width * 0.5, r.width - w.width * 0.5)
-        const y = clamp(ev.clientY - r.top - dy, barH, r.height - bar.offsetHeight - 6)
-        win.style.left = (x / r.width * 100).toFixed(2) + '%'
-        win.style.top = (y / r.height * 100).toFixed(2) + '%'
-      }
-      const stop = () => { bar.removeEventListener('pointermove', go); bar.removeEventListener('pointerup', stop); bar.removeEventListener('pointercancel', stop) }
-      bar.addEventListener('pointermove', go)
-      bar.addEventListener('pointerup', stop)
-      bar.addEventListener('pointercancel', stop)
-    })
-  }
+  dragWindows(scr, {
+    win: '.mb-win', bar: '.mb-wbar', zMax: 5,
+    minY: () => $('.mb-bar', scr).offsetHeight,
+    maxY: (r, bar) => r.height - bar.offsetHeight - 6,
+  })
 
   rubs(zone)
 
@@ -235,7 +243,7 @@ export function macTiles() {
   return { zone }
 }
 
-// ------------------------------------------------------------------ the two device cards
+// ------------------------------------------------------------------ the three device cards
 export function deviceCards() {
   const host = $('.devs')
   if (!host) return null
@@ -243,6 +251,8 @@ export function deviceCards() {
   const batt = zone.ledge($('.dp-batt'), { inset: 0 })
   const dock = zone.ledge($('.dm-dock'), { inset: 6 })
   const win = zone.ledge($('.dm-win'), { inset: 8 })
+  const pcWin = $('.dw-win') && zone.ledge($('.dw-win'), { inset: 8 })
+  const task = $('.dw-task') && zone.ledge($('.dw-task'), { inset: 6 })
   const pets = {}
   function squad() {
     for (const p of zone.pets.slice()) zone.remove(p)
@@ -251,6 +261,8 @@ export function deviceCards() {
     pets.mac = zone.add(makePet(memberOf(2), 1, s), { ledge: win, ux: 0.7, kind: 'sit' })
     pets.mac2 = zone.add(makePet(memberOf(3), 2, s * 0.9), { ledge: dock, ux: 0.25, kind: 'sit' })
     pets.mac2.facing = -1
+    if (pcWin) pets.pc = zone.add(makePet(memberOf(1), 3, s * 0.9), { ledge: pcWin, ux: 0.3, kind: 'sit' })
+    if (task) { pets.pc2 = zone.add(makePet(memberOf(4), 4, s * 0.85), { ledge: task, ux: 0.84, kind: 'sit' }); pets.pc2.facing = -1 }
   }
   squad()
   onPrefs((k) => { if (k === 'pack') squad() })
@@ -259,7 +271,8 @@ export function deviceCards() {
   return {
     zone,
     cheer(which) {
-      for (const p of which === 'mac' ? [pets.mac, pets.mac2] : [pets.phone]) {
+      const who = { phone: [pets.phone], mac: [pets.mac, pets.mac2], windows: [pets.pc, pets.pc2] }[which] || []
+      for (const p of who) {
         if (!p || p.mode !== Mode.PERCH) continue
         p.kick(0.7)
         if (p.stance === Perch.HANG) p.swingV += 2.4

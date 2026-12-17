@@ -1,16 +1,18 @@
-// The download page: a phone or a Mac (it opens on the one you're on), each button pointing at the newest app,
-// the phone clips playing while you can see them, and Floofs about: on the two device cards, around the phone
-// steps, and living in a little Mac you can play with (see mac-scene.js).
+// The download page: a phone, a Mac or a PC (it opens on the one you're on), each button pointing at the newest app,
+// the phone clips playing while you can see them, and Floofs about: on the three device cards, around the phone
+// steps, and living in a little Mac and a little PC you can play with (see mac-scene.js and win-scene.js).
 import { Act, Mode, calm, clamp, prefs, onPrefs, makePet, packById } from '../world/core.js'
 import { Zone } from '../world/zone.js'
 import { boot, footFloor, $, $$ } from './common.js'
 import { shop } from './shop.js'
 import { count } from './count.js'
 import { macScene, macTiles, deviceCards } from './mac-scene.js'
+import { winScene } from './win-scene.js'
 
 boot()
 footFloor()
 const MAC_PKG = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs\.pkg$/
+const WIN_EXE = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs-Setup\.exe$/
 shop().then((info) => {
   if (!info) return
   if (info.apk && /^download\/[\w.-]+\.apk$/.test(info.apk)) {
@@ -36,19 +38,29 @@ shop().then((info) => {
       $('#mac-sha').hidden = $('#mac-sha-row').hidden = false
     }
   }
+  const pc = info.windows
+  if (pc && WIN_EXE.test(pc.url || '')) {
+    $('#get-win').href = pc.url
+    if (pc.size) $('#get-win-meta').textContent = Math.round(pc.size / 1048576) + ' MB · Windows 10 and 11'
+    if (/^[0-9a-f]{64}$/.test(pc.sha256 || '')) {
+      $('#win-sha').textContent = pc.sha256
+      $('#win-sha').hidden = $('#win-sha-row').hidden = false
+    }
+  }
 })
 // the QR is for people on a computer; on a phone the button is right there
 if (/Android/i.test(navigator.userAgent)) $('#get-qr').hidden = true
 
-// ------------------------------------------------------------------ phone or Mac
-const tabs = { phone: $('#tab-phone'), mac: $('#tab-mac') }
-const panels = { phone: $('#for-phone'), mac: $('#for-mac') }
+// ------------------------------------------------------------------ phone, Mac or PC
+const KINDS = ['phone', 'mac', 'windows']
+const tabs = { phone: $('#tab-phone'), mac: $('#tab-mac'), windows: $('#tab-win') }
+const panels = { phone: $('#for-phone'), mac: $('#for-mac'), windows: $('#for-windows') }
 const cards = deviceCards()
-let shown = null, mac = null, tiles = null
+let shown = null, mac = null, tiles = null, pc = null
 function show(which, byHand) {
   if (shown === which) return
   shown = which
-  for (const k of ['phone', 'mac']) {
+  for (const k of KINDS) {
     const on = k === which
     tabs[k].setAttribute('aria-selected', String(on))
     tabs[k].tabIndex = on ? 0 : -1
@@ -56,6 +68,7 @@ function show(which, byHand) {
   }
   // the little Mac only wakes up once someone looks at it
   if (which === 'mac' && !mac) { mac = macScene(); tiles = macTiles() }
+  if (which === 'windows' && !pc) pc = winScene()
   if (byHand) {
     history.replaceState(null, '', '#' + which)
     if (cards) cards.cheer(which)
@@ -63,19 +76,18 @@ function show(which, byHand) {
 }
 function fromHash() {
   const h = location.hash.slice(1)
-  if (h === 'mac' || h === 'phone') return h
+  if (KINDS.includes(h)) return h
   const el = h && document.getElementById(h)
-  if (el && panels.mac.contains(el)) return 'mac'
-  if (el && panels.phone.contains(el)) return 'phone'
-  return null
+  return (el && KINDS.find((k) => panels[k].contains(el))) || null
 }
 const onAMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2
-show(fromHash() || (onAMac ? 'mac' : 'phone'))
-for (const k of ['phone', 'mac']) tabs[k].addEventListener('click', (e) => { e.preventDefault(); show(k, true) })
+const onAPC = /Windows/i.test(navigator.userAgentData?.platform || '') || /Windows/.test(navigator.userAgent)
+show(fromHash() || (onAMac ? 'mac' : onAPC ? 'windows' : 'phone'))
+for (const k of KINDS) tabs[k].addEventListener('click', (e) => { e.preventDefault(); show(k, true) })
 $('.devs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
   e.preventDefault()
-  const k = shown === 'mac' ? 'phone' : 'mac'
+  const k = KINDS[(KINDS.indexOf(shown) + (e.key === 'ArrowRight' ? 1 : KINDS.length - 1)) % KINDS.length]
   show(k, true)
   tabs[k].focus()
 })
@@ -144,4 +156,8 @@ $('#get').addEventListener('click', () => {
 $('#get-mac').addEventListener('click', () => {
   count('get')
   if (mac) mac.cheer()
+})
+$('#get-win').addEventListener('click', () => {
+  count('get')
+  if (pc) pc.cheer()
 })

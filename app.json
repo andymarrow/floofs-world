@@ -13,5 +13,10 @@
     "url": "https://github.com/andymarrow/thematic/releases/download/mac-1.1.3/Floofs.pkg",
     "size": 147560371,
     "sha256": "10d60387fe3b4cafe90ddd0c9224076d35ef8a63ac439cb01907d53eeadc39da"
+  },
+  "windows": {
+    "version": "1.0.0",
+    "code": 1,
+    "url": "https://github.com/andymarrow/thematic/releases/download/windows-1.0.0/Floofs-Setup.exe"
   }
 }
