@@ -13,6 +13,9 @@ boot()
 footFloor()
 const MAC_PKG = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs\.pkg$/
 const WIN_EXE = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs-Setup\.exe$/
+// Floofs for Windows isn't out yet: the PC tab says it's coming, its install steps stay hidden and PCs open on the
+// phone. When it's out: set this to false, turn #get-win back into the download link and unhide .win-later.
+const WIN_SOON = true
 shop().then((info) => {
   if (!info) return
   if (info.apk && /^download\/[\w.-]+\.apk$/.test(info.apk)) {
@@ -39,7 +42,7 @@ shop().then((info) => {
     }
   }
   const pc = info.windows
-  if (pc && WIN_EXE.test(pc.url || '')) {
+  if (pc && !WIN_SOON && WIN_EXE.test(pc.url || '')) {
     $('#get-win').href = pc.url
     if (pc.size) $('#get-win-meta').textContent = Math.round(pc.size / 1048576) + ' MB · Windows 10 and 11'
     if (/^[0-9a-f]{64}$/.test(pc.sha256 || '')) {
@@ -82,7 +85,7 @@ function fromHash() {
 }
 const onAMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2
 const onAPC = /Windows/i.test(navigator.userAgentData?.platform || '') || /Windows/.test(navigator.userAgent)
-show(fromHash() || (onAMac ? 'mac' : onAPC ? 'windows' : 'phone'))
+show(fromHash() || (onAMac ? 'mac' : onAPC && !WIN_SOON ? 'windows' : 'phone'))
 for (const k of KINDS) tabs[k].addEventListener('click', (e) => { e.preventDefault(); show(k, true) })
 $('.devs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
@@ -158,6 +161,8 @@ $('#get-mac').addEventListener('click', () => {
   if (mac) mac.cheer()
 })
 $('#get-win').addEventListener('click', () => {
+  const b = $('#get-win')
+  if (WIN_SOON) { b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle'); return }
   count('get')
   if (pc) pc.cheer()
 })
