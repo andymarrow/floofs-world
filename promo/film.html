@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>loading</title>
+<style>
+  @font-face { font-family: 'Fredoka'; src: url('../assets/fonts/fredoka_medium.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Fredoka'; src: url('../assets/fonts/fredoka_semibold.woff2') format('woff2'); font-weight: 600 700; }
+  @font-face { font-family: 'Nunito'; src: url('../assets/fonts/nunito_semibold.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Nunito'; src: url('../assets/fonts/nunito_bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Nunito'; src: url('../assets/fonts/nunito_extrabold.woff2') format('woff2'); font-weight: 800 900; }
+  html, body { margin: 0; background: #111; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+  // Same frames every time: a seeded Math.random, set before any of the film's code loads.
+  (function () {
+    let s = 0x2B2235
+    Math.random = function () {
+      s = (s + 0x6D2B79F5) | 0
+      let t = Math.imul(s ^ (s >>> 15), 1 | s)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+  })()
+</script>
+<script type="module">
+  import * as film from './film.js'
+  await Promise.all(['600 100px Fredoka', '500 100px Fredoka', '600 30px Nunito', '700 30px Nunito', '800 30px Nunito'].map((f) => document.fonts.load(f)))
+  await film.ready()
+  const FPS = 60
+  window.film = {
+    fps: FPS,
+    duration: film.DURATION,
+    frames: Math.round(film.DURATION * FPS),
+    sim: (i) => film.simTo(i),
+    goto: (i) => { film.simTo(i); film.render() },
+    cues: film.cues,
+  }
+  document.title = 'ready'
+  // ?play: watch it in real time (from ?t= seconds)
+  const q = new URLSearchParams(location.search)
+  if (q.has('play')) {
+    const from = Number(q.get('t') || 0)
+    film.simTo(Math.round(from * FPS))
+    const t0 = performance.now()
+    const tick = () => {
+      const i = Math.min(window.film.frames - 1, Math.round(from * FPS + (performance.now() - t0) / 1000 * FPS))
+      window.film.goto(i)
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  } else if (q.has('t')) {
+    window.film.goto(Math.round(Number(q.get('t')) * FPS))
+  }
+</script>
+</body>
+</html>
