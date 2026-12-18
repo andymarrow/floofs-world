@@ -25,7 +25,13 @@
     "version": "1.0.0",
     "code": 1,
     "url": "https://github.com/andymarrow/thematic/releases/download/linux-1.0.0/Floofs.AppImage",
+    "size": 71088632,
+    "sha256": "df1c8506a7564baf721bba1cfb98bf2a8de53a0b2c4bb1f6ae55c9d54c1e927b",
     "deb": "https://github.com/andymarrow/thematic/releases/download/linux-1.0.0/Floofs.deb",
-    "rpm": "https://github.com/andymarrow/thematic/releases/download/linux-1.0.0/Floofs.rpm"
+    "deb_size": 74829986,
+    "deb_sha256": "1755277743ec41ef386a58ae1f030330d74f0a769f96050d57eac12d08493fbd",
+    "rpm": "https://github.com/andymarrow/thematic/releases/download/linux-1.0.0/Floofs.rpm",
+    "rpm_size": 77192444,
+    "rpm_sha256": "224970f377eacdc0f1dc71177826e159e89267cc8a4703a4395584d117b94739"
   }
 }
