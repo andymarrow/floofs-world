@@ -1,6 +1,7 @@
-// The download page: a phone, a Mac or a PC (it opens on the one you're on), each button pointing at the newest app,
-// the phone clips playing while you can see them, and Floofs about: on the three device cards, around the phone
-// steps, and living in a little Mac and a little PC you can play with (see mac-scene.js and win-scene.js).
+// The download page: a phone, a Mac, a Windows PC or a Linux PC (it opens on the one you're on), each button pointing
+// at the newest app, the phone clips playing while you can see them, and Floofs about: on the four device cards,
+// around the phone steps, and living in a little Mac, a little PC and a little Linux PC you can play with (see
+// mac-scene.js, win-scene.js and linux-scene.js).
 import { Act, Mode, calm, clamp, prefs, onPrefs, makePet, packById } from '../world/core.js'
 import { Zone } from '../world/zone.js'
 import { boot, footFloor, $, $$ } from './common.js'
@@ -8,11 +9,38 @@ import { shop } from './shop.js'
 import { count } from './count.js'
 import { macScene, macTiles, deviceCards } from './mac-scene.js'
 import { winScene } from './win-scene.js'
+import { linuxScene } from './linux-scene.js'
 
 boot()
 footFloor()
 const MAC_PKG = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs\.pkg$/
 const WIN_EXE = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs-Setup\.exe$/
+const LX_FILE = { any: /\.AppImage$/, deb: /\.deb$/, rpm: /\.rpm$/ }
+const lxOk = (url, kind) => /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/[\w.-]+$/.test(url || '') && LX_FILE[kind].test(url)
+
+// Linux: three files. One big button for the one most people want, and the other two as small links under it.
+// Ubuntu and Mint (and Debian, Pop!_OS, Zorin, elementary) take the .deb, Fedora and openSUSE the .rpm, and any
+// other Linux the AppImage. Only Firefox says which Linux it runs on, so the .deb leads unless it says Fedora or SUSE.
+const LX = {
+  deb: { big: 'Ubuntu and Mint', small: 'Ubuntu or Mint', who: 'Ubuntu, Linux Mint, Debian, Pop!_OS, Zorin and elementary' },
+  rpm: { big: 'Fedora and openSUSE', small: 'Fedora or openSUSE', who: 'Fedora and openSUSE' },
+  any: { small: 'Any other Linux' },
+}
+const lxLead = /Fedora|SUSE|Red Hat/i.test(navigator.userAgent) ? 'rpm' : 'deb'
+const lxLinks = [$('#get-linux'), $('#get-linux-b'), $('#get-linux-c')]
+const lxSize = {}
+function lxShow() {
+  const order = [lxLead, ...['deb', 'rpm', 'any'].filter((k) => k !== lxLead)]
+  const lead = LX[lxLead]
+  lxLinks.forEach((a, i) => { a.dataset.file = order[i] })
+  $('#get-linux-label').textContent = 'Download for ' + lead.big
+  $('#get-linux-meta').textContent = (lxSize[lxLead] ? Math.round(lxSize[lxLead] / 1048576) + ' MB · ' : '') + lead.who
+  lxLinks[1].textContent = LX[order[1]].small
+  lxLinks[2].textContent = LX[order[2]].small
+}
+const lxHref = { deb: lxLinks[0].href, rpm: lxLinks[1].href, any: lxLinks[2].href }
+function lxHrefs() { for (const a of lxLinks) a.href = lxHref[a.dataset.file] }
+if (lxLead !== 'deb') { lxShow(); lxHrefs() }
 shop().then((info) => {
   if (!info) return
   if (info.apk && /^download\/[\w.-]+\.apk$/.test(info.apk)) {
@@ -47,16 +75,32 @@ shop().then((info) => {
       $('#win-sha').hidden = $('#win-sha-row').hidden = false
     }
   }
+  // "linux": { version, code, url (the AppImage), deb, rpm }, and once they're out: size and sha256 for the AppImage,
+  // deb_size, deb_sha256, rpm_size and rpm_sha256 for the other two
+  const lx = info.linux
+  if (lx) {
+    const files = { any: [lx.url, lx.size, lx.sha256], deb: [lx.deb, lx.deb_size, lx.deb_sha256], rpm: [lx.rpm, lx.rpm_size, lx.rpm_sha256] }
+    for (const [k, [url, size, sha]] of Object.entries(files)) {
+      if (!lxOk(url, k)) continue
+      lxHref[k] = url
+      if (size) lxSize[k] = size
+      if (/^[0-9a-f]{64}$/.test(sha || '')) {
+        $('#lx-sha-' + k).textContent = sha
+        $('#lx-sha-' + k).hidden = $('#lx-sha-' + k + '-row').hidden = false
+      }
+    }
+    lxShow(); lxHrefs()
+  }
 })
 // the QR is for people on a computer; on a phone the button is right there
 if (/Android/i.test(navigator.userAgent)) $('#get-qr').hidden = true
 
-// ------------------------------------------------------------------ phone, Mac or PC
-const KINDS = ['phone', 'mac', 'windows']
-const tabs = { phone: $('#tab-phone'), mac: $('#tab-mac'), windows: $('#tab-win') }
-const panels = { phone: $('#for-phone'), mac: $('#for-mac'), windows: $('#for-windows') }
+// ------------------------------------------------------------------ phone, Mac, Windows or Linux
+const KINDS = ['phone', 'mac', 'windows', 'linux']
+const tabs = { phone: $('#tab-phone'), mac: $('#tab-mac'), windows: $('#tab-win'), linux: $('#tab-linux') }
+const panels = { phone: $('#for-phone'), mac: $('#for-mac'), windows: $('#for-windows'), linux: $('#for-linux') }
 const cards = deviceCards()
-let shown = null, mac = null, tiles = null, pc = null
+let shown = null, mac = null, tiles = null, pc = null, lin = null
 function show(which, byHand) {
   if (shown === which) return
   shown = which
@@ -69,6 +113,7 @@ function show(which, byHand) {
   // the little Mac only wakes up once someone looks at it
   if (which === 'mac' && !mac) { mac = macScene(); tiles = macTiles() }
   if (which === 'windows' && !pc) pc = winScene()
+  if (which === 'linux' && !lin) lin = linuxScene()
   if (byHand) {
     history.replaceState(null, '', '#' + which)
     if (cards) cards.cheer(which)
@@ -82,7 +127,9 @@ function fromHash() {
 }
 const onAMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2
 const onAPC = /Windows/i.test(navigator.userAgentData?.platform || '') || /Windows/.test(navigator.userAgent)
-show(fromHash() || (onAMac ? 'mac' : onAPC ? 'windows' : 'phone'))
+// Linux, but not Android, and not an Android tablet asking for the computer version of the page
+const onLinux = (navigator.userAgentData?.platform === 'Linux' || (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent))) && navigator.maxTouchPoints < 2
+show(fromHash() || (onAMac ? 'mac' : onAPC ? 'windows' : onLinux ? 'linux' : 'phone'))
 for (const k of KINDS) tabs[k].addEventListener('click', (e) => { e.preventDefault(); show(k, true) })
 $('.devs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
@@ -160,4 +207,8 @@ $('#get-mac').addEventListener('click', () => {
 $('#get-win').addEventListener('click', () => {
   count('get-win')
   if (pc) pc.cheer()
+})
+for (const a of lxLinks) a.addEventListener('click', () => {
+  count('get-linux')
+  if (lin) lin.cheer()
 })

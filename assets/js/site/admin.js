@@ -1,5 +1,5 @@
 // The admin page, for whoever runs Floofs. Overview: how many people visit, press download for the phone, the
-// Mac or Windows, open Floofs for the first time and keep using it (site_report, insights.sql). Blog: write and
+// Mac, Windows or Linux, open Floofs for the first time and keep using it (site_report, insights.sql). Blog: write and
 // publish posts (blog.sql; assets/js/admin/blog.js). SEO: is the site easy to find (assets/js/admin/seo.js).
 // The server only answers an admin account; this page signs in, asks and draws. It doesn't count itself as a visit.
 import { ready, arrive, signIn, signOut, rpc } from './account.js'
@@ -17,6 +17,7 @@ const KINDS = [
   { id: 'phone', name: 'Phone' },
   { id: 'mac', name: 'Mac' },
   { id: 'windows', name: 'Windows' },
+  { id: 'linux', name: 'Linux' },
 ]
 const EARLIER = { id: 'any', name: 'Earlier' }   // presses from before the buttons were told apart
 const PAGES = {
@@ -47,17 +48,18 @@ const when = (b) => b.from === b.to ? fmt.format(day(b.from)) : fmt.format(day(b
 
 // ------------------------------------------------------------------ loading
 async function files_() {
-  // how many times the Mac and Windows installers were downloaded from GitHub, ever
+  // how many times the Mac, Windows and Linux downloads were taken from GitHub, ever
   const key = 'floofs.adminFiles'
   try {
     const c = JSON.parse(sessionStorage.getItem(key) || 'null')
     if (c && Date.now() - c.at < 10 * 60 * 1000) return c.n
     const res = await fetch('https://api.github.com/repos/andymarrow/thematic/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
     if (!res.ok) return null
-    const n = { mac: 0, windows: 0 }
+    const n = { mac: 0, windows: 0, linux: 0 }
     for (const r of await res.json()) for (const a of r.assets || []) {
       if (/\.(pkg|dmg)$/i.test(a.name)) n.mac += a.download_count || 0
       else if (/\.exe$/i.test(a.name)) n.windows += a.download_count || 0
+      else if (/\.(AppImage|deb|rpm)$/i.test(a.name)) n.linux += a.download_count || 0
     }
     sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), n }))
     return n

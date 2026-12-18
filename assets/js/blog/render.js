@@ -122,7 +122,7 @@ ${head.some((h) => h.trim()) ? `<thead><tr>${head.map((h) => `<th scope="col">${
 }
 
 function cta(text) {
-  return `<aside class="bl-cta"><div><p class="bl-cta-t">${inline(text || 'Tiny friends for your phone, Mac and PC')}</p><p class="bl-cta-s">Free on Android, Mac and Windows.</p></div><a class="btn btn--accent" href="/download">Get Floofs</a></aside>`
+  return `<aside class="bl-cta"><div><p class="bl-cta-t">${inline(text || 'Tiny friends for your phone, Mac and PC')}</p><p class="bl-cta-s">Free on Android, Mac, Windows and Linux.</p></div><a class="btn btn--accent" href="/download">Get Floofs</a></aside>`
 }
 
 // ------------------------------------------------------------------ the page around it
@@ -147,7 +147,7 @@ const FOOTER = `<footer class="foot" id="foot">
   <div class="foot-floor" id="floor" aria-hidden="true"></div>
   <div class="wrap">
     <div class="foot-row"><p class="foot-logo">floofs</p><nav class="foot-links" aria-label="Footer"><a href="/#squads">Squads</a><a href="/#care">Care</a><a href="/#collect">Collect</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><a href="/download">Download</a></nav></div>
-    <div class="foot-small"><span>For Android phones, Macs and Windows PCs. Made with a lot of love.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
+    <div class="foot-small"><span>For Android phones, Macs, Windows and Linux PCs. Made with a lot of love.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
   </div>
 </footer>`
 
@@ -293,7 +293,7 @@ ${cta('Tiny friends for your phone, Mac and PC')}
   }
   return doc({
     title: 'The Floofs blog: desktop pets, phone pets and more', url: SITE + '/blog',
-    description: 'Guides, lists and honest comparisons of desktop pets and virtual pet apps for Android, Mac and Windows, from the people who make Floofs.',
+    description: 'Guides, lists and honest comparisons of desktop pets and virtual pet apps for Android, Mac, Windows and Linux, from the people who make Floofs.',
     body, jsonld,
   })
 }
@@ -346,18 +346,18 @@ export function llmsTXT(posts, app = {}) {
   const lines = [
     '# Floofs',
     '',
-    '> Floofs puts tiny hand-drawn animals on your screen. On an Android phone they live on the status bar, app icons and home screen; on a Mac they live on the menu bar, Dock and windows; on a Windows PC they live on the taskbar and windows. They nap, play, react when you touch them and keep each other company. Free to download; $4.99 once unlocks every squad, outfit, move and look. No ads, no subscription.',
+    '> Floofs puts tiny hand-drawn animals on your screen. On an Android phone they live on the status bar, app icons and home screen; on a Mac they live on the menu bar, Dock and windows; on a Windows PC they live on the taskbar and windows; on a Linux PC they live on the panel and windows. They nap, play, react when you touch them and keep each other company. Free to download; $4.99 once unlocks every squad, outfit, move and look. No ads, no subscription.',
     '',
     'Made by one independent developer. Original characters only.',
     '',
     '## Get it',
     '',
-    `- [Download for Android, Mac or Windows](${SITE}/download): Android 8 or newer${app.version ? ` (version ${app.version})` : ''}; macOS 11 or newer, Apple chip or Intel${app.mac && app.mac.version ? ` (version ${app.mac.version})` : ''}; Windows 10 and 11${app.windows && app.windows.version ? ` (version ${app.windows.version})` : ''}.`,
+    `- [Download for Android, Mac, Windows or Linux](${SITE}/download): Android 8 or newer${app.version ? ` (version ${app.version})` : ''}; macOS 11 or newer, Apple chip or Intel${app.mac && app.mac.version ? ` (version ${app.mac.version})` : ''}; Windows 10 and 11${app.windows && app.windows.version ? ` (version ${app.windows.version})` : ''}; 64-bit Linux: Ubuntu, Linux Mint, Debian, Fedora, openSUSE and others${app.linux && app.linux.version ? ` (version ${app.linux.version})` : ''}.`,
     `- [Pricing](${SITE}/pricing): free, or $4.99 once for everything. Boxes of creatures are never sold.`,
     '',
     '## Facts',
     '',
-    '- Platforms: Android phones, Macs, Windows PCs.',
+    '- Platforms: Android phones, Macs, Windows PCs, Linux PCs.',
     '- What it is: a desktop pet and phone pet app; small animal characters that live around the edges of your screen.',
     '- Price: free download; one $4.99 purchase unlocks everything, on every device signed in with the same Google account.',
     '- No ads, no subscription. An account is optional (Google sign-in) and is only needed to collect, trade and battle creatures with friends.',

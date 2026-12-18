@@ -1,13 +1,13 @@
 /* The admin page (admin.html): flat cards, one period switch, quiet axes. Colours: phone aqua, Mac orange,
-   Windows blue (checked for colour blindness on every look), visits violet. */
+   Windows blue, Linux magenta (checked for colour blindness on every look), visits violet. */
 .ad {
-  --v-phone: #00b894; --v-mac: #f47230; --v-windows: #257de0; --v-any: #9a93a3; --v-visits: #6a4ce2;
+  --v-phone: #00b894; --v-mac: #f47230; --v-windows: #257de0; --v-linux: #c2409a; --v-any: #9a93a3; --v-visits: #6a4ce2;
   --v-rank: color-mix(in srgb, var(--v-visits) 12%, var(--card));
   min-height: 100vh; background: var(--bg); color: var(--ink);
   font-family: var(--f-text); font-weight: var(--text-w);
 }
 [data-look="arcade"] .ad, [data-look="street"] .ad {
-  --v-phone: #00a888; --v-mac: #e76624; --v-windows: #338ced; --v-any: #6f6a78; --v-visits: #9887ef;
+  --v-phone: #00a888; --v-mac: #e76624; --v-windows: #338ced; --v-linux: #e070b4; --v-any: #6f6a78; --v-visits: #9887ef;
   --v-rank: color-mix(in srgb, var(--v-visits) 20%, var(--card));
 }
 

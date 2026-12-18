@@ -14,7 +14,7 @@ function from() {
   } catch { return '' }
 }
 
-/** One count for `page` ('index', 'download'… 'get-phone', 'get-mac' or 'get-win' for a download button, 'checkout' on the way to pay). */
+/** One count for `page` ('index', 'download'… 'get-phone', 'get-mac', 'get-win' or 'get-linux' for a download button, 'checkout' on the way to pay). */
 export function count(page, fresh = false) {
   try {
     if (off()) return

@@ -91,9 +91,27 @@ Privacy & Security, Open Anyway → Installer → Floofs opens by itself from Ap
 screens like the phone steps. Mac-only things (rub, typing buddy, nap when you're away) as three small live tiles.
 Real Mac app screens (from MacScreensTest) in flat window frames for "Then the fun starts".
 
+## Download page: Linux (2026-12-18)
+
+A fourth card, Linux, beside Phone, Mac and Windows PC, with the same build as the Windows tab: one button, a live
+laptop, three drawn steps, the app's own screens, what Floofs sees, and help.
+
+| Reference | Principle taken | Where it shows up |
+|---|---|---|
+| code.visualstudio.com/download | One button per system names the file most people want ("Debian, Ubuntu"); the others are small quiet links under it | "Download for Ubuntu and Mint" (the .deb); under it "Fedora or openSUSE" and "Any other Linux" as small links with an arrow |
+| obsidian.md/download | The page guesses your system and leads with one big button | Linux visitors open on the Linux card; Firefox on Fedora or openSUSE gets the Fedora file as the big button |
+| Pinterest "cute linux desktop setup", "linux desktop pet"; the Linux research in the app repo (docs/linux/brief.md) | Linux desktops are personal; Mint and KDE keep a panel along the bottom with the menu at the left and the clock at the right | The laptop: soft green hills, a dark neutral panel (menu button, launchers, open windows, a paw, Wi-Fi, sound, battery, clock), round window buttons; no system's logo or colours |
+| Dribbble "Breeze icons", KDE Plasma panel | Flat, quiet icons; the open windows marked with a short line | The panel's icons, the same flat set as the Windows taskbar |
+
+Words: systems by the names people know, never file types; "the Floofs file", "panel", "app menu", "computer's
+password". The steps: open the file from Downloads → Install (password if asked) → pick Floofs in the app menu. One
+line for the "Any other Linux" file: Properties, allow it to run as a program, open it. Clicks on any of the three
+count as `get-linux`; on /admin Linux is magenta (#c2409a, #e070b4 on the dark looks), checked with the palette
+validator against the other three.
+
 ## The admin page (`/admin`)
 
-For whoever runs Floofs: how many people visit the site, press download for the phone, the Mac or Windows,
+For whoever runs Floofs: how many people visit the site, press download for the phone, the Mac, Windows or Linux,
 open Floofs for the first time, and keep using it. Only an admin account sees numbers; the server checks.
 
 | Reference | Principle we took | Where |
@@ -103,7 +121,7 @@ open Floofs for the first time, and keep using it. Only an admin account sees nu
 | Dribbble: "Modern Dashboard Inspiration", Website overview | Ranked lists with the number on the right and a faint bar behind | Pages and Came from |
 | Dribbble: Gotics, "Dashboard design - light mode" | Flat white cards, thin borders, lots of room, no icons needed | Every card; no gradients, glows or shadows |
 
-Colours: phone aqua, Mac orange, Windows blue (checked for colour blindness on all four looks); visits violet.
+Colours: phone aqua, Mac orange, Windows blue, Linux magenta (checked for colour blindness on all four looks); visits violet.
 Each chart has a Table view, and the per-platform cards carry the numbers in words.
 
 ## The blog (`/blog`) and how it's found

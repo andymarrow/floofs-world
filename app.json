@@ -20,5 +20,12 @@
     "url": "https://github.com/andymarrow/thematic/releases/download/windows-1.0.0/Floofs-Setup.exe",
     "size": 56990839,
     "sha256": "d3df47ecdc776a927e20422debedb2bb71b8b3914b1f13b432dd86b88708c8a3"
+  },
+  "linux": {
+    "version": "1.0.0",
+    "code": 1,
+    "url": "https://github.com/andymarrow/thematic/releases/download/linux-1.0.0/Floofs-x86_64.AppImage",
+    "deb": "https://github.com/andymarrow/thematic/releases/download/linux-1.0.0/floofs_1.0.0_amd64.deb",
+    "rpm": "https://github.com/andymarrow/thematic/releases/download/linux-1.0.0/floofs-1.0.0-1.x86_64.rpm"
   }
 }

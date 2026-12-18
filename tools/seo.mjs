@@ -15,8 +15,8 @@ const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'Floofs', ur
 const APP = {
   '@type': 'SoftwareApplication', '@id': SITE + '/#app', name: 'Floofs',
   applicationCategory: 'EntertainmentApplication',
-  operatingSystem: 'Android 8.0 or later, macOS 11 or later, Windows 10, Windows 11',
-  description: 'Tiny hand-drawn animals that live on your screen: on an Android phone\'s status bar and home screen, a Mac\'s menu bar, Dock and windows, and a Windows PC\'s taskbar and windows.',
+  operatingSystem: 'Android 8.0 or later, macOS 11 or later, Windows 10, Windows 11, Linux',
+  description: 'Tiny hand-drawn animals that live on your screen: on an Android phone\'s status bar and home screen, a Mac\'s menu bar, Dock and windows, a Windows PC\'s taskbar and windows, and a Linux PC\'s panel and windows.',
   url: SITE + '/', downloadUrl: SITE + '/download', image: SITE + '/assets/img/og.png',
   offers: [
     { '@type': 'Offer', name: 'Floofs', price: '0', priceCurrency: 'USD' },
@@ -29,12 +29,12 @@ const PAGES = {
   'index.html': {
     url: SITE + '/',
     title: 'Floofs — cute desktop pets for your phone, Mac and PC',
-    description: 'Tiny hand-drawn animals that live on your screen. They nap on your clock, hang off your battery and ride your windows. Free for Android, Mac and Windows.',
+    description: 'Tiny hand-drawn animals that live on your screen. They nap on your clock, hang off your battery and ride your windows. Free for Android, Mac, Windows and Linux.',
     ld: () => [ORG, { '@type': 'WebSite', '@id': SITE + '/#site', name: 'Floofs', url: SITE + '/', publisher: { '@id': SITE + '/#org' }, inLanguage: 'en' }, APP],
   },
   'download.html': {
     url: SITE + '/download',
-    title: 'Download Floofs for Android, Mac or Windows — free',
+    title: 'Download Floofs for Android, Mac, Windows or Linux — free',
     ld: (faq) => [ORG, { ...APP, softwareVersion: app.version }, ...faq],
   },
   'pricing.html': {

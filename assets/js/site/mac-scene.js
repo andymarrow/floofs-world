@@ -243,7 +243,7 @@ export function macTiles() {
   return { zone }
 }
 
-// ------------------------------------------------------------------ the three device cards
+// ------------------------------------------------------------------ the four device cards
 export function deviceCards() {
   const host = $('.devs')
   if (!host) return null
@@ -253,6 +253,8 @@ export function deviceCards() {
   const win = zone.ledge($('.dm-win'), { inset: 8 })
   const pcWin = $('.dw-win') && zone.ledge($('.dw-win'), { inset: 8 })
   const task = $('.dw-task') && zone.ledge($('.dw-task'), { inset: 6 })
+  const lxWin = $('.dl-win') && zone.ledge($('.dl-win'), { inset: 8 })
+  const lxPanel = $('.dl-panel') && zone.ledge($('.dl-panel'), { inset: 4 })
   const pets = {}
   function squad() {
     for (const p of zone.pets.slice()) zone.remove(p)
@@ -263,6 +265,8 @@ export function deviceCards() {
     pets.mac2.facing = -1
     if (pcWin) pets.pc = zone.add(makePet(memberOf(1), 3, s * 0.9), { ledge: pcWin, ux: 0.3, kind: 'sit' })
     if (task) { pets.pc2 = zone.add(makePet(memberOf(4), 4, s * 0.85), { ledge: task, ux: 0.84, kind: 'sit' }); pets.pc2.facing = -1 }
+    if (lxWin) pets.lx = zone.add(makePet(memberOf(5), 5, s * 0.9), { ledge: lxWin, ux: 0.62, kind: 'sit' })
+    if (lxPanel) pets.lx2 = zone.add(makePet(memberOf(6), 6, s * 0.8), { ledge: lxPanel, ux: 0.12, kind: 'sit' })
   }
   squad()
   onPrefs((k) => { if (k === 'pack') squad() })
@@ -271,7 +275,7 @@ export function deviceCards() {
   return {
     zone,
     cheer(which) {
-      const who = { phone: [pets.phone], mac: [pets.mac, pets.mac2], windows: [pets.pc, pets.pc2] }[which] || []
+      const who = { phone: [pets.phone], mac: [pets.mac, pets.mac2], windows: [pets.pc, pets.pc2], linux: [pets.lx, pets.lx2] }[which] || []
       for (const p of who) {
         if (!p || p.mode !== Mode.PERCH) continue
         p.kick(0.7)

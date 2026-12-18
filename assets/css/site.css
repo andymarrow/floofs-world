@@ -928,9 +928,9 @@ section { position: relative; }
 ::view-transition-new(root) { animation: ripple .75s cubic-bezier(.7, 0, .2, 1) both; }
 @keyframes ripple { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); } to { clip-path: circle(var(--vr, 150vmax) at var(--vx, 50%) var(--vy, 50%)); } }
 
-/* ------------------------------------------------------------------ download: phone, Mac or PC */
+/* ------------------------------------------------------------------ download: phone, Mac, Windows or Linux */
 .get-sub { margin-bottom: 30px !important; }
-.devs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0 0 clamp(44px, 6vh, 64px); }
+.devs { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0 0 clamp(44px, 6vh, 64px); }
 .dev { position: relative; display: grid; grid-template-rows: auto 1fr; justify-items: center; gap: 14px; padding: 20px 14px 0; overflow: hidden; text-align: center; border: var(--bw) solid var(--bc); border-radius: var(--r-md); background: var(--card); color: inherit; text-decoration: none; transition: border-color .2s ease; }
 .dev:hover { border-color: var(--faint); }
 .dev[aria-selected="true"] { border-color: var(--accent); outline: 1.5px solid var(--accent); outline-offset: -2px; }
@@ -949,22 +949,33 @@ section { position: relative; }
 .dp-icons i:nth-child(3n+2) { background: var(--peach); } .dp-icons i:nth-child(4n+3) { background: var(--mint); } .dp-icons i:nth-child(5n+4) { background: var(--lilac); }
 /* the little Mac: whole, sitting on the card's floor */
 .dm { display: block; margin-bottom: 16px; }
-.dm-scr { position: relative; display: block; width: 196px; height: 118px; margin: 0 auto; overflow: hidden; border: 5px solid #17131C; border-bottom-width: 7px; border-radius: 11px 11px 2px 2px; background: #CFDDF0; }
-.dm-bar { position: absolute; inset: 0 0 auto; height: 9px; background: #EEF0F3; }
-.dm-bar b { position: absolute; top: 0; left: 50%; width: 30px; height: 9px; margin-left: -15px; border-radius: 0 0 4px 4px; background: #17131C; }
-.dm-win { position: absolute; top: 44px; left: 24px; width: 96px; height: 34px; border-radius: 5px 5px 0 0; background: #FBFAF7; border-top: 8px solid #EFEBE5; }
-.dm-dock { position: absolute; bottom: 6px; left: 50%; display: flex; gap: 4px; padding: 3px; margin-left: -50px; width: 100px; border-radius: 6px; background: #F4F2EF; }
+.dm-scr { position: relative; display: block; width: 172px; height: 104px; margin: 0 auto; overflow: hidden; border: 4px solid #17131C; border-bottom-width: 6px; border-radius: 10px 10px 2px 2px; background: #CFDDF0; }
+.dm-bar { position: absolute; inset: 0 0 auto; height: 8px; background: #EEF0F3; }
+.dm-bar b { position: absolute; top: 0; left: 50%; width: 26px; height: 8px; margin-left: -13px; border-radius: 0 0 4px 4px; background: #17131C; }
+.dm-win { position: absolute; top: 38px; left: 21px; width: 84px; height: 30px; border-radius: 5px 5px 0 0; background: #FBFAF7; border-top: 7px solid #EFEBE5; }
+.dm-dock { position: absolute; bottom: 5px; left: 50%; display: flex; gap: 3px; padding: 3px; margin-left: -44px; width: 88px; border-radius: 6px; background: #F4F2EF; }
 .dm-dock i { flex: 1; aspect-ratio: 1; border-radius: 3px; background: var(--sky); }
 .dm-dock i:nth-child(2) { background: var(--mint); } .dm-dock i:nth-child(3) { background: var(--peach); } .dm-dock i:nth-child(4) { background: var(--hi); } .dm-dock i:nth-child(5) { background: var(--accent); } .dm-dock i:nth-child(6) { background: var(--lilac); }
-.dm-base { display: block; width: 224px; height: 7px; margin: 0 auto; border-radius: 0 0 7px 7px; background: #CFC9C1; }
+.dm-base { display: block; width: 196px; height: 7px; margin: 0 auto; border-radius: 0 0 7px 7px; background: #CFC9C1; }
 /* the little PC: a window, and a taskbar with the icons in the middle and the clock at the right */
 .dw-scr { border-radius: 9px 9px 2px 2px; background: #D3DEEC; }
-.dw-win { position: absolute; top: 24px; left: 22px; width: 104px; height: 50px; border-radius: 5px 5px 0 0; background: #FFFFFF; border-top: 9px solid #EFEDEA; }
-.dw-win::after { content: ''; position: absolute; top: -9px; right: 3px; width: 22px; height: 9px; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8'%3E%3Cpath d='M1 4h4M9 2h4v4H9zM17 2l4 4M21 2l-4 4' fill='none' stroke='%236E6478' stroke-width='1'/%3E%3C/svg%3E"); }
-.dw-task { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 3px; height: 14px; background: #F3F2F0; }
-.dw-task i { width: 8px; height: 8px; border-radius: 2px; background: var(--sky); }
+.dw-win { position: absolute; top: 21px; left: 19px; width: 92px; height: 44px; border-radius: 5px 5px 0 0; background: #FFFFFF; border-top: 8px solid #EFEDEA; }
+.dw-win::after { content: ''; position: absolute; top: -8px; right: 3px; width: 20px; height: 8px; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8'%3E%3Cpath d='M1 4h4M9 2h4v4H9zM17 2l4 4M21 2l-4 4' fill='none' stroke='%236E6478' stroke-width='1'/%3E%3C/svg%3E"); }
+.dw-task { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 3px; height: 12px; background: #F3F2F0; }
+.dw-task i { width: 7px; height: 7px; border-radius: 2px; background: var(--sky); }
 .dw-task i:first-child { background: #5F6E86; } .dw-task i:nth-child(2) { background: var(--hi); } .dw-task i:nth-child(4) { background: var(--mint); } .dw-task i:nth-child(5) { background: var(--accent); }
-.dw-task b { position: absolute; top: 3px; right: 6px; width: 15px; height: 8px; border-top: 2px solid #2B2235; border-bottom: 2px solid #9A93A3; }
+.dw-task b { position: absolute; top: 2.5px; right: 5px; width: 13px; height: 7px; border-top: 2px solid #2B2235; border-bottom: 2px solid #9A93A3; }
+/* the little Linux PC: green hills, a window, and a dark panel with the menu button at the left and the clock at the right */
+.dl-scr { background: #DCE6DE; }
+.dl-hill { position: absolute; left: -24%; bottom: -34%; width: 92%; height: 80%; border-radius: 50%; background: #C8DACD; }
+.dl-win { position: absolute; top: 28%; left: 36%; width: 52%; height: 38%; overflow: hidden; border-radius: 4px 4px 0 0; background: #FFFFFF; }
+.dl-win::before { content: ''; position: absolute; inset: 0 0 auto; height: 22%; background: #EEECEF; }
+.dl-win::after { content: ''; position: absolute; top: 5%; right: 3%; height: 12%; aspect-ratio: 1; border-radius: 50%; background: #4A4352; }
+.dl-panel { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 3%; height: 13%; padding: 0 3%; background: #34303A; }
+.dl-panel b { height: 66%; aspect-ratio: 1; border-radius: 25%; background: #E9E6EE; }
+.dl-panel i { height: 52%; aspect-ratio: 1; border-radius: 25%; background: var(--hi); }
+.dl-panel i:nth-of-type(2) { background: var(--sky); } .dl-panel i:nth-of-type(3) { background: var(--accent); }
+.dl-panel u { margin-left: auto; width: 15%; height: 32%; border-radius: 1px; background: #E9E6EE; }
 .dev-panel { position: relative; }
 .dev-panel .get-hero { align-items: start; }
 .dev-panel .get-main { padding-top: 8px; }
@@ -1153,12 +1164,100 @@ section { position: relative; }
 .ws-bar--win { gap: 0; padding: 0 0 0 2.6cqw; background: #F3F2F0; font-size: 2.3cqw; }
 .ws-frame .ws-bar--win img { width: 3.4cqw; height: 3.4cqw; border-radius: .8cqw; }
 
-@media (max-width: 860px) {
+/* Linux's window buttons: three small round ones on the right of a title bar, the title in the middle */
+.lx-ctl { display: flex; align-items: center; gap: .5em; margin-left: auto; }
+.lx-ctl b { position: relative; width: 1.3em; aspect-ratio: 1; border-radius: 50%; background: #DEDAE2; }
+.lx-ctl b::before, .lx-ctl b::after { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: #4A4352; }
+.lx-ctl b:first-child::before { width: .5em; height: max(1px, .1em); }
+.lx-ctl b:nth-child(2)::before { width: .42em; height: .42em; border: max(1px, .1em) solid #4A4352; background: none; }
+.lx-ctl b:last-child { background: #4A4352; }
+.lx-ctl b:last-child::before, .lx-ctl b:last-child::after { width: .6em; height: max(1px, .1em); background: #FFFFFF; rotate: 45deg; }
+.lx-ctl b:last-child::after { rotate: -45deg; }
+
+/* the Linux laptop: flat, with green hills, two windows, a panel along the bottom, and Floofs living on it */
+.lx-scr { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: .5cqw .5cqw .3cqw .3cqw; background: #DCE6DE; color: #1F1F1F; font: 400 1.2cqw/1 system-ui, 'Segoe UI', -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
+.lx-wall i { position: absolute; border-radius: 50%; }
+.lx-wall i:first-child { left: -18cqw; top: 31cqw; width: 72cqw; height: 42cqw; background: #CCDCD1; }
+.lx-wall i:last-child { right: -22cqw; top: 24cqw; width: 70cqw; height: 46cqw; background: #BED2C4; }
+.lx-win { position: absolute; z-index: 2; overflow: hidden; border: 1px solid rgba(43, 34, 53, .12); border-radius: .9cqw .9cqw .5cqw .5cqw; background: #FFFFFF; }
+.lx-wbar { position: relative; display: flex; align-items: center; height: 2.8cqw; padding: 0 .8cqw; background: #EEECEF; color: #4A4352; font-size: 1.1cqw; font-weight: 600; cursor: grab; touch-action: none; }
+.lx-wbar:active { cursor: grabbing; }
+.lx-wbar > span:first-child { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
+.lx-pad { display: grid; gap: .55cqw; padding: 1.7cqw 1.8cqw 2cqw; color: #2B2235; font-size: 1.4cqw; line-height: 1.25; }
+.lx-h { font-weight: 700; }
+.lx-pad .mb-caret { background: #2B2235; }
+.lx-photo { position: relative; height: 15cqw; overflow: hidden; background: #CFE6F7; }
+.lx-sun { position: absolute; top: 2.2cqw; right: 4.2cqw; width: 3cqw; aspect-ratio: 1; border-radius: 50%; background: #FFD24D; }
+.lx-peak { position: absolute; bottom: 3.8cqw; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.lx-peak--a { left: 1.6cqw; width: 19cqw; height: 9.4cqw; background: #A9B8E2; }
+.lx-peak--b { left: 12cqw; width: 16cqw; height: 6.6cqw; background: #8C9DD3; }
+.lx-lake { position: absolute; left: 0; right: 0; bottom: 0; height: 3.8cqw; background: #7FC4EC; }
+.lx-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; height: 4.6cqw; padding: 0 1.3cqw 0 1.1cqw; background: #34303A; color: #F3F1F5; }
+.lx-apps { display: flex; align-items: center; gap: .3cqw; }
+.lx-apps i { position: relative; display: grid; place-items: center; width: 3.5cqw; height: 3.5cqw; border-radius: .7cqw; }
+.lx-apps svg { width: 2.3cqw; height: auto; }
+.lx-apps .lx-menu { background: #4B4653; }
+.lx-apps .lx-menu svg { width: 1.9cqw; }
+.lx-apps .on::after { content: ''; position: absolute; bottom: .1cqw; left: 50%; width: 1.2cqw; height: .26cqw; margin-left: -.6cqw; border-radius: .2cqw; background: #B8AFC0; }
+.lx-sep { width: 1px; height: 2.4cqw; margin: 0 .6cqw; background: #5A5462; }
+.lx-tray { display: flex; align-items: center; gap: 1.05cqw; }
+.lx-paw { width: 1.6cqw; height: auto; cursor: pointer; }
+.lx-wifi { width: 1.5cqw; height: auto; }
+.lx-vol { width: 1.6cqw; height: auto; }
+.lx-batt i { position: relative; display: block; width: 2.3cqw; height: 1.15cqw; border: .12cqw solid currentColor; border-radius: .32cqw; }
+.lx-batt i::after { content: ''; position: absolute; inset: .14cqw .5cqw .14cqw .14cqw; border-radius: .12cqw; background: currentColor; }
+.lx-clock { margin-left: .3cqw; font-size: 1.25cqw; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* the Linux download: one big button, and the other two as quiet links under it */
+.plain .lx-alt { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0; color: var(--soft); }
+.plain .lx-alt a { color: inherit; }
+.lx-alt a::after { content: '↓'; display: inline-block; margin-left: 5px; text-decoration: none; }
+.plain .lx-any { margin: 22px 0 0; }
+
+/* the Linux install steps: a file in Downloads, the software app, the app menu */
+@media (min-width: 641px) { .shots--lx { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.scr--lx { align-items: center; justify-content: center; padding: 12px; background: #DCE6DE; color: #1F1F1F; font: 400 11px/1.35 system-ui, 'Segoe UI', -apple-system, sans-serif; }
+.lxw { display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 1px solid rgba(43, 34, 53, .14); border-radius: .9em .9em .6em .6em; background: #FFFFFF; }
+.lxw-bar { position: relative; display: flex; align-items: center; height: 2.6em; padding: 0 .7em; background: #EEECEF; color: #4A4352; font-weight: 600; }
+.lxw-bar > span:first-child { position: absolute; left: 0; right: 0; text-align: center; }
+.lxf { display: grid; grid-template-columns: max-content minmax(0, 1fr); min-height: 15em; }
+.lxf-side { display: flex; flex-direction: column; gap: .2em; padding: .7em .45em; background: #F5F4F6; }
+.lxf-side span { padding: .35em .55em; border-radius: .45em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lxf-side .on { background: #E2DEE6; font-weight: 600; }
+.lxf-main { display: flex; align-items: flex-start; justify-content: center; padding: 1.1em .6em; }
+.lxf-file { display: grid; justify-items: center; gap: .45em; padding: .5em .7em; border-radius: .5em; }
+.lxf-file i { display: grid; place-items: center; width: 3.4em; height: 4.2em; border: 1px solid #DAD5E0; border-radius: .35em; background: #F6F4F8; }
+.lxf-file img { width: 2.2em; height: 2.2em; border-radius: .45em; }
+.lxs { display: flex; flex-direction: column; align-items: center; gap: .45em; padding: 2em 1em 1.9em; text-align: center; }
+.lxs img { width: 4em; height: 4em; border-radius: .8em; }
+.lxs-t { font-size: 1.3em; font-weight: 700; }
+.lxs-s { color: #6E6478; font-size: .9em; }
+.lxs-b { margin-top: .6em; padding: .5em 2.2em; border-radius: .5em; background: #2F6FD0; color: #FFFFFF; font-weight: 600; }
+.scr--lxm { position: relative; display: block; padding: 0; }
+.lxm { position: absolute; left: 7%; bottom: 14%; width: 76%; display: flex; flex-direction: column; gap: .5em; padding: .8em; border-radius: .9em; background: #34303A; color: #F3F1F5; }
+.lxm-find { display: flex; align-items: center; padding: .55em .75em; border-radius: .55em; background: #4B4653; font-weight: 600; }
+.lxm-find svg { width: 1.1em; height: 1.1em; margin-right: .5em; }
+.lxm .mb-caret { width: 1px; height: 1.15em; margin-left: 1px; vertical-align: middle; background: #F3F1F5; }
+.lxm-row { display: flex; align-items: center; gap: .6em; padding: .45em .6em; border-radius: .55em; font-weight: 600; }
+.lxm-row img { width: 2em; height: 2em; border-radius: .45em; }
+.lxm-panel { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .55em; height: 9%; padding: 0 .6em; background: #34303A; }
+.lxm-panel b { height: 66%; aspect-ratio: 1; border-radius: 25%; background: #E9E6EE; }
+.lxm-panel i { height: 50%; aspect-ratio: 1; border-radius: 25%; background: var(--hi); }
+.lxm-panel i:nth-of-type(2) { background: var(--sky); } .lxm-panel i:nth-of-type(3) { background: var(--accent); }
+.lxm-panel u { margin-left: auto; width: 16%; height: 30%; border-radius: 1px; background: #E9E6EE; }
+
+/* then the fun starts, on Linux: the same screens in a Linux window */
+.ws-frame--lx { border-radius: 2.4cqw 2.4cqw 1.6cqw 1.6cqw; }
+.ws-bar--lx { position: relative; gap: 0; padding: 0 2.2cqw; background: #EEECEF; color: #4A4352; font-size: 2.3cqw; font-weight: 600; }
+.ws-bar--lx > span:first-child { position: absolute; left: 0; right: 0; text-align: center; }
+
+@media (max-width: 1040px) {
   .dev { padding: 18px 10px 0; gap: 12px; }
   .dm-scr { width: 142px; height: 86px; border-width: 4px; border-bottom-width: 5px; }
+  .dm-bar { height: 7px; } .dm-bar b { width: 22px; height: 7px; margin-left: -11px; }
   .dm-base { width: 162px; height: 6px; }
   .dm-win { top: 34px; left: 14px; width: 70px; height: 24px; border-top-width: 6px; }
-  .dm-dock { width: 76px; margin-left: -38px; gap: 3px; padding: 2px; }
+  .dm-dock { bottom: 4px; width: 76px; margin-left: -38px; gap: 3px; padding: 2px; }
   .dw-win { top: 17px; left: 15px; width: 76px; height: 36px; border-top-width: 7px; }
   .dw-win::after { top: -7px; width: 17px; height: 7px; }
   .dw-task { height: 11px; gap: 2px; }
@@ -1166,6 +1265,9 @@ section { position: relative; }
   .dw-task b { top: 2.5px; right: 4px; width: 11px; height: 6px; border-width: 1.5px; }
   .dp { width: 78px; height: 104px; border-width: 4px; padding: 7px 6px 0; }
   .dp-icons { margin-top: 22px; gap: 5px; }
+}
+@media (max-width: 860px) {
+  .devs { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
   .tiles { grid-template-columns: 1fr 1fr; }
   .tiles .tile-mac:last-child { grid-column: 1 / -1; }
   .tiles .tile-mac:last-child .tm-stage { aspect-ratio: 8 / 3; }
@@ -1195,6 +1297,8 @@ section { position: relative; }
   .mb-lid { margin: 0 3%; }
   .scr--mac { font-size: 7.4px; padding: 7px; }
   .scr--win { font-size: 7.4px; padding: 7px; }
+  .scr--lx { font-size: 7.4px; padding: 7px; }
+  .lx-get .btn--lg { max-width: 100%; padding: 12px 24px; font-size: 18px; line-height: 1.2; white-space: normal; text-align: center; }
   .tiles { grid-template-columns: 1fr; gap: 26px; }
   .tiles .tile-mac:last-child .tm-stage, .tm-stage { aspect-ratio: 16 / 9; }
   .wins { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; gap: 14px; margin: 18px -20px 0; padding: 0 20px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
