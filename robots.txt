@@ -1,0 +1,9 @@
+# Floofs World. Everyone is welcome to read the site: search engines and AI assistants alike.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /pay
+Disallow: /thanks
+Disallow: /api/
+
+Sitemap: https://floofs-world.miheretab.space/sitemap.xml

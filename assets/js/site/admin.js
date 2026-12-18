@@ -1,7 +1,10 @@
-// The admin page: how many people visit, press download for the phone, the Mac or Windows, open Floofs for the
-// first time and keep using it. The numbers come from site_report (insights.sql in the app repo), which only
-// answers an admin account; this page signs in, asks, and draws. It doesn't count itself as a visit.
+// The admin page, for whoever runs Floofs. Overview: how many people visit, press download for the phone, the
+// Mac or Windows, open Floofs for the first time and keep using it (site_report, insights.sql). Blog: write and
+// publish posts (blog.sql; assets/js/admin/blog.js). SEO: is the site easy to find (assets/js/admin/seo.js).
+// The server only answers an admin account; this page signs in, asks and draws. It doesn't count itself as a visit.
 import { ready, arrive, signIn, signOut, rpc } from './account.js'
+import { blogView, editView, leaving } from '../admin/blog.js'
+import { seoView } from '../admin/seo.js'
 
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -21,15 +24,19 @@ const PAGES = {
   privacy: 'Privacy', terms: 'Terms', delete: 'Delete account',
 }
 const SPANS = [7, 30, 90, 365]
-const STATES = ['wait', 'gate', 'nope', 'update', 'oops', 'board']
+const GATES = ['wait', 'gate', 'nope', 'update', 'oops']
 
 let span = SPANS.includes(+localStorage.getItem('floofs.adminSpan')) ? +localStorage.getItem('floofs.adminSpan') : 30
 const cache = {}
 let report = null, files = null
 
+// a gate (signing in, or why not) or the admin itself
 function show(id) {
-  for (const s of STATES) $('#' + s).hidden = s !== id
-  $('#out').hidden = id === 'gate' || id === 'wait'
+  const app = id === 'board'
+  $('#gates').hidden = app
+  $('#app').hidden = !app
+  for (const s of GATES) $('#' + s).hidden = s !== id
+  for (const b of $$('[data-out]')) b.hidden = id === 'gate' || id === 'wait'
 }
 
 // ------------------------------------------------------------------ dates
@@ -64,7 +71,7 @@ async function load() {
   try {
     report = cache[span] || (cache[span] = await rpc('site_report', { span }))
   } catch (e) {
-    delete cache[span]
+    cache[span] = undefined
     board.classList.remove('loading')
     const m = String(e && e.message || '')
     if (e && (e.status === 401 || m === 'signed_out')) return show('gate')
@@ -74,7 +81,8 @@ async function load() {
   }
   board.classList.remove('loading')
   show('board')
-  draw()
+  if (!shown) route()
+  else if (!$('#v-overview').hidden) draw()
 }
 
 // ------------------------------------------------------------------ drawing
@@ -117,7 +125,8 @@ function draw() {
   const anyEarlier = r.days.some((d) => d.any)
   chart($('#dls'), r.days, anyEarlier ? [...KINDS, EARLIER] : KINDS, [])
 
-  rank($('#pages'), r.pages.map((p) => [PAGES[p.id] || p.id.charAt(0).toUpperCase() + p.id.slice(1), p.views]))
+  const pageName = (id) => PAGES[id] || (id === 'blog' ? 'Blog' : id.startsWith('blog-') ? 'Blog: ' + id.slice(5).replace(/-/g, ' ') : id.charAt(0).toUpperCase() + id.slice(1))
+  rank($('#pages'), r.pages.map((p) => [pageName(p.id), p.views]))
   rank($('#sources'), r.sources.map((s) => [s.id === 'other' ? 'Other sites' : s.id, s.views]))
 }
 
@@ -306,16 +315,47 @@ for (const b of $$('.ad-tbl')) b.addEventListener('click', () => {
 let resizing = 0
 new ResizeObserver(() => {
   cancelAnimationFrame(resizing)
-  resizing = requestAnimationFrame(() => { for (const box of $$('.ad-chart')) if (box._args && !$('#board').hidden) chart(box, ...box._args) })
+  resizing = requestAnimationFrame(() => { for (const box of $$('.ad-chart')) if (box._args && !$('#v-overview').hidden) chart(box, ...box._args) })
 }).observe($('.ad-main'))
 $('#in').addEventListener('click', () => signIn())
-$('#out').addEventListener('click', () => { signOut(); for (const k in cache) delete cache[k]; show('gate') })
+for (const b of $$('[data-out]')) b.addEventListener('click', () => {
+  if (!leaving()) return
+  signOut()
+  for (const k of Object.keys(cache)) cache[k] = undefined
+  show('gate')
+})
 $('#again').addEventListener('click', () => { show('wait'); load() })
+
+// ------------------------------------------------------------------ sections: #overview, #blog, #blog/<post>, #seo
+const VIEWS = ['overview', 'blog', 'edit', 'seo']
+let shown = ''
+function route() {
+  const [first, ...rest] = location.hash.replace(/^#/, '').split('/')
+  const view = first === 'blog' && rest.length ? 'edit' : VIEWS.includes(first) ? first : 'overview'
+  const key = view + '/' + rest.join('/')
+  if (key === shown) return
+  shown = key
+  for (const v of VIEWS) $('#v-' + v).hidden = v !== view
+  for (const a of $$('.ad-nav a')) a.toggleAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'blog' : view))
+  document.title = { overview: 'Overview', blog: 'Blog', edit: 'Writing', seo: 'SEO' }[view] + ' — Floofs admin'
+  scrollTo(0, 0)
+  if (view === 'overview' && report) draw()
+  if (view === 'blog') blogView($('#v-blog'))
+  // a new post gets its own address once saved, without opening it again
+  if (view === 'edit') editView($('#v-edit'), rest, (id) => { shown = 'edit/' + id; history.replaceState(null, '', '#blog/' + id) })
+  if (view === 'seo') seoView($('#v-seo'))
+}
+addEventListener('hashchange', () => {
+  // words not saved yet: ask before leaving them
+  const editing = shown.startsWith('edit/') ? shown.slice(5) : null
+  if (editing === null || location.hash === '#blog/' + editing || leaving()) return route()
+  history.replaceState(null, '', '#blog/' + editing)
+})
 
 ;(async () => {
   if (!ready) return show('oops')
   const s = await arrive()
   if (!s) return show('gate')
-  files_().then((n) => { files = n; if (report && !$('#board').hidden) draw() })
+  files_().then((n) => { files = n; if (report && !$('#v-overview').hidden) draw() })
   load()
 })()

@@ -28,7 +28,10 @@ export function count(page, fresh = false) {
 
 /** This page, once per load. */
 export function visit() {
-  const page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '') || 'index'
+  // a blog post counts as "blog-<its address>"
+  const parts = location.pathname.split('/').filter(Boolean)
+  const page = parts[0] === 'blog' ? (parts[1] && parts[1] !== 'feed.xml' ? 'blog-' + parts[1] : 'blog')
+    : (parts.pop() || '').replace(/\.html$/, '') || 'index'
   let fresh = false
   try { if (!off() && !localStorage.getItem('floofs.seen')) { localStorage.setItem('floofs.seen', '1'); fresh = true } } catch { /* private mode */ }
   count(page, fresh)

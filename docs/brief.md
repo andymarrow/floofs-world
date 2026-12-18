@@ -105,3 +105,24 @@ open Floofs for the first time, and keep using it. Only an admin account sees nu
 
 Colours: phone aqua, Mac orange, Windows blue (checked for colour blindness on all four looks); visits violet.
 Each chart has a Table view, and the per-platform cards carry the numbers in words.
+
+## The blog (`/blog`) and how it's found
+
+Posts are written on `/admin` (Blog), stored in Supabase (`supabase/blog.sql` in the app repo) and drawn as finished
+HTML on the server by `assets/js/blog/render.js`, the same module the admin's preview uses. Search engines and AI
+assistants read whole posts without running anything. Pages refresh within a minute of publishing.
+
+| Reference | Principle we took | Where |
+| --- | --- | --- |
+| [Dribbble: "blog article page minimal"](https://dribbble.com/search/blog-article-page-minimal), the Untitled UI blog | Filter by kind, one large featured post, then a grid of cards with the kind and date above the title | `/blog`: All / Lists / Comparisons / Alternatives / Guides / Articles |
+| [Pinterest: "blog post page design clean typography"](https://www.pinterest.com/search/pins/?q=blog%20post%20page%20design%20clean%20typography) | A narrow column (760px), kind, date and reading time above a big title, generous line height | Every post |
+| [Dribbble: "cms blog editor admin"](https://dribbble.com/search/cms-blog-editor-admin), Contentstack's entries list | A table of posts with draft/published pills, search and a status filter | Admin → Blog |
+| Same search, the document-style editors | The words on the left, the settings (address, description, cover, checklist) on the right | Admin → Blog → a post |
+
+What helps a post get found and quoted (research, December 2026): the answer first ("In short", 25–80 words),
+headings that match the questions people ask, honest tables, a few real questions at the end, a described cover,
+links to Floofs and to other posts, one address that never changes (old addresses move to the new one). Structured
+data: BlogPosting, BreadcrumbList, ItemList for lists, FAQPage for questions. `sitemap.xml`, `blog/feed.xml` and
+`llms.txt` are drawn from the published posts; `robots.txt` welcomes every crawler; publishing tells Bing at once
+(IndexNow, key file at the site's top). `node tools/seo.mjs` keeps the other pages' titles, canonical addresses,
+menus and structured data in step.

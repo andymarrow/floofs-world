@@ -17,76 +17,95 @@
 <script type="module" src="assets/js/site/admin.js"></script>
 </head>
 <body class="ad">
-<header class="ad-top">
-  <a class="logo ad-logo" href="/" aria-label="Floofs home">floofs</a>
-  <button class="ad-out" id="out" type="button" hidden>Sign out</button>
-</header>
 
-<main id="main" class="ad-main">
-  <!-- before anything is known -->
+<!-- before the numbers: signing in, or why not -->
+<div class="ad-gates" id="gates">
+  <header class="ad-top"><a class="ad-logo" href="/" aria-label="Floofs home">floofs</a><button class="ad-out" data-out type="button" hidden>Sign out</button></header>
   <section class="ad-gate" id="wait" aria-busy="true"><span class="ad-spin" aria-hidden="true"></span></section>
-
   <section class="ad-gate" id="gate" hidden>
     <h1 class="ad-gate-t">Admin</h1>
     <button class="btn btn--lg btn--accent" id="in" type="button">Sign in with Google</button>
   </section>
-
   <section class="ad-gate" id="nope" hidden>
     <h1 class="ad-gate-t">Admins only</h1>
     <p class="ad-muted">This account can't see the numbers.</p>
   </section>
-
   <section class="ad-gate" id="update" hidden>
     <h1 class="ad-gate-t">One more step</h1>
     <p class="ad-muted">Run the new <b>insights.sql</b> in Supabase's SQL Editor, then come back.</p>
   </section>
-
   <section class="ad-gate" id="oops" hidden>
     <h1 class="ad-gate-t">Couldn't load</h1>
     <button class="btn btn--ghost" id="again" type="button">Try again</button>
   </section>
+</div>
 
-  <div class="ad-board" id="board" hidden>
-    <div class="ad-head">
-      <div>
-        <h1 class="ad-title">How Floofs is doing</h1>
-        <p class="ad-muted" id="range"></p>
-      </div>
-      <div class="ad-span" role="radiogroup" aria-label="Period">
-        <button type="button" role="radio" data-span="7">7 days</button>
-        <button type="button" role="radio" data-span="30">30 days</button>
-        <button type="button" role="radio" data-span="90">90 days</button>
-        <button type="button" role="radio" data-span="365">Year</button>
-      </div>
-    </div>
+<div class="ad-app" id="app" hidden>
+  <aside class="ad-side">
+    <a class="ad-logo" href="/" aria-label="Floofs home">floofs</a>
+    <nav class="ad-nav" aria-label="Admin">
+      <a href="#overview" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>Overview</a>
+      <a href="#blog" data-view="blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>Blog</a>
+      <a href="#seo" data-view="seo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5.5 5.5" /></svg>SEO</a>
+    </nav>
+    <button class="ad-out" data-out type="button">Sign out</button>
+  </aside>
 
-    <div class="ad-tiles" id="tiles"></div>
+  <main id="main" class="ad-main">
+    <!-- Overview: how Floofs is doing -->
+    <section class="ad-view" id="v-overview" hidden>
+      <div class="ad-board" id="board">
+        <div class="ad-head">
+          <div>
+            <h1 class="ad-title">How Floofs is doing</h1>
+            <p class="ad-muted" id="range"></p>
+          </div>
+          <div class="ad-span" role="radiogroup" aria-label="Period">
+            <button type="button" role="radio" data-span="7">7 days</button>
+            <button type="button" role="radio" data-span="30">30 days</button>
+            <button type="button" role="radio" data-span="90">90 days</button>
+            <button type="button" role="radio" data-span="365">Year</button>
+          </div>
+        </div>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Downloads</h2></div>
-      <div class="ad-scroll">
-        <table class="ad-kinds">
-          <thead><tr><th scope="col"></th><th scope="col">Downloads</th><th scope="col">New installs</th><th scope="col">Using it</th><th scope="col">All time</th></tr></thead>
-          <tbody id="kinds"></tbody>
-        </table>
+        <div class="ad-tiles" id="tiles"></div>
+
+        <section class="ad-card">
+          <div class="ad-card-head"><h2>Downloads</h2></div>
+          <div class="ad-scroll">
+            <table class="ad-kinds">
+              <thead><tr><th scope="col"></th><th scope="col">Downloads</th><th scope="col">New installs</th><th scope="col">Using it</th><th scope="col">All time</th></tr></thead>
+              <tbody id="kinds"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ad-card">
+          <div class="ad-card-head"><h2>Visits</h2><button class="ad-tbl" type="button" data-for="visits" aria-pressed="false">Table</button></div>
+          <div class="ad-chart" id="visits"></div>
+        </section>
+
+        <section class="ad-card">
+          <div class="ad-card-head"><h2>Downloads by day</h2><button class="ad-tbl" type="button" data-for="dls" aria-pressed="false">Table</button></div>
+          <div class="ad-chart" id="dls"></div>
+        </section>
+
+        <div class="ad-two">
+          <section class="ad-card"><div class="ad-card-head"><h2>Pages</h2></div><ol class="ad-rank" id="pages"></ol></section>
+          <section class="ad-card"><div class="ad-card-head"><h2>Came from</h2></div><ol class="ad-rank" id="sources"></ol></section>
+        </div>
       </div>
     </section>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Visits</h2><button class="ad-tbl" type="button" data-for="visits" aria-pressed="false">Table</button></div>
-      <div class="ad-chart" id="visits"></div>
-    </section>
+    <!-- Blog: every post -->
+    <section class="ad-view" id="v-blog" hidden></section>
+    <!-- one post, being written -->
+    <section class="ad-view ad-view--wide" id="v-edit" hidden></section>
+    <!-- SEO: being found -->
+    <section class="ad-view" id="v-seo" hidden></section>
+  </main>
+</div>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Downloads by day</h2><button class="ad-tbl" type="button" data-for="dls" aria-pressed="false">Table</button></div>
-      <div class="ad-chart" id="dls"></div>
-    </section>
-
-    <div class="ad-two">
-      <section class="ad-card"><div class="ad-card-head"><h2>Pages</h2></div><ol class="ad-rank" id="pages"></ol></section>
-      <section class="ad-card"><div class="ad-card-head"><h2>Came from</h2></div><ol class="ad-rank" id="sources"></ol></section>
-    </div>
-  </div>
-</main>
+<div class="ad-toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

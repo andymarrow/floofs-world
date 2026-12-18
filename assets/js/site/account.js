@@ -70,6 +70,11 @@ async function fresh() {
   }
 }
 
+/** The signed-in person's pass for the server, fresh (for uploads). */
+export async function bearer() {
+  return (await fresh()).access
+}
+
 /** Calls one of the server's doors as the signed-in person. */
 export async function rpc(name, args) {
   const s = await fresh()
