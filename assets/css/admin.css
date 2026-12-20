@@ -205,6 +205,27 @@ td .ad-chg { margin: 0 0 0 6px; }
 .ad-frame { flex: 1; display: flex; justify-content: center; background: var(--bg); overflow: hidden; }
 .ad-frame iframe { width: 100%; height: 100%; border: 0; background: var(--bg); transition: width .2s ease; }
 
+/* ------------------------------------------------------------------ the inbox */
+.ib-note { display: grid; gap: 10px; }
+.ib-note.done .ib-body { color: var(--soft); }
+.ib-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--soft); font-size: 13px; font-weight: 700; }
+.ib-wish { background: color-mix(in srgb, #F2A600 22%, var(--card)); }
+.ib-said { background: color-mix(in srgb, #74B9FF 24%, var(--card)); }
+.ib-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.5; }
+.ib-pics { display: flex; flex-wrap: wrap; gap: 8px; }
+.ib-pic { width: 104px; height: 104px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; cursor: zoom-in; }
+.ib-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ib-pic:hover, .ib-pic:focus-visible { border-color: var(--soft); }
+.ib-pic.gone { cursor: default; opacity: .5; }
+.ib-acts { display: flex; gap: 8px; }
+.ib-del:hover { color: #C2410C; border-color: #C2410C; }
+.ib-hint { margin: 0 0 12px; }
+.ib-big { width: fit-content; max-width: 94vw; padding: 0; overflow: hidden; }
+.ib-big[open] { display: grid; }
+.ib-big img { display: block; max-width: 94vw; max-height: 86vh; object-fit: contain; background: var(--paper); }
+.ib-big form { position: absolute; top: 8px; right: 8px; }
+.ib-big .ad-x { background: var(--card); }
+
 /* ------------------------------------------------------------------ the post list */
 .ad-posts { width: 100%; }
 .ad-posts th, .ad-posts td { text-align: left; padding: 14px 16px; }

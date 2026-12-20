@@ -1,10 +1,12 @@
 // The admin page, for whoever runs Floofs. Overview: how many people visit, press download for the phone, the
-// Mac, Windows or Linux, open Floofs for the first time and keep using it (site_report, insights.sql). Blog: write and
-// publish posts (blog.sql; assets/js/admin/blog.js). SEO: is the site easy to find (assets/js/admin/seo.js).
+// Mac, Windows or Linux, open Floofs for the first time and keep using it (site_report, insights.sql). Inbox: what
+// people send from the app, with their pictures (assets/js/admin/inbox.js). Blog: write and publish posts (blog.sql;
+// assets/js/admin/blog.js). SEO: is the site easy to find (assets/js/admin/seo.js).
 // The server only answers an admin account; this page signs in, asks and draws. It doesn't count itself as a visit.
 import { ready, arrive, signIn, signOut, rpc } from './account.js'
 import { blogView, editView, leaving } from '../admin/blog.js'
 import { seoView } from '../admin/seo.js'
+import { inboxView } from '../admin/inbox.js'
 
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -328,8 +330,8 @@ for (const b of $$('[data-out]')) b.addEventListener('click', () => {
 })
 $('#again').addEventListener('click', () => { show('wait'); load() })
 
-// ------------------------------------------------------------------ sections: #overview, #blog, #blog/<post>, #seo
-const VIEWS = ['overview', 'blog', 'edit', 'seo']
+// ------------------------------------------------------------------ sections: #overview, #inbox, #blog, #blog/<post>, #seo
+const VIEWS = ['overview', 'inbox', 'blog', 'edit', 'seo']
 let shown = ''
 function route() {
   const [first, ...rest] = location.hash.replace(/^#/, '').split('/')
@@ -339,9 +341,10 @@ function route() {
   shown = key
   for (const v of VIEWS) $('#v-' + v).hidden = v !== view
   for (const a of $$('.ad-nav a')) a.toggleAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'blog' : view))
-  document.title = { overview: 'Overview', blog: 'Blog', edit: 'Writing', seo: 'SEO' }[view] + ' — Floofs admin'
+  document.title = { overview: 'Overview', inbox: 'Inbox', blog: 'Blog', edit: 'Writing', seo: 'SEO' }[view] + ' — Floofs admin'
   scrollTo(0, 0)
   if (view === 'overview' && report) draw()
+  if (view === 'inbox') inboxView($('#v-inbox'))
   if (view === 'blog') blogView($('#v-blog'))
   // a new post gets its own address once saved, without opening it again
   if (view === 'edit') editView($('#v-edit'), rest, (id) => { shown = 'edit/' + id; history.replaceState(null, '', '#blog/' + id) })
