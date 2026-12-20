@@ -1208,11 +1208,13 @@ section { position: relative; }
 .lx-batt i::after { content: ''; position: absolute; inset: .14cqw .5cqw .14cqw .14cqw; border-radius: .12cqw; background: currentColor; }
 .lx-clock { margin-left: .3cqw; font-size: 1.25cqw; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* the Linux download: one big button, and the other two as quiet links under it */
+/* the Linux download: one big button, and the others as quiet links under it */
 .plain .lx-alt { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0; color: var(--soft); }
 .plain .lx-alt a { color: inherit; }
 .lx-alt a::after { content: '↓'; display: inline-block; margin-left: 5px; text-decoration: none; }
 .plain .lx-any { margin: 22px 0 0; }
+.plain .lx-any + .lx-any { margin-top: 8px; }
+.plain .faq--get .ans code, .plain .lx-any code { color: var(--ink); font: 500 .92em/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: nowrap; }
 
 /* the Linux install steps: a file in Downloads, the software app, the app menu */
 @media (min-width: 641px) { .shots--lx { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

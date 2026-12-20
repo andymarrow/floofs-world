@@ -535,9 +535,9 @@
     </div>
     <div class="dev-panel" id="for-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
       <div class="mac-get lx-get">
-        <p class="get-row"><a class="btn btn--lg btn--accent" id="get-linux" data-file="deb" href="https://github.com/andymarrow/thematic/releases/download/linux-1.3.0/Floofs.deb"><span id="get-linux-label">Download for Ubuntu and Mint</span> <span class="arrow">↓</span></a></p>
+        <p class="get-row"><a class="btn btn--lg btn--accent" id="get-linux" data-file="deb" href="https://github.com/andymarrow/thematic/releases/download/linux-1.3.1/Floofs.deb"><span id="get-linux-label">Download for Ubuntu and Mint</span> <span class="arrow">↓</span></a></p>
         <p class="muted" id="get-linux-meta">Ubuntu, Linux Mint, Debian, Pop!_OS, Zorin and elementary</p>
-        <p class="lx-alt"><a id="get-linux-b" data-file="rpm" href="https://github.com/andymarrow/thematic/releases/download/linux-1.3.0/Floofs.rpm">Fedora or openSUSE</a><a id="get-linux-c" data-file="any" href="https://github.com/andymarrow/thematic/releases/download/linux-1.3.0/Floofs.AppImage">Any other Linux</a></p>
+        <p class="lx-alt"><a id="get-linux-b" data-file="rpm" href="https://github.com/andymarrow/thematic/releases/download/linux-1.3.1/Floofs.rpm">Fedora or openSUSE</a><a id="get-linux-c" data-file="arch" href="https://github.com/andymarrow/thematic/releases/download/linux-1.3.1/Floofs.pkg.tar.zst">Arch or Omarchy</a><a id="get-linux-d" data-file="any" href="https://github.com/andymarrow/thematic/releases/download/linux-1.3.1/Floofs.AppImage">Any other Linux</a></p>
       </div>
 
       <figure class="mb wl lx" id="lx">
@@ -621,6 +621,7 @@
         </li>
       </ol>
       <p class="muted lx-any">Picked <b>Any other Linux</b>? Right-click the Floofs file, choose <b>Properties</b> and allow it to run as a program. Then open it.</p>
+      <p class="muted lx-any">Picked <b>Arch or Omarchy</b>? Install it like any other package: <code>sudo pacman -U Floofs.pkg.tar.zst</code></p>
 
       <h2>Then the fun starts</h2>
       <div class="wins">
@@ -663,7 +664,7 @@
         <details>
           <summary>How do I remove it?<span class="pm" aria-hidden="true"></span></summary>
           <div class="ans"><div>
-            <p>Open your software app, find <b>Floofs</b> and press <b>Remove</b>. Picked <b>Any other Linux</b>? Just delete the Floofs file.</p>
+            <p>Open your software app, find <b>Floofs</b> and press <b>Remove</b>. On Arch or Omarchy: <code>sudo pacman -R floofs</code>. Picked <b>Any other Linux</b>? Just delete the Floofs file.</p>
           </div></div>
         </details>
         <details>
@@ -674,6 +675,8 @@
             <p class="hash" id="lx-sha-deb" hidden></p>
             <p id="lx-sha-rpm-row" hidden>Fedora and openSUSE (SHA-256):</p>
             <p class="hash" id="lx-sha-rpm" hidden></p>
+            <p id="lx-sha-arch-row" hidden>Arch and Omarchy (SHA-256):</p>
+            <p class="hash" id="lx-sha-arch" hidden></p>
             <p id="lx-sha-any-row" hidden>Any other Linux (SHA-256):</p>
             <p class="hash" id="lx-sha-any" hidden></p>
           </div></div>

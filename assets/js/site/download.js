@@ -15,30 +15,31 @@ boot()
 footFloor()
 const MAC_PKG = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs\.pkg$/
 const WIN_EXE = /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/Floofs-Setup\.exe$/
-const LX_FILE = { any: /\.AppImage$/, deb: /\.deb$/, rpm: /\.rpm$/ }
+const LX_FILE = { any: /\.AppImage$/, deb: /\.deb$/, rpm: /\.rpm$/, arch: /\.pkg\.tar\.zst$/ }
 const lxOk = (url, kind) => /^https:\/\/github\.com\/andymarrow\/thematic\/releases\/download\/[\w.-]+\/[\w.-]+$/.test(url || '') && LX_FILE[kind].test(url)
 
-// Linux: three files. One big button for the one most people want, and the other two as small links under it.
-// Ubuntu and Mint (and Debian, Pop!_OS, Zorin, elementary) take the .deb, Fedora and openSUSE the .rpm, and any
-// other Linux the AppImage. Only Firefox says which Linux it runs on, so the .deb leads unless it says Fedora or SUSE.
+// Linux: four files. One big button for the one most people want, and the others as small links under it.
+// Ubuntu and Mint (and Debian, Pop!_OS, Zorin, elementary) take the .deb, Fedora and openSUSE the .rpm, Arch and
+// Omarchy (and Manjaro, EndeavourOS, CachyOS) Arch's package, and any other Linux the AppImage. Only Firefox says which
+// Linux it runs on, so the .deb leads unless it says Fedora or SUSE.
 const LX = {
   deb: { big: 'Ubuntu and Mint', small: 'Ubuntu or Mint', who: 'Ubuntu, Linux Mint, Debian, Pop!_OS, Zorin and elementary' },
   rpm: { big: 'Fedora and openSUSE', small: 'Fedora or openSUSE', who: 'Fedora and openSUSE' },
+  arch: { big: 'Arch and Omarchy', small: 'Arch or Omarchy', who: 'Arch, Omarchy, Manjaro, EndeavourOS and CachyOS' },
   any: { small: 'Any other Linux' },
 }
 const lxLead = /Fedora|SUSE|Red Hat/i.test(navigator.userAgent) ? 'rpm' : 'deb'
-const lxLinks = [$('#get-linux'), $('#get-linux-b'), $('#get-linux-c')]
+const lxLinks = [$('#get-linux'), $('#get-linux-b'), $('#get-linux-c'), $('#get-linux-d')]
 const lxSize = {}
 function lxShow() {
-  const order = [lxLead, ...['deb', 'rpm', 'any'].filter((k) => k !== lxLead)]
+  const order = [lxLead, ...['deb', 'rpm', 'arch', 'any'].filter((k) => k !== lxLead)]
   const lead = LX[lxLead]
   lxLinks.forEach((a, i) => { a.dataset.file = order[i] })
   $('#get-linux-label').textContent = 'Download for ' + lead.big
   $('#get-linux-meta').textContent = (lxSize[lxLead] ? Math.round(lxSize[lxLead] / 1048576) + ' MB · ' : '') + lead.who
-  lxLinks[1].textContent = LX[order[1]].small
-  lxLinks[2].textContent = LX[order[2]].small
+  for (let i = 1; i < lxLinks.length; i++) lxLinks[i].textContent = LX[order[i]].small
 }
-const lxHref = { deb: lxLinks[0].href, rpm: lxLinks[1].href, any: lxLinks[2].href }
+const lxHref = Object.fromEntries(lxLinks.map((a) => [a.dataset.file, a.href]))
 function lxHrefs() { for (const a of lxLinks) a.href = lxHref[a.dataset.file] }
 if (lxLead !== 'deb') { lxShow(); lxHrefs() }
 shop().then((info) => {
@@ -75,11 +76,14 @@ shop().then((info) => {
       $('#win-sha').hidden = $('#win-sha-row').hidden = false
     }
   }
-  // "linux": { version, code, url (the AppImage), deb, rpm }, and once they're out: size and sha256 for the AppImage,
-  // deb_size, deb_sha256, rpm_size and rpm_sha256 for the other two
+  // "linux": { version, code, url (the AppImage), deb, rpm, arch }, and once they're out: size and sha256 for the
+  // AppImage, deb_size, deb_sha256, rpm_size, rpm_sha256, arch_size and arch_sha256 for the others
   const lx = info.linux
   if (lx) {
-    const files = { any: [lx.url, lx.size, lx.sha256], deb: [lx.deb, lx.deb_size, lx.deb_sha256], rpm: [lx.rpm, lx.rpm_size, lx.rpm_sha256] }
+    const files = {
+      any: [lx.url, lx.size, lx.sha256], deb: [lx.deb, lx.deb_size, lx.deb_sha256], rpm: [lx.rpm, lx.rpm_size, lx.rpm_sha256],
+      arch: [lx.arch, lx.arch_size, lx.arch_sha256],
+    }
     for (const [k, [url, size, sha]] of Object.entries(files)) {
       if (!lxOk(url, k)) continue
       lxHref[k] = url
