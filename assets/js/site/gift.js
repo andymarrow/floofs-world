@@ -16,7 +16,9 @@ const KEEP_CODE = 'floofs.gift.code', KEEP_FORM = 'floofs.gift.form', GO = 'floo
 const ticket = $('#gift'), wrap = $('#g-wrap')
 const plain = (c) => String(c || '').replace(/^.*[?&]c=/, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase()
 const pretty = (c) => plain(c).replace(/(.{4})(?=.)/g, '$1-')
-const linkOf = (code) => `${location.origin}/gift?c=${pretty(code)}`
+// always the site's own address, wherever the page was opened (a copy on another address, or a preview)
+const SITE = 'https://floofs-world.miheretab.space'
+const linkOf = (code) => `${SITE}/gift?c=${pretty(code)}`
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const json = (k, store = sessionStorage) => { try { return JSON.parse(store.getItem(k)) } catch { return null } }
 
