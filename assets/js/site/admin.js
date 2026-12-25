@@ -1,7 +1,7 @@
 // The admin page, for whoever runs Floofs. Overview: how many people visit, press download for the phone, the
 // Mac, Windows or Linux, open Floofs for the first time and keep using it (site_report, insights.sql). People:
 // everyone who uses Floofs, accounts or not (assets/js/admin/people.js). Talking: the voice experiment, its key and
-// who may (assets/js/admin/talk.js). Inbox: what
+// who may (assets/js/admin/talk.js). Gifts: every pass bought for someone else (assets/js/admin/gifts.js). Inbox: what
 // people send from the app, with their pictures (assets/js/admin/inbox.js). Blog: write and publish posts (blog.sql;
 // assets/js/admin/blog.js). SEO: is the site easy to find (assets/js/admin/seo.js).
 // The server only answers an admin account; this page signs in, asks and draws. It doesn't count itself as a visit.
@@ -11,6 +11,7 @@ import { seoView } from '../admin/seo.js'
 import { inboxView } from '../admin/inbox.js'
 import { peopleView } from '../admin/people.js'
 import { talkView } from '../admin/talk.js'
+import { giftsView } from '../admin/gifts.js'
 
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -334,8 +335,8 @@ for (const b of $$('[data-out]')) b.addEventListener('click', () => {
 })
 $('#again').addEventListener('click', () => { show('wait'); load() })
 
-// ------------------------------------------------------------------ sections: #overview, #people, #inbox, #blog, #blog/<post>, #talking, #seo
-const VIEWS = ['overview', 'people', 'inbox', 'blog', 'edit', 'talking', 'seo']
+// ------------------------------------------------------------------ sections: #overview, #people, #inbox, #blog, #blog/<post>, #gifts, #talking, #seo
+const VIEWS = ['overview', 'people', 'inbox', 'blog', 'edit', 'gifts', 'talking', 'seo']
 let shown = ''
 function route() {
   const [first, ...rest] = location.hash.replace(/^#/, '').split('/')
@@ -345,11 +346,12 @@ function route() {
   shown = key
   for (const v of VIEWS) $('#v-' + v).hidden = v !== view
   for (const a of $$('.ad-nav a')) a.toggleAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'blog' : view))
-  document.title = { overview: 'Overview', people: 'People', inbox: 'Inbox', blog: 'Blog', edit: 'Writing', talking: 'Talking', seo: 'SEO' }[view] + ' — Floofs admin'
+  document.title = { overview: 'Overview', people: 'People', inbox: 'Inbox', blog: 'Blog', edit: 'Writing', gifts: 'Gifts', talking: 'Talking', seo: 'SEO' }[view] + ' — Floofs admin'
   scrollTo(0, 0)
   if (view === 'overview' && report) draw()
   if (view === 'people') peopleView($('#v-people'))
   if (view === 'talking') talkView($('#v-talking'))
+  if (view === 'gifts') giftsView($('#v-gifts'))
   if (view === 'inbox') inboxView($('#v-inbox'))
   if (view === 'blog') blogView($('#v-blog'))
   // a new post gets its own address once saved, without opening it again

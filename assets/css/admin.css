@@ -432,3 +432,19 @@ td .ad-chg { margin: 0 0 0 6px; }
 .tk-people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .tk-people li:first-child { border-top: 0; padding-top: 0; }
 .tk-people li div { display: grid; gap: 2px; }
+
+/* ------------------------------------------------------------------ Gifts */
+.gf-tile-sub { margin-top: 6px; color: var(--soft); font-size: 13px; font-weight: 700; }
+.gf-table tbody th { min-width: 220px; }
+.gf-note-short { display: block; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gf-state--ready { background: color-mix(in srgb, #FFD24D 55%, var(--card)); }
+.gf-state--opened { background: color-mix(in srgb, #00b894 22%, var(--card)); }
+.gf-state--refunded { background: color-mix(in srgb, #e5484d 18%, var(--card)); }
+.gf-state--unpaid { background: var(--paper); color: var(--soft); border: 1px solid var(--line); }
+.gf-more { display: grid; gap: 14px; padding: 4px 0 8px; }
+.gf-note { margin: 0; font: var(--display-w) 22px/1.3 var(--f-display); max-width: 60ch; overflow-wrap: anywhere; }
+.gf-lines { display: grid; gap: 8px; }
+.gf-line { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
+.gf-line > span:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.gf-code { font: 700 14px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .01em; }
+.gf-copy { min-height: 34px !important; padding: 0 14px !important; font-size: 14px !important; }
