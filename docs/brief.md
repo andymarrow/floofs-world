@@ -171,3 +171,23 @@ website design flat"), and what was taken:
   greeting at the top of the home page and one in every footer, nothing else written.
 
 Left out on purpose: falling snow, confetti, glows and tilted stickers (the flat-and-calm rules).
+
+## Giving Floofs (/gift)
+
+Someone buys the pass for someone else and sends them a link. The database side is `supabase/gifts.sql` in the app's
+repository; the payment is the pass's own checkout, with the gift as its reference.
+
+Looked at first (Dribbble "gift subscription app", "send a gift redeem"; Pinterest "gift card redeem app ui"), and
+what was taken:
+
+- Ozon gift card (Pinterest): the gift is one card with the note printed on it, and the "done" screen shows that same
+  card → one ticket, the pricing page's "Admit everyone" ticket made out to one person ("For Fred"), the same ticket
+  while writing it, when it's ready to send, when it's opened and once it's yours.
+- Apple Gift Card redemption (Pinterest): opening is one card and one button, the code in easy groups → "A gift for
+  Fred." with the note and one "Open it"; codes in three groups of four, with no letters that look alike.
+- Secret Santa app (Dribbble): the note sits right with the gift, and the price is in the button → "Give it · $4.99".
+- "Buy a gift" (Pinterest): sending is a link and the ways to share it → the link, "Copy link", and the phone's own
+  share sheet where there is one.
+
+Little text: one heading and one line for each moment; the two floofs on the ticket wave when it's sent or opened
+(no celebration bits, the site keeps to no confetti).

@@ -2,6 +2,12 @@
 import { boot, footFloor, $ } from './common.js'
 import { ready, session, rpc } from './account.js'
 
+// paid for a gift (gift.js left a note before the checkout): its page shows the link to send
+try {
+  const g = JSON.parse(localStorage.getItem('floofs.gift.pending'))
+  if (g && Date.now() - g.at < 2 * 3600e3) location.replace('/gift#sent')
+} catch { /* no gift */ }
+
 boot()
 footFloor()
 

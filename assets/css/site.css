@@ -1405,3 +1405,47 @@ section { position: relative; }
   [data-season="christmas"] .bar::before { display: none; }
   [data-season="christmas"] .word.hl::after { animation: none; }
 }
+
+/* ------------------------------------------------------------------ giving Floofs (/gift): one ticket, made out to someone */
+.gift .g-sub { font: var(--strong-w) clamp(18px, 1.6vw, 22px)/1.35 var(--f-text); color: var(--soft); margin: 0 0 8px; max-width: 46ch; }
+.gift .g-sub[hidden] { display: none; }
+.g-wrap { max-width: 980px !important; margin-top: clamp(80px, 11vh, 110px); }
+.g-ticket .t-stub { min-height: 300px; }
+@media (max-width: 860px) { .g-ticket .t-stub { min-height: 0; gap: 18px; } .g-ticket .t-stub .admit { font-size: 40px; } .g-wrap { margin-top: 64px; } }
+.g-ticket .t-stub .g-to { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.g-ticket .t-main { display: grid; align-content: center; gap: 18px; }
+.g-part { display: grid; gap: 16px; justify-items: start; }
+.g-part[hidden], .g-note[hidden] { display: none; }
+.g-field { display: grid; gap: 6px; width: 100%; }
+.g-field span { font: 800 13px/1 var(--f-text); letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
+.g-field input, .g-field textarea {
+  width: 100%; box-sizing: border-box; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: transparent;
+  padding: 8px 0 10px; font: var(--strong-w) clamp(20px, 1.9vw, 26px)/1.3 var(--f-text); color: var(--ink); resize: none; outline: none;
+}
+.g-field input:focus, .g-field textarea:focus { border-bottom-color: var(--accent); }
+.g-field input::placeholder, .g-field textarea::placeholder { color: var(--faint); }
+.g-small { margin: -4px 0 0 !important; font-size: 14px; color: var(--soft); }
+.g-note { margin: 0 !important; font: var(--display-w) clamp(24px, 2.6vw, 36px)/1.2 var(--f-display); letter-spacing: var(--display-track); max-width: none !important; overflow-wrap: anywhere; }
+.g-note.empty { display: none; }
+.g-link {
+  margin: 0 !important; max-width: 100% !important; padding: 14px 18px; border: 2px dashed var(--line); border-radius: var(--r-sm);
+  font: 800 clamp(15px, 1.4vw, 18px)/1.35 var(--f-text); letter-spacing: .02em; overflow-wrap: anywhere; user-select: all; background: var(--paper);
+}
+.g-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.g-row [hidden] { display: none; }
+.g-wait { margin: 0 !important; font: var(--display-w) 40px/1 var(--f-display); color: var(--faint); }
+.g-mine { margin-top: clamp(48px, 7vh, 80px); }
+.g-mine h2 { margin-top: 0 !important; }
+.g-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-width: 760px; }
+.g-list li { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 14%, transparent); }
+.g-list b { font: var(--strong-w) 18px/1.2 var(--f-text); margin-right: auto; overflow-wrap: anywhere; }
+.g-state { font: 800 13px/1 var(--f-text); letter-spacing: .04em; padding: 7px 12px; border-radius: var(--pill); background: var(--paper); color: var(--soft); border: 1.5px solid var(--line); }
+.g-state--ready { background: var(--hi); color: var(--on-hi); border-color: transparent; }
+.g-state--opened { background: var(--strong); color: var(--on-strong); border-color: transparent; }
+.g-mini { min-height: 38px !important; padding: 0 16px !important; font-size: 15px !important; }
+.g-again { margin-top: 12px; }
+/* a link to giving, wherever the pass is offered */
+.give-link { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--strong-w); text-decoration: underline; text-underline-offset: 4px; }
+.give-link svg { width: 20px; height: 20px; flex: none; }
+.give-row { margin: 28px 0 0; text-align: center; position: relative; z-index: 2; }
+.priceband .give-row .give-link { color: var(--on-strong); }

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-look="sweet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Give Floofs — a gift that keeps</title>
+<meta name="description" content="Give someone every squad, outfit, move and look, for keeps. $4.99, once. They get a link; one tap and it's theirs.">
+<link rel="canonical" href="https://floofs-world.miheretab.space/gift">
+<meta name="theme-color" content="#F6F3EE">
+<meta property="og:title" content="Give Floofs — a gift that keeps">
+<meta property="og:description" content="Give someone every squad, outfit, move and look, for keeps. $4.99, once. They get a link; one tap and it's theirs.">
+<meta property="og:image" content="assets/img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/img/icon.svg">
+<link rel="icon" type="image/png" href="assets/img/icon.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<script>try{var l=JSON.parse(localStorage.getItem('floofs.look'));if(l)document.documentElement.dataset.look=l}catch(e){}document.documentElement.classList.add('js');(function(){var d=new Date(),m=d.getMonth(),q=/[?&]season=([a-z]+)/.exec(location.search);if(q?q[1]==='christmas':m===11||(m===0&&d.getDate()<=6))document.documentElement.dataset.season='christmas'})()</script>
+<link rel="preload" href="assets/fonts/fredoka_semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito_extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="module" src="assets/js/site/gift.js"></script>
+<script type="application/ld+json" data-seo>{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://floofs-world.miheretab.space/#org","name":"Floofs","url":"https://floofs-world.miheretab.space/","logo":{"@type":"ImageObject","url":"https://floofs-world.miheretab.space/assets/img/icon-180.png","width":180,"height":180}},{"@type":"SoftwareApplication","@id":"https://floofs-world.miheretab.space/#app","name":"Floofs","applicationCategory":"EntertainmentApplication","operatingSystem":"Android 8.0 or later, macOS 11 or later, Windows 10, Windows 11, Linux","description":"Tiny hand-drawn animals that live on your screen: on an Android phone's status bar and home screen, a Mac's menu bar, Dock and windows, a Windows PC's taskbar and windows, and a Linux PC's panel and windows.","url":"https://floofs-world.miheretab.space/","downloadUrl":"https://floofs-world.miheretab.space/download","image":"https://floofs-world.miheretab.space/assets/img/og.png","offers":[{"@type":"Offer","name":"Floofs","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Everything, once","price":"4.99","priceCurrency":"USD","description":"Every squad, outfit, move and look, on every device signed in with the same account."}],"publisher":{"@id":"https://floofs-world.miheretab.space/#org"}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="bar-left"><span class="clock" aria-hidden="true">9:41</span><span class="nap-spot" aria-hidden="true"></span></div>
+  <nav class="island" aria-label="Main">
+    <span class="cam" aria-hidden="true"></span>
+    <a class="logo" href="/" aria-label="Floofs home">floofs</a>
+    <div class="island-links"><div><a href="/#squads">Squads</a><a href="/#care">Care</a><a href="/#collect">Collect</a><a href="/#yours">Looks</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a></div></div>
+    <button class="island-toggle" aria-label="Menu" aria-expanded="false"></button>
+  </nav>
+  <div class="bar-right">
+    <span class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <svg class="wifi" viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M12 17.5 15.6 13a5.6 5.6 0 0 0-7.2 0L12 17.5Zm-5.3-6.6a8.4 8.4 0 0 1 10.6 0l2.3-2.8a12 12 0 0 0-15.2 0l2.3 2.8ZM2.2 5.4a15.6 15.6 0 0 1 19.6 0L24 2.7A19.2 19.2 0 0 0 0 2.7l2.2 2.7Z"/></svg>
+    <span class="batt" aria-hidden="true"><span class="batt-body"><span class="batt-fill"></span><span class="batt-bolt"><svg viewBox="0 0 10 14" width="9" height="12"><path fill="#2B2235" d="M6 0 0 8h4l-1 6 7-9H6l1-5Z"/></svg></span></span><span class="batt-pct">76%</span></span>
+    <a class="btn btn--accent" href="/download">Get Floofs</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="plain gift" id="top">
+  <div class="wrap">
+    <h1 class="display d-l" id="g-title">One moment…</h1>
+    <p class="g-sub" id="g-sub"></p>
+  </div>
+  <div class="wrap g-wrap" id="g-wrap" hidden>
+    <form class="ticket g-ticket" id="gift" data-mode="give" novalidate>
+      <div class="t-stub" id="g-stub">
+        <span class="num">GIFT</span>
+        <p class="admit">For<br><span class="g-to" id="g-to">someone</span><small>Every Floof, for keeps</small></p>
+        <span class="num" id="g-from">FLOOFS</span>
+      </div>
+      <div class="t-main" id="g-main">
+        <div class="g-part" data-for="give">
+          <label class="g-field"><span>For</span><input id="g-for" maxlength="40" placeholder="Their name" autocomplete="off" enterkeyhint="next"></label>
+          <label class="g-field"><span>Note</span><textarea id="g-note" maxlength="160" rows="3" placeholder="Merry Christmas!"></textarea></label>
+          <button class="btn btn--lg btn--accent" id="g-give" type="submit">Give it · $4.99</button>
+          <p class="g-small" id="g-signin-note" hidden>You'll sign in with Google first.</p>
+        </div>
+        <p class="g-note" id="g-note-show" data-for="sent open opened have"></p>
+        <div class="g-part" data-for="sent have">
+          <p class="g-link" id="g-link"></p>
+          <div class="g-row">
+            <button class="btn btn--lg btn--accent" id="g-copy" type="button">Copy link</button>
+            <button class="btn btn--lg btn--ghost" id="g-share" type="button" hidden>Share</button>
+          </div>
+        </div>
+        <div class="g-part" data-for="open">
+          <button class="btn btn--lg btn--accent" id="g-open" type="button">Open it</button>
+        </div>
+        <div class="g-part" data-for="opened">
+          <div class="g-row">
+            <a class="btn btn--lg btn--accent" href="floofs://unlocked">Open Floofs</a>
+            <a class="btn btn--lg btn--ghost" href="/download">Get Floofs</a>
+          </div>
+        </div>
+        <div class="g-part" data-for="wait"><p class="g-wait" aria-live="polite">…</p></div>
+      </div>
+    </form>
+  </div>
+  <div class="wrap g-mine" id="g-mine" hidden>
+    <h2>Your gifts</h2>
+    <ul class="g-list" id="g-list"></ul>
+  </div>
+  <div class="wrap g-again" id="g-again" hidden>
+    <p><a class="btn btn--lg btn--accent" id="g-again-btn" href="/gift">Give Floofs <span class="arrow r">→</span></a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-floor" id="floor" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot-row"><p class="foot-logo">floofs</p><nav class="foot-links" aria-label="Footer"><a href="/#squads">Squads</a><a href="/#care">Care</a><a href="/#collect">Collect</a><a href="/#yours">Looks</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><a href="/gift">Gift</a><a href="/download">Download</a></nav></div>
+    <div class="foot-small"><span class="xmas-only xmas-greet">Merry Christmas from all the floofs</span><span>For Android phones, Macs, Windows and Linux PCs. Made with a lot of love.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
+  </div>
+</footer>
+</body>
+</html>

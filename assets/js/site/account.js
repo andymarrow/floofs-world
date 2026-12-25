@@ -81,6 +81,12 @@ export async function rpc(name, args) {
   return ask('/rest/v1/rpc/' + name, args, s.access)
 }
 
+/** Calls a door that is open to everyone: as the signed-in person when there is one, else as a visitor. */
+export async function rpcAny(name, args) {
+  if (session()) { try { return await rpc(name, args) } catch (e) { if (e.status !== 401 && e.message !== 'signed_out') throw e } }
+  return ask('/rest/v1/rpc/' + name, args)
+}
+
 export function signOut() {
   const s = session()
   keep(null)

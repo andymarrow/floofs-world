@@ -42,6 +42,12 @@ const PAGES = {
     title: 'Floofs pricing: free, or $4.99 once for everything',
     ld: (faq) => [ORG, APP, ...faq],
   },
+  'gift.html': {
+    url: SITE + '/gift',
+    title: 'Give Floofs — a gift that keeps',
+    description: 'Give someone every squad, outfit, move and look, for keeps. $4.99, once. They get a link; one tap and it\'s theirs.',
+    ld: () => [ORG, APP],
+  },
   'privacy.html': { url: SITE + '/privacy' },
   'terms.html': { url: SITE + '/terms' },
   'delete.html': { url: SITE + '/delete' },
