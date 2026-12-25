@@ -308,7 +308,7 @@ export function missingHTML() {
 
 // ------------------------------------------------------------------ for machines
 const xmlEsc = (s) => String(s ?? '').replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c])
-export const PAGES = ['/', '/download', '/pricing', '/blog', '/privacy', '/terms']
+export const PAGES = ['/', '/download', '/pricing', '/gift', '/blog', '/privacy', '/terms']
 
 /** sitemap.xml: the site's pages and every published post. */
 export function sitemapXML(posts) {
