@@ -1308,3 +1308,100 @@ section { position: relative; }
   .win-shot { scroll-snap-align: start; }
 }
 @media (prefers-reduced-motion: reduce) { .tm-cursor, .tm-grow, .mb-caret { animation: none; } .tm-grow { width: 60%; } }
+
+/* ------------------------------------------------------------------ Christmas: Dec 1 – Jan 6, like the floofs' Christmas clothes
+   Each page's head sets html[data-season="christmas"] on those days (?season=christmas or ?season=off to look).
+   Flat, as everywhere: a string of lights under the bar, snow lying on the dark things, a snowbank for the floofs at
+   the bottom, a snowy town with little trees, pine and Christmas red for the light looks. Nothing falls or floats. */
+.xmas-only { display: none; }
+[data-season="christmas"] .xmas-only { display: revert; }
+[data-season="christmas"]:not([data-look="arcade"]):not([data-look="street"]) {
+  --accent: #D7263D; --accent-deep: #B21F33; --on-accent: #FFFFFF;
+  --strong: #1F5A43; --on-strong: #FFFFFF;
+}
+
+/* a string of lights hanging under the bar; every other bulb goes dark, then the others (a flat colour, no glow) */
+[data-season="christmas"] .bar::after,
+[data-season="christmas"] .bar::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 34px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='34' viewBox='0 0 192 34'%3E%3Cpath d='M-24 4Q0 13 24 4Q48 13 72 4Q96 13 120 4Q144 13 168 4Q192 13 216 4' fill='none' stroke='%236E6478' stroke-width='1.6'/%3E%3Cg fill='%233B3346'%3E%3Crect x='21.4' y='4' width='5.2' height='5' rx='1.2'/%3E%3Crect x='69.4' y='4' width='5.2' height='5' rx='1.2'/%3E%3Crect x='117.4' y='4' width='5.2' height='5' rx='1.2'/%3E%3Crect x='165.4' y='4' width='5.2' height='5' rx='1.2'/%3E%3C/g%3E%3Cellipse cx='24' cy='16' rx='4.8' ry='7' fill='%23E5484D'/%3E%3Cellipse cx='72' cy='16' rx='4.8' ry='7' fill='%23F5B941'/%3E%3Cellipse cx='120' cy='16' rx='4.8' ry='7' fill='%2334A26B'/%3E%3Cellipse cx='168' cy='16' rx='4.8' ry='7' fill='%234C8DF6'/%3E%3C/svg%3E") repeat-x 0 0 / 192px 34px;
+}
+[data-season="christmas"] .bar::after { z-index: 0; }
+[data-season="christmas"] .bar::before {
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='34' viewBox='0 0 192 34'%3E%3Cg fill='%231E1726' fill-opacity='.55'%3E%3Cellipse cx='24' cy='16' rx='4.8' ry='7'/%3E%3Cellipse cx='120' cy='16' rx='4.8' ry='7'/%3E%3C/g%3E%3C/svg%3E");
+  animation: xmas-twinkle 2.6s infinite;
+}
+@keyframes xmas-twinkle { 0%, 49.9% { background-position: 0 0; } 50%, 100% { background-position: 48px 0; } }
+
+/* snow lying along the top of the dark band, the squad stage and the price card */
+[data-season="christmas"] .parade::before,
+[data-season="christmas"] .stage::before,
+[data-season="christmas"] .priceband::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; z-index: 6; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18'%3E%3Cg fill='%23fff'%3E%3Cpath d='M0 0H240V6C230 6 228 10 218 10S206 6 196 6 184 11 174 11 162 7 152 7 142 9 132 9 120 5 110 5 100 10 90 10 78 6 68 6 58 9 48 9 36 6 26 6 16 10 8 10S2 6 0 6Z'/%3E%3Crect x='86' y='8' width='5' height='9' rx='2.5'/%3E%3Crect x='170' y='9' width='4' height='7' rx='2'/%3E%3Crect x='14' y='8' width='4' height='6' rx='2'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0 / 240px 18px;
+}
+
+/* a cushion of snow on the highlighted word and on the main buttons */
+[data-season="christmas"]:not([data-look="arcade"]) .word.hl::after,
+[data-season="christmas"]:not([data-look="arcade"]) :is(#cta-main, #get, #get-mac, #get-win, #get-linux, .priceband .btn)::before {
+  content: ''; position: absolute; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 13C0 6 8 2 22 2H178C192 2 200 6 200 13C194 11 188 15 180 14S168 11 160 13 146 17 136 15 122 11 112 13 98 17 88 15 74 11 64 13 50 17 40 15 26 11 18 13 6 16 0 13Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+[data-season="christmas"]:not([data-look="arcade"]) .word.hl::after {
+  z-index: -1; left: -.05em; right: -.03em; top: .11em; height: .2em;
+  animation: xmas-settle .5s 1.4s both;
+}
+[data-season="christmas"]:not([data-look="arcade"]) :is(#cta-main, #get, #get-mac, #get-win, #get-linux, .priceband .btn)::before {
+  left: 14px; right: 14px; top: -7px; height: 15px;
+}
+@keyframes xmas-settle { from { opacity: 0; translate: 0 -.12em; } to { opacity: 1; translate: 0 0; } }
+
+/* a snowbank along the footer's line, the floofs standing in it */
+[data-season="christmas"] .foot::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; z-index: 2; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='26' viewBox='0 0 300 26'%3E%3Cpath fill='%23fff' d='M0 26V12C18 12 24 5 42 5S68 13 88 13 112 3 136 3 162 12 184 12 206 7 228 7 254 13 274 13 292 12 300 12V26Z'/%3E%3Cpath fill='%23E3EBF2' d='M0 26V19C30 19 40 16 70 17S120 21 150 19 210 15 240 17 280 20 300 19V26Z'/%3E%3Cpath fill='none' stroke='%232B2235' stroke-width='2.5' d='M0 12C18 12 24 5 42 5S68 13 88 13 112 3 136 3 162 12 184 12 206 7 228 7 254 13 274 13 292 12 300 12'/%3E%3C/svg%3E") repeat-x 0 100% / 300px 26px;
+}
+[data-season="christmas"][data-look="paper"] .foot::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='26' viewBox='0 0 300 26'%3E%3Cpath fill='%23fff' d='M0 26V12C18 12 24 5 42 5S68 13 88 13 112 3 136 3 162 12 184 12 206 7 228 7 254 13 274 13 292 12 300 12V26Z'/%3E%3Cpath fill='%23E3EBF2' d='M0 26V19C30 19 40 16 70 17S120 21 150 19 210 15 240 17 280 20 300 19V26Z'/%3E%3Cpath fill='none' stroke='%23151515' stroke-width='2.5' d='M0 12C18 12 24 5 42 5S68 13 88 13 112 3 136 3 162 12 184 12 206 7 228 7 254 13 274 13 292 12 300 12'/%3E%3C/svg%3E");
+}
+[data-season="christmas"]:is([data-look="arcade"], [data-look="street"]) .foot::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='26' viewBox='0 0 300 26'%3E%3Cpath fill='%23fff' d='M0 26V12C18 12 24 5 42 5S68 13 88 13 112 3 136 3 162 12 184 12 206 7 228 7 254 13 274 13 292 12 300 12V26Z'/%3E%3Cpath fill='%23E3EBF2' d='M0 26V19C30 19 40 16 70 17S120 21 150 19 210 15 240 17 280 20 300 19V26Z'/%3E%3C/svg%3E");
+}
+
+/* the town under snow: white ground and roofs, snowy hills, snow on the flat roofs, little Christmas trees */
+[data-season="christmas"]:not([data-look="arcade"]) .town-ground { background: #FFFFFF; }
+[data-season="christmas"]:not([data-look="arcade"]):not([data-look="street"]) .hill { background: #E8EFF5; }
+[data-season="christmas"] .bld.roof::before { background: linear-gradient(#FFFFFF 0 46%, var(--c) 46%); }
+[data-season="christmas"] .bld:not(.roof)::before {
+  content: ''; position: absolute; left: -5px; right: -5px; top: -8px; height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 13C0 6 8 2 22 2H178C192 2 200 6 200 13C194 11 188 15 180 14S168 11 160 13 146 17 136 15 122 11 112 13 98 17 88 15 74 11 64 13 50 17 40 15 26 11 18 13 6 16 0 13Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+[data-season="christmas"] .tree::after {
+  top: -8px; height: 124px; border-radius: 0;
+  clip-path: polygon(50% 0, 70% 26%, 61% 26%, 82% 54%, 70% 54%, 96% 88%, 4% 88%, 30% 54%, 18% 54%, 39% 26%, 30% 26%);
+  background:
+    radial-gradient(circle at 50% 7px, #F5B941 0 7px, transparent 7.5px),
+    radial-gradient(circle at 38px 44px, #E5484D 0 4px, transparent 4.5px),
+    radial-gradient(circle at 56px 62px, #F5B941 0 4px, transparent 4.5px),
+    radial-gradient(circle at 30px 78px, #4C8DF6 0 4px, transparent 4.5px),
+    radial-gradient(circle at 62px 90px, #E5484D 0 4px, transparent 4.5px),
+    radial-gradient(circle at 24px 100px, #F5B941 0 4px, transparent 4.5px),
+    #2E7D55;
+}
+
+/* a short greeting: at the top of the home page, and in every footer */
+.xmas-tag { margin: 0 auto 22px; width: max-content; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border-radius: var(--pill); background: var(--accent); color: var(--on-accent); font: var(--strong-w) 15px/1 var(--f-text); }
+[data-season="christmas"] .xmas-tag { display: flex; }
+.xmas-tag svg { width: 22px; height: 22px; }
+[data-season="christmas"] .xmas-greet { color: var(--accent); font-weight: var(--strong-w); }
+/* phones: the "grab one" hint lives above the title there, so the greeting goes under the buttons */
+@media (max-width: 719px) {
+  [data-season="christmas"] .hero .wrap { display: flex; flex-direction: column; align-items: center; }
+  [data-season="christmas"] .xmas-tag { order: 9; margin: 28px auto 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-season="christmas"] .bar::before { display: none; }
+  [data-season="christmas"] .word.hl::after { animation: none; }
+}

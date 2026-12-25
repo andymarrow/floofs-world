@@ -144,3 +144,30 @@ data: BlogPosting, BreadcrumbList, ItemList for lists, FAQPage for questions. `s
 `llms.txt` are drawn from the published posts; `robots.txt` welcomes every crawler; publishing tells Bing at once
 (IndexNow, key file at the site's top). `node tools/seo.mjs` keeps the other pages' titles, canonical addresses,
 menus and structured data in step.
+
+## Christmas (Dec 1 – Jan 6, every year)
+
+Each page's head sets `html[data-season="christmas"]` on those days, the same days the floofs wear their Christmas
+clothes in the apps; `?season=christmas` or `?season=off` shows it either way. Everything is in one block at the end
+of `site.css`, so it turns itself off on Jan 7 and needs no clean-up.
+
+Looked at first (Dribbble "christmas landing page", "christmas website illustration flat"; Pinterest "christmas
+website design flat"), and what was taken:
+
+- "Merry Christmas" (Dribbble): a string of lights along the top edge frames the whole page without touching the
+  content → lights hanging under the bar on every page; half of the bulbs go dark, then the other half (a flat
+  colour change, no glow).
+- "Landingpage Christmas" (Dribbble, the pet-tag page): snow lying along the top edge of a dark band, with a few
+  drips → snow on the dark parade band, the squad stage and the price card; a cushion of snow on the highlighted
+  word and on the main buttons.
+- Snowy village pins (Pinterest): pine green, warm red and cream, with thick white snow on every roof → in the light
+  looks the dark surfaces turn pine and the accent Christmas red (the gold highlight stays); the town gets white
+  ground, snow on its roofs, snowy hills and little decorated trees.
+- "Blogmas" (Pinterest): a flat snowy strip in two tones, white and pale blue → a snowbank along the footer's line
+  for the floofs to stand in.
+- "Cute Christmas Dog Illustrations" (Dribbble): the animals themselves dressed for the season carry it best → the
+  floofs keep their own Christmas clothes; the page around them stays calm.
+- "Hand Made Decorations Landing Page" (Dribbble): one festive touch on a calm cream page beats many → one short
+  greeting at the top of the home page and one in every footer, nothing else written.
+
+Left out on purpose: falling snow, confetti, glows and tilted stickers (the flat-and-calm rules).

@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/img/icon.svg">
 <link rel="icon" type="image/png" href="assets/img/icon.png">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
-<script>try{var l=JSON.parse(localStorage.getItem('floofs.look'));if(l)document.documentElement.dataset.look=l}catch(e){}document.documentElement.classList.add('js')</script>
+<script>try{var l=JSON.parse(localStorage.getItem('floofs.look'));if(l)document.documentElement.dataset.look=l}catch(e){}document.documentElement.classList.add('js');(function(){var d=new Date(),m=d.getMonth(),q=/[?&]season=([a-z]+)/.exec(location.search);if(q?q[1]==='christmas':m===11||(m===0&&d.getDate()<=6))document.documentElement.dataset.season='christmas'})()</script>
 <link rel="preload" href="assets/fonts/fredoka_semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/nunito_extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
@@ -60,7 +60,7 @@
   <div class="foot-floor" id="floor" aria-hidden="true"></div>
   <div class="wrap">
     <div class="foot-row"><p class="foot-logo">floofs</p><nav class="foot-links" aria-label="Footer"><a href="/#squads">Squads</a><a href="/#care">Care</a><a href="/#collect">Collect</a><a href="/#yours">Looks</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><a href="/download">Download</a></nav></div>
-    <div class="foot-small"><span>For Android phones, Macs, Windows and Linux PCs. Made with a lot of love.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
+    <div class="foot-small"><span class="xmas-only xmas-greet">Merry Christmas from all the floofs</span><span>For Android phones, Macs, Windows and Linux PCs. Made with a lot of love.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
   </div>
 </footer>
 </body>

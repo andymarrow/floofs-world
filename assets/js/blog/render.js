@@ -126,7 +126,7 @@ function cta(text) {
 }
 
 // ------------------------------------------------------------------ the page around it
-const LOOK = `<script>try{var l=JSON.parse(localStorage.getItem('floofs.look'));if(l)document.documentElement.dataset.look=l}catch(e){}document.documentElement.classList.add('js')</script>`
+const LOOK = `<script>try{var l=JSON.parse(localStorage.getItem('floofs.look'));if(l)document.documentElement.dataset.look=l}catch(e){}document.documentElement.classList.add('js');(function(){var d=new Date(),m=d.getMonth(),q=/[?&]season=([a-z]+)/.exec(location.search);if(q?q[1]==='christmas':m===11||(m===0&&d.getDate()<=6))document.documentElement.dataset.season='christmas'})()</script>`
 const HEADER = `<a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <div class="bar-left"><span class="clock" aria-hidden="true">9:41</span><span class="nap-spot" aria-hidden="true"></span></div>
@@ -147,7 +147,7 @@ const FOOTER = `<footer class="foot" id="foot">
   <div class="foot-floor" id="floor" aria-hidden="true"></div>
   <div class="wrap">
     <div class="foot-row"><p class="foot-logo">floofs</p><nav class="foot-links" aria-label="Footer"><a href="/#squads">Squads</a><a href="/#care">Care</a><a href="/#collect">Collect</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><a href="/download">Download</a></nav></div>
-    <div class="foot-small"><span>For Android phones, Macs, Windows and Linux PCs. Made with a lot of love.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
+    <div class="foot-small"><span class="xmas-only xmas-greet">Merry Christmas from all the floofs</span><span>For Android phones, Macs, Windows and Linux PCs. Made with a lot of love.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete">Delete account</a><span class="flung">Floofs flung: <b id="flung">0</b></span><span>© 2026 Floofs</span></div>
   </div>
 </footer>`
 
